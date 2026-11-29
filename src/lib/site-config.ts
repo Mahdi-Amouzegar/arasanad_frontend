@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { IconName } from '@/components/ui/Icon';
 import { asset } from './config';
 
 /**
@@ -9,6 +10,8 @@ import { asset } from './config';
  * فاز ۱۲٫۳۰-A: اسکریپت `prebuild` علاوه بر هندل‌تلگرام، شیء `order` را نیز از
  * مرجع مرکزی بکند (`GET /site/config`) در همین‌پرونده می‌نویسد. بنابراین نه
  * پیش‌فرض خروجی و نه فهرست فرمت‌های مجاز در کد فرانت هاردکد نمی‌شوند.
+ *
+ * فاز ۱۲٫۳۷: همان اسنپشات حاوی بلوک `contact` از مرجع واحد D1 است.
  */
 
 export interface SiteOrderConfig {
@@ -16,25 +19,98 @@ export interface SiteOrderConfig {
   allowedOutputFormats: string[];
 }
 
+/** Phase 12.37: public channel from the single D1 source. */
+export interface SiteContactChannel {
+  key: string;
+  label: string;
+  value: string;
+  href: string;
+  icon: IconName;
+  external?: boolean;
+}
+
+export interface SiteContact {
+  title: string;
+  description: string;
+  hours: string;
+  address: string;
+  email: string;
+  phone: string;
+  channels: SiteContactChannel[];
+}
+
 interface SiteConfigResponse {
   adminTelegram: string | null;
   botUsername?: string | null;
   order?: Partial<SiteOrderConfig>;
   defaultDesignPresetId?: string | null;
+  contact?: Partial<SiteContact>;
 }
 
 export interface SiteConfig {
   adminTelegram: string | null;
   botUsername: string | null;
   order: SiteOrderConfig;
-  /** فاز ۱۲٫۳۲-D: شناسهٔ الگوی پیش‌فرض سامانه از مرجع مرکزی بکند. */
   defaultDesignPresetId: string;
+  contact: SiteContact;
 }
+
+const FALLBACK_ICONS: Record<string, IconName> = {
+  telegram: 'send', bale: 'message', phone: 'card', email: 'receipt', typeiran: 'user',
+};
+
+/** Used only when a previously built snapshot does not contain `contact`. */
+const FALLBACK_CONTACT: SiteContact = {
+  title: 'آراسند',
+  description:
+    'خدمات تایپ تخصصی، ویرایش، صفحه‌آرایی و آماده‌سازی حرفه‌ای اسناد دانشگاهی، اداری و تجاری.',
+  hours: 'هر روز، ۸ الی ۱۳ و ۱۷ الی ۲۱',
+  address: '',
+  email: 'mhdamouz@gmail.com',
+  phone: '۰۹۳۶۴۲۷۲۸۹۹',
+  channels: [
+    { key: 'telegram', label: 'تلگرام', value: '@mehdi_amouz', href: 'https://t.me/mehdi_amouz', icon: 'send', external: true },
+    { key: 'bale', label: 'بله', value: '@mehdi_amouz', href: 'https://ble.ir/mehdi_amouz', icon: 'message', external: true },
+    { key: 'phone', label: 'تلفن', value: '۰۹۳۶۴۲۷۲۸۹۹', href: 'tel:+989364272899', icon: 'card' },
+    { key: 'email', label: 'ایمیل', value: 'mhdamouz@gmail.com', href: 'mailto:mhdamouz@gmail.com', icon: 'receipt' },
+    {
+      key: 'typeiran', label: 'typeiran.com/user/18673', value: 'typeiran.com/user/18673',
+      href: 'https://typeiran.com/user/18673', icon: 'user', external: true,
+    },
+  ],
+};
 
 const STATIC_CONFIG_URL = asset('/site-config.json');
 
 let cached: SiteConfig | null = null;
 let inFlight: Promise<SiteConfig | null> | null = null;
+
+function parseContact(raw: Partial<SiteContact> | undefined): SiteContact {
+  if (!raw || !Array.isArray(raw.channels) || raw.channels.length === 0) return FALLBACK_CONTACT;
+  const text = (value: unknown): string => (typeof value === 'string' ? value : '');
+  const channels: SiteContactChannel[] = raw.channels.flatMap((item) => {
+    const key = text(item?.key);
+    const label = text(item?.label);
+    const value = text(item?.value);
+    const href = text(item?.href);
+    if (!key || !label || !value || !href) return [];
+    return [{
+      key, label, value, href,
+      icon: FALLBACK_ICONS[key] ?? 'message',
+      ...(item?.external === true ? { external: true } : {}),
+    }];
+  });
+  if (channels.length === 0) return FALLBACK_CONTACT;
+  return {
+    title: text(raw.title) || FALLBACK_CONTACT.title,
+    description: text(raw.description) || FALLBACK_CONTACT.description,
+    hours: text(raw.hours) || FALLBACK_CONTACT.hours,
+    address: text(raw.address),
+    email: text(raw.email),
+    phone: text(raw.phone),
+    channels,
+  };
+}
 
 function parseConfig(data: SiteConfigResponse): SiteConfig {
   const allowed = Array.isArray(data.order?.allowedOutputFormats)
@@ -51,6 +127,7 @@ function parseConfig(data: SiteConfigResponse): SiteConfig {
       allowedOutputFormats: allowed,
     },
     defaultDesignPresetId: typeof data.defaultDesignPresetId === 'string' ? data.defaultDesignPresetId : '',
+    contact: parseContact(data.contact),
   };
 }
 
@@ -75,20 +152,19 @@ function loadSiteConfig(): Promise<SiteConfig | null> {
   return inFlight;
 }
 
-// آغاز زودهنگام پیش از hydration.
-/** نام سازگار با مصرفکنندگان قدیمی: همان بارگذاری تنظیمات سایت است. */
+/** Backward-compatible alias for older consumers. */
 function loadAdminTelegram(): Promise<SiteConfig | null> {
   return loadSiteConfig();
 }
 
 if (typeof window !== 'undefined') void loadAdminTelegram();
 
-/** برای مصرفکنندگانی که تنها هندل تلگرام را می‌خواهند (سازگاری با قبل). */
+/** For consumers that only need the admin Telegram handle. */
 export function useAdminTelegram(fallback: string): string {
   return (useSiteConfig(fallback).adminTelegram ?? fallback).replace(/^@/, '');
 }
 
-/** مرجع خواندنی تنظیمات مرکزی سفارش در سمت کاربر. */
+/** Central read access to the normalized site configuration. */
 export function useSiteConfig(adminFallback: string): SiteConfig {
   const initial = cached;
   const [config, setConfig] = useState<SiteConfig>({
@@ -96,6 +172,7 @@ export function useSiteConfig(adminFallback: string): SiteConfig {
     botUsername: initial?.botUsername ?? null,
     order: initial?.order ?? { defaultOutputFormat: '', allowedOutputFormats: [] },
     defaultDesignPresetId: initial?.defaultDesignPresetId ?? '',
+    contact: initial?.contact ?? FALLBACK_CONTACT,
   });
 
   useEffect(() => {
@@ -115,4 +192,9 @@ export function useSiteConfig(adminFallback: string): SiteConfig {
   }, [adminFallback]);
 
   return config;
+}
+
+/** The one public site/contact source used by footer, contact page and sidebar. */
+export function useSiteContact(): SiteContact {
+  return useSiteConfig('').contact;
 }

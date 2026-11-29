@@ -199,6 +199,8 @@ export interface CreateProjectBody {
   name: string;
   serviceTypeId: string;
   language: string;
+  /** فاز ۱۲٫۳۷: شناسهٔ کاتالوگ زبان؛ مرجع نرخ ترکیب نوع/زبان است. */
+  languageId?: string;
   sourceType: string;
   description: string;
   sourcePageCount: number;
@@ -221,6 +223,8 @@ export interface CreateProjectBody {
 export interface CreateTizpaProjectBody {
   name?: string;
   serviceTypeId: string;
+  /** فاز ۱۲٫۳۷: شناسهٔ کاتالوگ زبان؛ مرجع نرخ ترکیب نوع/زبان است. */
+  languageId?: string;
   language?: string;
   sourcePageCount: number;
   /** فاز ۱۲٫۳۰: اختیاری؛ در هش Idempotency درخواست منظور می‌شود. */

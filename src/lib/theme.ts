@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 /**
  * انتخاب دستی تم — جبران عقبماندگی فاز ۶ (design.md §3.7).
  *
- * ⚠️ توکنها از `light-dark()` استفاده می‌کنند، یعنی نتیجه به `color-scheme`
+ * ⚠️ توکن‌ها از `light-dark()` استفاده می‌کنند، یعنی نتیجه به `color-scheme`
  *    وابسته است. «system» یعنی همان `color-scheme: light dark` روی `:root`
  *    (مرورگر از تنظیمات سیستم می‌گیرد)؛ «light»/«dark» یعنی اجبار تکمقداری.
  * ⚠️ اسکریپت اولیه در `<head>` اجرا می‌شود تا پیش از رنگآمیزی، تم ذخیره‌شده

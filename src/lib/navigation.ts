@@ -65,11 +65,12 @@ export const ADMIN_NAV: NavGroup[] = [
     items: [
       { href: '/admin/users', label: 'کاربران', icon: 'user' },
       { href: '/admin/files', label: 'فایل‌های موجود', icon: 'fileText' },
-      { href: '/admin/pricing', label: 'قیمتگذاری', icon: 'receipt' }, // fa-ignore — برچسب دقیق قرارداد
+      { href: '/admin/pricing', label: 'قیمت‌گذاری', icon: 'receipt' },
       { href: '/pricing', label: 'نرخ‌نامه', icon: 'receipt' },
       { href: '/portfolio', label: 'نمونه‌کارها', icon: 'package' },
       { href: '/admin/storage', label: 'ذخیره‌سازی', icon: 'fileText' },
       { href: '/admin/settings', label: 'تنظیمات', icon: 'settings' },
+      { href: '/panel/notifications', label: 'اعلان‌ها', icon: 'bell' },
       { href: '/admin/audit', label: 'سوابق حسابرسی', icon: 'shield' },
       ...(DANGER_ZONE_ENABLED
         ? [{ href: '/admin/danger', label: 'منطقه پرخطر', icon: 'shield' } satisfies NavItem]

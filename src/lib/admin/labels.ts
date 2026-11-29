@@ -45,7 +45,7 @@ export const CREDIT_INVOICE_STATUS_LABELS: Record<string, string> = {
 export const PAYMENT_PURPOSE_LABELS: Record<string, string> = {
   order: 'سفارش',
   wallet: 'شارژ کیف پول',
-  credit_settlement: 'تسویه بده‌ی اعتباری',
+  credit_settlement: 'تسویه بدهی اعتباری',
   refund: 'برگشت وجه',
 };
 

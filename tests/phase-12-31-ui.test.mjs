@@ -52,7 +52,7 @@ test('P1231FE-04: پنل مجوز اعتبار تمام مشتریان را جس
   const credit = read('src/components/finance/CreditPanels.tsx');
   assert.doesNotMatch(credit, /filter\(\(item\) => item\.credit_enabled === 1\)/);
   assert.match(credit, /جستجوی مشتریان برای مجوز اعتبار/);
-  assert.match(credit, /فعال\u200cسازی مجوز/);
+  assert.match(credit, /فعال‌سازی مجوز/);
   assert.match(credit, /لغو مجوز/);
   assert.match(credit, /confirmWithReason\(/);
   assert.doesNotMatch(credit, /aria-label="دلیل تغییر مجوز"/);
@@ -94,7 +94,7 @@ test('P1231FE-07: تنظیمات اعلان سه کانال، جدول چهار�
   assert.match(panel, /<th key=\{id\} scope="col">\{label\}<\/th>/);
 });
 
-test('P1231FE-08: منطق خالص تنظیمات کانالها مستقل عمل می‌کند', () => {
+test('P1231FE-08: منطق خالص تنظیمات کانال‌ها مستقل عمل می‌کند', () => {
   const settings = {
     channels: { telegram: false, browser: true, inapp: true },
     events: { 'project.status': { telegram: true, browser: false } },
@@ -127,7 +127,7 @@ test('P1231FE-09: همگام‌سازی و درخواست دلیل در provider
   assert.match(browserBridge, /eventChannelEnabled\(settings, item\.type, 'browser'\)/);
 });
 
-test('P1231FE-11: اسنپشات پیکربندی هنگام قطع API تنظیمات فرمت را حفظ می\u200cکند', () => {
+test('P1231FE-11: اسنپشات پیکربندی هنگام قطع API تنظیمات فرمت را حفظ می‌کند', () => {
   const script = read('scripts/fetch-site-config.mjs');
   const config = read('public/site-config.json');
   assert.match(script, /async function committedSnapshot\(\)/);

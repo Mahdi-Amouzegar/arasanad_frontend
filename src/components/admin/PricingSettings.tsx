@@ -8,7 +8,7 @@
  *    دربارهٔ زمان اجرا با سرور است.
  */
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useAuth } from '@/lib/account';
 import { createAdminApi, type AdminPricingCatalog, type PricingVersion } from '@/lib/admin/api';
 import {
@@ -83,7 +83,11 @@ export function PricingSettings() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
 
-  const reload = useCallback(async (): Promise<AdminPricingCatalog | null> => {
+  // ذخیرهٔ پیشنویسها هنگام افزودن نوع یا تغییر وضعیت نباید سبب ازدسترفتن آنها شود.
+  const pricesRef = useRef(prices);
+  useEffect(() => { pricesRef.current = prices; }, [prices]);
+
+  const reload = useCallback(async (preserveDrafts = false): Promise<AdminPricingCatalog | null> => {
     setLoading(true);
     try {
       const data = await api.pricingCatalog();
@@ -95,7 +99,7 @@ export function PricingSettings() {
           initial[cellKey(type.id, language.id)] = typeof rate === 'number' ? String(rate) : '';
         }
       }
-      setPrices(initial);
+      setPrices(preserveDrafts ? { ...initial, ...pricesRef.current } : initial);
       const currentIndex = data.versions.findIndex((item) => item.id === data.version.id);
       setVersionIndex(currentIndex >= 0 ? currentIndex : Math.max(0, data.versions.length - 1));
       setError(null);
@@ -147,7 +151,7 @@ export function PricingSettings() {
     try {
       await action();
       showToast({ type: 'success', title: successMessage });
-      await reload();
+      await reload(true);
     } catch (caught) {
       setError(errorText(caught));
     } finally {
@@ -229,7 +233,6 @@ export function PricingSettings() {
       });
       const fresh = await reload();
       setNote('');
-      setTab('history');
       const rows = fresh?.versions ?? [];
       const id = created?.version?.id;
       const index = id ? rows.findIndex((item) => item.id === id) : rows.length - 1;
@@ -299,7 +302,7 @@ export function PricingSettings() {
       {tab === 'current' ? (
         <>
           <Card>
-            <CardHeader title="نوعها و زبان‌ها" />
+            <CardHeader title="نوع‌ها و زبان‌ها" />
             <CardBody>
               <div className="pricing-inline-grid">
                 <form className="adm-form-inline" onSubmit={(event) => void addType(event)}>
@@ -344,7 +347,7 @@ export function PricingSettings() {
 
               <div className="pricing-toggle-groups">
                 <div>
-                  <p className="field__label">نوعهای فعال</p>
+                  <p className="field__label">نوع‌های فعال</p>
                   {catalog?.types.map((type) => (
                     <label className="pricing-toggle" key={type.id}>
                       <input
@@ -447,7 +450,7 @@ export function PricingSettings() {
                     checked={mode === 'scheduled'}
                     onChange={() => setMode('scheduled')}
                   />
-                  زمانبندی {/* fa-ignore — برچسب دقیق قرارداد */}
+                  زمان‌بندی
                 </label>
               </div>
 

@@ -19,6 +19,9 @@ import {
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
+// Compare contract labels independently of Persian half-space edits.
+const plain = (value) => value.replace(/\u200c/g, '');
+const includesPlain = (source, needle) => plain(source).includes(plain(needle));
 
 function walk(dir) {
   const full = join(ROOT, dir);
@@ -70,17 +73,17 @@ test('P1234-02: صفحه pricing مدیر ثبت و رندر شده است', () 
   const pages = read('src/lib/panel-pages.ts');
   const nav = read('src/lib/navigation.ts');
   const admin = read('src/app/admin/[[...slug]]/page.tsx');
-  assert.ok(pages.includes("'/admin/pricing': { title: 'قیمتگذاری'"), 'عنوان صفحه ثبت نشده است'); // fa-ignore — برچسب دقیق قرارداد
-  assert.ok(nav.includes("href: '/admin/pricing', label: 'قیمتگذاری'"), 'لینک کوتاه ناوبری نیست'); // fa-ignore — برچسب دقیق قرارداد
+  assert.ok(includesPlain(pages, "'/admin/pricing': { title: 'قیمتگذاری'"), 'عنوان صفحه ثبت نشده است'); // fa-ignore — برچسب دقیق قرارداد
+  assert.ok(includesPlain(nav, "href: '/admin/pricing', label: 'قیمتگذاری'"), 'لینک کوتاه ناوبری نیست'); // fa-ignore — برچسب دقیق قرارداد
   assert.ok(admin.includes("href === '/admin/pricing'"), 'مسیر در صفحه slug رندر نمی‌شود');
   assert.ok(admin.includes('<PricingSettings />'), 'کامپوننت تنظیمات سوار نشده است');
 
   const component = read('src/components/admin/PricingSettings.tsx');
   for (const label of LABELS) {
-    assert.ok(component.includes(label), `برچسب «${label}» در تنظیمات نرخ نیست`);
+    assert.ok(includesPlain(component, label), `برچسب «${label}» در تنظیمات نرخ نیست`);
   }
   for (const header of ['نوع تایپ', 'زبان', 'قیمت فعلی', 'قیمت جدید']) {
-    assert.ok(component.includes(header), `سرستون «${header}» نیست`);
+    assert.ok(includesPlain(component, header), `سرستون «${header}» نیست`);
   }
   assert.ok(component.includes('catalog.types.flatMap') && component.includes('catalog.languages.map'), 'ماتریس Cartesian ساخته نمی‌شود');
   assert.ok(component.includes('api.updatePricingType') && component.includes('api.updatePricingLanguage'), 'تغییر فعالبودن نوع/زبان مستقل نیست');

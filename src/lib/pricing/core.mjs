@@ -129,7 +129,7 @@ export function historyNeighbors(length, index) {
 export const VERSION_STATUS_LABELS = Object.freeze({
   active: 'جاری',
   historical: 'تاریخی',
-  scheduled: 'زمانبندی', // fa-ignore — برچسب دقیق قرارداد
+  scheduled: 'زمان‌بندی',
 });
 
 /** وضعیت قابل‌نمایش نسخه: جاری / تاریخی / زمان‌بندی. */

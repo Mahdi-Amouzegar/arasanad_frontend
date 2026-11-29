@@ -7,7 +7,6 @@ import { Icon } from '@/components/ui/Icon';
 import { FAQ } from '@/content/site';
 import { PricingCalculator } from './PricingCalculator';
 import { PricingRateSheet } from './PricingRateSheet';
-import { PricingAdminPanel } from '@/components/admin/PublicCatalogAdmin';
 
 export const metadata: Metadata = {
   title: 'نرخ‌نامه',
@@ -48,8 +47,6 @@ export default function PricingPage() {
       <section className="section--tight">
         <PricingCalculator />
       </section>
-
-      <PricingAdminPanel />
 
       <section>
         <SectionHeading

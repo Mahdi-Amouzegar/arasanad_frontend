@@ -31,13 +31,12 @@ import { getFileConfig, type FileConfig } from '@/lib/files/api';
 import {
   createProjectsApi,
   getDesignPresets,
-  getLanguages,
   getPricingRules,
-  getServiceTypes,
   type PricingRules,
   type ServiceType,
   type TizpaCreateResult,
 } from '@/lib/projects/api';
+import { getPricingCatalog, type PublicPricingCatalog } from '@/lib/pricing/api';
 import { calculateDeposit, calculateEstimate, isUrgent } from '@/lib/projects/core.mjs';
 import { createTizpaApi, type TizpaBatch, type TizpaReservation } from '@/lib/tizpa/api';
 import {
@@ -64,15 +63,6 @@ const EMPTY_RULES: PricingRules = {
   roundStep: 500,
   deliveryHoursDefault: 48,
 };
-
-function visibleService(item: ServiceType): boolean {
-  return (
-    item.isActive &&
-    item.id !== 'fa-en' &&
-    !['table-ar', 'table-en'].includes(item.id) &&
-    !item.name.includes('فارسی-انگلیسی')
-  );
-}
 
 function formatAmount(value: number): string {
   return `${Math.round(value).toLocaleString('fa-IR')} تومان`;
@@ -143,8 +133,7 @@ export function TizpaLauncher() {
       scrollLockRef.current = null;
     };
   }, [open]);
-  const [services, setServices] = useState<ServiceType[]>([]);
-  const [languages, setLanguages] = useState<string[]>([]);
+  const [pricing, setPricing] = useState<PublicPricingCatalog | null>(null);
   const [rules, setRules] = useState<PricingRules>(EMPTY_RULES);
   const [config, setConfig] = useState<FileConfig | null>(null);
   const [reservation, setReservation] = useState<TizpaReservation | null>(null);
@@ -273,27 +262,26 @@ export function TizpaLauncher() {
     setIssues([]);
     setSubmitError(null);
     void Promise.all([
-      getServiceTypes(),
-      getLanguages(),
+      getPricingCatalog(),
       getDesignPresets(),
       getPricingRules(),
       getFileConfig(),
       tizpaApi.reserveName(),
     ])
-      .then(async ([serviceRows, languageCatalog, _presets, ruleRows, fileConfig, reserved]) => {
+      .then(async ([pricingCatalog, _presets, ruleRows, fileConfig, reserved]) => {
         // Batch حتماً پس از رزرو ساخته می‌شود تا لغو عملیات بداند کدام رزرو متعلق به آن است.
         const newBatch = await tizpaApi.createBatch(reserved.id);
         if (!alive) return;
-        const visible = serviceRows.filter(visibleService);
-        setServices(visible);
-        setLanguages(languageCatalog.languages);
+        const firstLanguage = pricingCatalog.languages.find((item) => item.isActive) ?? pricingCatalog.languages[0];
+        const firstType = pricingCatalog.types.find((item) => item.isActive) ?? pricingCatalog.types[0];
+        setPricing(pricingCatalog);
         setRules(ruleRows ?? EMPTY_RULES);
         setConfig(fileConfig);
         setReservation(reserved);
         setBatch(newBatch);
         setName(reserved.name);
-        setServiceTypeId((current) => current || visible[0]?.id || '');
-        setLanguage((current) => current || languageCatalog.defaultLanguage);
+        setServiceTypeId((current) => current || firstType?.id || '');
+        setLanguage((current) => current || firstLanguage?.id || '');
         setPageCount('10');
         replaceFiles([]);
         replaceLinkIds([]);
@@ -311,6 +299,26 @@ export function TizpaLauncher() {
     };
   }, [open, tizpaApi, replaceFiles, replaceLinkIds]);
 
+  // فاز ۱۲٫۳۷: نرخ نمایشی تیزپا همان نرخ کاتالوگ type×language است.
+  const services = useMemo<ServiceType[]>(() => (
+    (pricing?.types ?? [])
+      .filter((item) => item.isActive)
+      .map((item) => ({
+        id: item.id,
+        slug: item.id,
+        name: item.name,
+        pricePerPage: pricing?.rates[item.id]?.[language] ?? 0,
+        unit: 'page',
+        description: null,
+        isPopular: false,
+        isActive: item.isActive,
+        sortOrder: item.sortOrder,
+      }))
+  ), [pricing, language]);
+  const activeLanguages = useMemo(
+    () => (pricing?.languages ?? []).filter((item) => item.isActive),
+    [pricing],
+  );
   const service = services.find((item) => item.id === serviceTypeId) ?? null;
   const pages = Number(pageCount) || 1;
   const estimate = calculateEstimate({
@@ -510,6 +518,7 @@ export function TizpaLauncher() {
         name,
         serviceTypeId,
         language,
+        languageId: language,
         sourcePageCount: Number(pageCount),
         outputFormat: outputFormats.length > 0 ? outputFormats : undefined,
         paymentMode: creditEnabled ? paymentMode : undefined,
@@ -661,8 +670,8 @@ export function TizpaLauncher() {
                         required
                       >
                         <option value="">انتخاب زبان</option>
-                        {languages.map((item) => (
-                          <option key={item} value={item}>{item}</option>
+                        {activeLanguages.map((item) => (
+                          <option key={item.id} value={item.id}>{item.name}</option>
                         ))}
                       </Select>
                     </FormField>

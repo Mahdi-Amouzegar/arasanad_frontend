@@ -121,7 +121,7 @@ export function createNotificationsApi(request: AuthedRequest) {
       return Number(data.updated ?? 0);
     },
 
-    /** فاز ۱۲٫۳۱ — تنظیمات کانالها و تکرویدادها از مرجع بکند. */
+    /** فاز ۱۲٫۳۱ — تنظیمات کانال‌ها و تکرویدادها از مرجع بکند. */
     async settings(): Promise<NotificationSettings> {
       return request<NotificationSettings>('/notifications/settings');
     },

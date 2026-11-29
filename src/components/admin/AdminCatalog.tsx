@@ -338,7 +338,7 @@ export function AdminPortfolio() {
     try {
       await api.createPortfolioItem(newItem);
       setNewItem({ title: '', category: '', description: '' });
-      showToast({ type: 'success', title: 'نمونهکار اضافه شد' });
+      showToast({ type: 'success', title: 'نمونه‌کار اضافه شد' });
       void reload();
     } catch (caught) { setError(errorText(caught)); }
     finally { setBusyId(null); }
@@ -348,7 +348,7 @@ export function AdminPortfolio() {
     setBusyId(item.id);
     try {
       await api.savePortfolioItem(item.id, { isPublished: !item.isPublished });
-      showToast({ type: 'success', title: item.isPublished ? 'انتشار لغو شد' : 'نمونهکار منتشر شد' });
+      showToast({ type: 'success', title: item.isPublished ? 'انتشار لغو شد' : 'نمونه‌کار منتشر شد' });
       void reload();
     } catch (caught) { setError(errorText(caught)); }
     finally { setBusyId(null); }
@@ -373,7 +373,7 @@ export function AdminPortfolio() {
     // حذف فیزیکی وجود ندارد؛ فقط لغو انتشار.
     const agreed = await showAlert({
       type: 'confirm',
-      title: 'لغو انتشار نمونهکار',
+      title: 'لغو انتشار نمونه‌کار',
       message: `«${item.title}» از صفحه عمومی حذف می‌شود ولی رکورد آن باقی می‌ماند.`,
       confirmText: 'لغو انتشار',
       cancelText: 'انصراف',
@@ -385,7 +385,7 @@ export function AdminPortfolio() {
     <div className="prj-stack">
       {error ? <ErrorBar message={error} /> : null}
       <Card>
-        <CardHeader title="افزودن نمونهکار" />
+        <CardHeader title="افزودن نمونه‌کار" />
         <CardBody>
           <form className="adm-form-grid" onSubmit={(event) => void create(event)}>
             <label className="adm-field"><span>عنوان</span><Input value={newItem.title} onChange={(event) => setNewItem((prev) => ({ ...prev, title: event.target.value }))} /></label>
@@ -423,7 +423,7 @@ export function AdminPortfolio() {
               ))}
             </div>
           )}
-          <p className="prj-note">تصاویر نمونه\u200cکارها دارایی ثابت سایت\u200cاند و در مخزن Frontend، مسیر public/images/portfolio/ نگهداری می\u200cشوند. برای تغییر تصویر، فایل را در همان مخزن اضافه یا جایگزین کنید و مسیری مانند /images/portfolio/sample-1.avif را در رکورد نمونه\u200cکار ثبت نمایید. آپلود تصویر به ParsPack غیرفعال است.</p>
+          <p className="prj-note">تصاویر نمونه‌کارها دارایی ثابت سایت‌اند و در مخزن Frontend، مسیر public/images/portfolio/ نگهداری می‌شوند. برای تغییر تصویر، فایل را در همان مخزن اضافه یا جایگزین کنید و مسیری مانند /images/portfolio/sample-1.avif را در رکورد نمونه‌کار ثبت نمایید. آپلود تصویر به ParsPack غیرفعال است.</p>
           <p className="prj-note">حذف فیزیکی وجود ندارد؛ لغو انتشار تنها نمایش عمومی را متوقف می‌کند و رکورد و سوابق باقی می‌مانند.</p>
         </CardBody>
       </Card>

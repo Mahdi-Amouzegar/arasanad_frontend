@@ -129,7 +129,7 @@ export function QrScannerDialog({ onCode, onClose }: QrScannerDialogProps) {
         </div>
 
         <p className="login-note">
-          QR نمایشدادهشده در پروفایل دستگاه اصلی را مقابل دوربین بگیرید.
+          QR نمایش‌داده‌شده در پروفایل دستگاه اصلی را مقابل دوربین بگیرید.
           کد به‌صورت خودکار وارد می‌شود.
         </p>
 

@@ -99,7 +99,7 @@ test('P1232FE-08: غلطهای املایی هدف در رابط کاربری ح
   }
 });
 
-test('P1232FE-09: جزئیات بده‌ی مشتری در پنل مدیر قابل مشاهده است', () => {
+test('P1232FE-09: جزئیات بدهی مشتری در پنل مدیر قابل مشاهده است', () => {
   const credit = read('src/components/finance/CreditPanels.tsx');
   assert.match(credit, /admin\/credit\/invoices\?customerId=/);
   assert.match(credit, /openInvoices\(item\)/);

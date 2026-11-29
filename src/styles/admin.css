@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════
    فاز ۱۲ — استایل‌های پنل مدیریت و ویرایشگرهای کاتالوگ.
-   تمام رنگ‌ها از توکنهای tokens.cssاند تا تم تیره خودکار خوانا بماند.
+   تمام رنگ‌ها از توکن‌های tokens.cssاند تا تم تیره خودکار خوانا بماند.
    ═══════════════════════════════════════════════════════════════════ */
 
 .adm-stats-grid {
@@ -50,8 +50,12 @@
   align-items: flex-end;
   margin-bottom: var(--sp-3);
 }
-.adm-form-inline input {
+.adm-form-inline > input,
+.adm-form-inline > .field {
   flex: 1 1 220px;
+}
+.adm-form-inline > .field input {
+  flex: 0 0 auto;
 }
 
 .adm-form-grid {

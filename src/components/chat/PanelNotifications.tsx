@@ -125,7 +125,7 @@ export function PanelNotifications() {
       </Card>
 
       <Card>
-        <CardHeader title="کانالهای اطلاع‌رسانی" />
+        <CardHeader title="کانال‌های اطلاع‌رسانی" />
         <CardBody>
           <TelegramConnectCard />
           <NotificationSettingsPanel />

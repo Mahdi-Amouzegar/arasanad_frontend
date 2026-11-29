@@ -1,7 +1,7 @@
 import { ADMIN_NAV, CUSTOMER_NAV, type NavGroup } from './navigation';
 
 /**
- * اسکلت مسیرهای پنل — بدون منطق کسبوکار.
+ * اسکلت مسیرهای پنل — بدون منطق کسب‌وکار.
  *
  * ⚠️ تصمیم شماره ۵: «ساختن اسکلت پنل» یعنی مسیرها و پوسته‌ی `AppShell`
  *    همراه Empty State صادقانه، نه پیاده‌سازی فازهای ۷–۱۳ و نه داده‌ی ساختگی.
@@ -47,10 +47,11 @@ export const ADMIN_PAGES: Record<string, PanelPageInfo> = {
   '/admin/users': { title: 'کاربران', phase: 12, note: 'فهرست کاربران و نقشها' },
   '/admin/messages': { title: 'پیام‌ها', phase: 12, note: 'گفتگوهای اخیر با سفارش‌دهندگان' },
   '/admin/audit': { title: 'سوابق حسابرسی', phase: 12, note: 'رویدادهای مدیریتی با فیلتر و قبل/بعد' },
-  '/admin/pricing': { title: 'قیمتگذاری', phase: 12.34, note: 'نرخهای نوع و زبان، زمانبندی و تاریخچه نسخه‌ها' }, // fa-ignore — عنوان دقیق قرارداد
+  '/admin/pricing': { title: 'قیمت‌گذاری', phase: 12.34, note: 'نرخ‌های نوع و زبان، زمان‌بندی و تاریخچه نسخه‌ها' },
   '/admin/danger': { title: 'منطقه پرخطر', phase: 12.35, note: 'پیش‌نمایش و حذف کنترل‌شده داده‌های عملیاتی' },
   '/admin/storage': { title: 'ذخیره‌سازی', phase: 12.36, note: 'مدیریت ParsPack و Telegram، نسخه‌ها و تطبیق خودکار' },
   '/admin/settings': { title: 'تنظیمات', phase: 12, note: 'اطلاعات سایت، بانک مقصد، متن‌ها و سیاست اصلاح' },
+  '/panel/notifications': { title: 'اعلان‌ها', phase: 12.37, note: 'اعلان‌ها و تنظیمات کانال‌ها' },
 };
 
 /**

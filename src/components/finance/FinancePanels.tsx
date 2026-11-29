@@ -234,7 +234,7 @@ export function AdminPaymentsPanel() {
       <RefundsCard />
       <Card>
         <CardHeader
-          title="اعلامهای در انتظار تأیید"
+          title="اعلام‌های در انتظار تأیید"
           actions={
             <div className="prj-action-cell">
               <Select
@@ -458,16 +458,16 @@ function FinanceOverviewCard() {
   }, [api, reloadKey]);
 
   const items = view ? [
-    { key: 'adminWalletAvailable', label: 'موجودی آزاد کیف پول مدیر', value: view.adminWallet.available, hint: 'موجودی نقدی واقعی کیف پول؛ درآمد کسبوکار در آن نیست.' },
+    { key: 'adminWalletAvailable', label: 'موجودی آزاد کیف پول مدیر', value: view.adminWallet.available, hint: 'موجودی نقدی واقعی کیف پول؛ درآمد کسب‌وکار در آن نیست.' },
     { key: 'adminWalletReserved', label: 'موجودی رزروشده کیف پول مدیر', value: view.adminWallet.reserved, hint: 'فقط وجوه رزروشدهٔ همان کیف پول.' },
     { key: 'escrowHeld', label: 'وجوه امانی سفارش‌های باز', value: view.escrowHeld, hint: 'پول مشتریان نزد سامانه؛ جزو درآمد نیست.' },
     { key: 'businessRevenue', label: 'درآمد شناساییشدهٔ آراسند', value: view.businessRevenue, hint: `تسویه نقدی ${view.cashRevenue ?? 0} + درآمد اعتباری ${view.creditRevenue ?? 0} تومان؛ جدا از کیف پول مدیر.` },
-    { key: 'accountsReceivable', label: 'مطالبات از مشتریان اعتباری', value: view.accountsReceivable, hint: 'بده‌ی خام مشتریان بابت تحویل‌ها.' },
-    { key: 'customerCredit', label: 'اعتبار مازاد مشتریان', value: view.customerCredit, hint: 'بده‌ی آراسند به مشتری؛ از مطالبات کسر می‌شود.' },
-    { key: 'netReceivable', label: 'مانده بده‌ی خالص', value: view.netReceivable, hint: 'مطالبات منهای اعتبار قابلاستفاده.' },
-    { key: 'openInvoiceCount', label: 'تعداد صورتحسابهای باز', value: view.openInvoiceCount, hint: 'تعداد اسناد بده‌ی باز.' },
+    { key: 'accountsReceivable', label: 'مطالبات از مشتریان اعتباری', value: view.accountsReceivable, hint: 'بدهی خام مشتریان بابت تحویل‌ها.' },
+    { key: 'customerCredit', label: 'اعتبار مازاد مشتریان', value: view.customerCredit, hint: 'بدهی آراسند به مشتری؛ از مطالبات کسر می‌شود.' },
+    { key: 'netReceivable', label: 'مانده بدهی خالص', value: view.netReceivable, hint: 'مطالبات منهای اعتبار قابلاستفاده.' },
+    { key: 'openInvoiceCount', label: 'تعداد صورت‌حساب‌های باز', value: view.openInvoiceCount, hint: 'تعداد اسناد بدهی باز.' },
     { key: 'openingReceivables', label: 'مانده افتتاحیه بدهکار مشتریان', value: view.openingReceivables ?? 0, hint: 'همکاری خارج از سامانه؛ جزو درآمد دوره جاری نیست.' },
-    { key: 'openingPayables', label: 'مانده افتتاحیه بده‌ی به مشتریان', value: view.openingPayables ?? 0, hint: 'منشأ خارج از سامانه؛ جزو پرداخت یا کیف پول نیست.' },
+    { key: 'openingPayables', label: 'مانده افتتاحیه بدهی به مشتریان', value: view.openingPayables ?? 0, hint: 'منشأ خارج از سامانه؛ جزو پرداخت یا کیف پول نیست.' },
   ] : [];
 
   return (

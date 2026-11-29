@@ -147,8 +147,11 @@ test('P128-F12: status history uses live relative dates with pinnable exact tool
 
 test('P128-F13: new order form hides fa-en and uses an A3/A4/A5 paper select', () => {
   const form = read('src/components/projects/ProjectNewForm.tsx');
-  assert.match(form, /item\.id !== 'fa-en'/);
-  assert.match(form, /!item\.name\.includes\('فارسی-انگلیسی'\)/);
+  assert.match(form, /getPricingCatalog\(/);
+  assert.match(form, /pricing\?\.languages \?\? \[\]\)\.filter\(\(item\) => item\.isActive\)/);
+  assert.match(form, /languageId: language/);
+  assert.doesNotMatch(form, /item\.id !== 'fa-en'/);
+  assert.doesNotMatch(form, /فارسی-انگلیسی/);
   assert.ok(!form.includes('اندازه‌ی کاغذ'));
   assert.match(form, /PAPER_SIZES\.map\(\(size\) =>/);
   assert.ok(form.includes('حداقل یک فایل یا لینک پیوست کنید'));

@@ -13,17 +13,40 @@ import { fileURLToPath } from 'node:url';
 const OUTPUT = fileURLToPath(new URL('../public/site-config.json', import.meta.url));
 const API_URL = 'https://api.arasanad.ir/api/v1/site/config';
 
+/** Phase 12.37 fallback only; real values come from the DB-backed API. */
+const DEFAULT_CONTACT = {
+  title: 'آراسند',
+  description: 'خدمات تایپ تخصصی، ویرایش، صفحه\u200cآرایی و آماده\u200cسازی حرفه\u200cای اسناد دانشگاهی، اداری و تجاری.',
+  hours: 'هر روز، ۸ الی ۱۳ و ۱۷ الی ۲۱',
+  address: '',
+  email: 'mhdamouz@gmail.com',
+  phone: '۰۹۳۶۴۲۷۲۸۹۹',
+  channels: [
+    { key: 'telegram', label: 'تلگرام', value: '@mehdi_amouz', href: 'https://t.me/mehdi_amouz', icon: 'send', external: true },
+    { key: 'bale', label: 'بله', value: '@mehdi_amouz', href: 'https://ble.ir/mehdi_amouz', icon: 'message', external: true },
+    { key: 'phone', label: 'تلفن', value: '۰۹۳۶۴۲۷۲۸۹۹', href: 'tel:+989364272899', icon: 'card' },
+    { key: 'email', label: 'ایمیل', value: 'mhdamouz@gmail.com', href: 'mailto:mhdamouz@gmail.com', icon: 'receipt' },
+    { key: 'typeiran', label: 'typeiran.com/user/18673', value: 'typeiran.com/user/18673', href: 'https://typeiran.com/user/18673', icon: 'user', external: true },
+  ],
+};
+
 // فاز ۱۲٫۳۱: هنگام دردسترس نبودن API، اسنپشات موجود (شامل `order`) دقیقاً
 // حفظ می‌شود. مقدارهای پیش‌فرض خروجی فقط از بکند می‌آیند و در فرانت تکرار
-// نمی‌شوند؛ نوشتن Fallback بدون `order` چکباکسهای تیزپا را ناپدید می\u200cکرد.
+// نمی‌شوند؛ نوشتن Fallback بدون `order` چکباکسهای تیزپا را ناپدید می‌کرد.
 async function committedSnapshot() {
   try {
     const parsed = JSON.parse(await readFile(OUTPUT, 'utf8'));
-    if (parsed && typeof parsed === 'object') return parsed;
+    if (parsed && typeof parsed === 'object') {
+      return { ...parsed, contact: normalizeContact(parsed.contact) ?? DEFAULT_CONTACT };
+    }
   } catch {
     /* فایل موجود نیست یا قابلخواندن نیست */
   }
-  return { adminTelegram: 'mehdi_amouz', botUsername: 'ArasanadBot' };
+  return {
+    adminTelegram: 'mehdi_amouz',
+    botUsername: 'ArasanadBot',
+    contact: DEFAULT_CONTACT,
+  };
 }
 
 /** fetch فقط هدرها را پوشش می‌دهد؛ خواندن بدنه هم نیاز به مهلت جدا دارد. */
@@ -39,6 +62,42 @@ function withTimeout(promise, ms, label) {
 
 function isHandle(value) {
   return typeof value === 'string' && /^[A-Za-z0-9_]{3,32}$/.test(value);
+}
+
+function asText(value) {
+  return typeof value === 'string' ? value : '';
+}
+
+function normalizeContact(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const channels = Array.isArray(raw.channels)
+    ? raw.channels.flatMap((item) => {
+      if (!item || typeof item !== 'object') return [];
+      const key = asText(item.key);
+      const label = asText(item.label);
+      const value = asText(item.value);
+      const href = asText(item.href);
+      if (!key || !label || !value || !href) return [];
+      return [{
+        key,
+        label,
+        value,
+        href,
+        icon: asText(item.icon) || 'message',
+        ...(item.external === true ? { external: true } : {}),
+      }];
+    })
+    : [];
+  if (channels.length === 0) return null;
+  return {
+    title: asText(raw.title),
+    description: asText(raw.description),
+    hours: asText(raw.hours),
+    address: asText(raw.address),
+    email: asText(raw.email),
+    phone: asText(raw.phone),
+    channels,
+  };
 }
 
 let next = await committedSnapshot();
@@ -60,6 +119,7 @@ try {
   const designPresetId = typeof data.defaultDesignPresetId === 'string'
     ? data.defaultDesignPresetId
     : '';
+  const contact = normalizeContact(data.contact) ?? next.contact ?? DEFAULT_CONTACT;
   if (isHandle(adminTelegram) && isHandle(botUsername) && allowed.length > 0
       && typeof preferred === 'string' && allowed.includes(preferred)) {
     next = {
@@ -68,6 +128,8 @@ try {
       // فاز ۱۲٫۳۲-D: همان پیش‌فرض مرکزی طراحی که بکند منتشر می‌کند.
       ...(designPresetId ? { defaultDesignPresetId: designPresetId } : {}),
       order: { defaultOutputFormat: preferred, allowedOutputFormats: allowed },
+      // فاز ۱۲٫۳۷: مرجع واحد اطلاعات سایت و تماس از D1.
+      contact,
     };
   } else {
     console.warn('[site-config] unexpected API payload; keeping committed snapshot');

@@ -1,5 +1,5 @@
 /**
- * فاز ۱۲٫۲۰-B — ترجمهٔ خالص رویدادهای کسبوکار به Toast فارسی.
+ * فاز ۱۲٫۲۰-B — ترجمهٔ خالص رویدادهای کسب‌وکار به Toast فارسی.
  *
  * ⚠️ این تابع تنها از فیلدهای غیرحساس payload استفاده می‌کند: شناسه، کد،
  *    وضعیت و نام عملیات. هیچ مبلغ، متن پیام، فایل یا اطلاعات شخصی در آن نیست.
@@ -77,7 +77,7 @@ export function businessToastFor(event, statusLabel = (value) => value) {
 
   if (event.type === 'activity.created') {
     const operation = textOf(payload, 'operation');
-    // فاز ۱۲٫۲۱: Toast «کارت عملیات تازه ثبت شد» دیگر منتشر نمی\u200cشود.
+    // فاز ۱۲٫۲۱: Toast «کارت عملیات تازه ثبت شد» دیگر منتشر نمی‌شود.
     if (operation === 'auto' || operation === 'create') return null;
     return {
       type: 'info',

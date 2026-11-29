@@ -142,7 +142,7 @@ export function OpeningBalanceDialog({ open, customerLabel, busy, onCancel, onSu
                 onChange={(event) => setDirection(event.target.value as typeof direction)}
               >
                 <option value="customer_debt">مشتری به ما بدهکار است (مطالبات از مشتری)</option>
-                <option value="company_debt">ما به مشتری بدهکار هستیم (بده‌ی به مشتری)</option>
+                <option value="company_debt">ما به مشتری بدهکار هستیم (بدهی به مشتری)</option>
               </Select>
             </FormField>
 

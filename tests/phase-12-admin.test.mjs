@@ -71,5 +71,5 @@ test('P12-06: هیچ الگوی Secret در کلاینت ادمین وجود ن�
 test('P12-03/05: پیش‌نمایش قبل/بعد و klon استاندارد موجود است', () => {
   assert.ok(CATALOG.includes('showAlert'), 'تأیید قبل/بعد برای تغییر نرخ وجود ندارد');
   assert.ok(CATALOG.includes('clone('), 'klon استاندارد ظاهری وجود ندارد');
-  assert.ok(CATALOG.includes('imageKind'), 'مدل تصویر نمونهکار ناقص است');
+  assert.ok(CATALOG.includes('imageKind'), 'مدل تصویر نمونه‌کار ناقص است');
 });

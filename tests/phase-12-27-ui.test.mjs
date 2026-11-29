@@ -31,8 +31,9 @@ test('TIZPA-FE-07: dialog has only three editable fields and no hardcoded prices
   assert.match(launcher, /id="tizpa-pages"/);
   assert.doesNotMatch(launcher, /pricePerPage:\s*\d/);
   assert.doesNotMatch(launcher, /depositAmount:\s*\d/);
-  assert.match(launcher, /getServiceTypes\(\)/);
+  assert.match(launcher, /getPricingCatalog\(\)/);
   assert.match(launcher, /getPricingRules\(\)/);
+  assert.match(launcher, /languageId: language/);
 });
 
 test('TIZPA-FE-08: upload uses XHR progress, batch id and independent retries', () => {

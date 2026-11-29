@@ -59,7 +59,7 @@ interface NotificationContextValue {
   error: string | null;
   permission: NotificationPermission | 'unsupported';
   telegramStatus: TelegramStatus | null;
-  /** فاز ۱۲٫۳۱ — تنظیمات کانالها و رویداد‌ها؛ از بکند و بین دستگاه‌ها همگام. */
+  /** فاز ۱۲٫۳۱ — تنظیمات کانال‌ها و رویداد‌ها؛ از بکند و بین دستگاه‌ها همگام. */
   settings: NotificationSettings | null;
   settingsLoading: boolean;
   loadSettings: () => Promise<void>;

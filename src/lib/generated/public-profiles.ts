@@ -13,6 +13,10 @@ export const PUBLIC_PROFILES: readonly PublicProfileSnapshotEntry[] = [
     "username": "mehdi_amouz"
   },
   {
+    "publicId": "7f38833d2dd0",
+    "username": "mehdi_amouz"
+  },
+  {
     "publicId": "8a8d8879a02c",
     "username": "me_am_2"
   }

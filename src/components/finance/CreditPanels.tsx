@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * فاز ۱۲٫۳۰-E — نمایش مجوز اعتبار، مانده خالص/ناخالص و اسناد بده‌ی.
+ * فاز ۱۲٫۳۰-E — نمایش مجوز اعتبار، مانده خالص/ناخالص و اسناد بدهی.
  * ⚠️ تمام اعداد از بکند می‌آیند (`/credit/me` و `/admin/credit/*`)؛ هیچ محاسبه
  *    مالی مستقلی در فرانت انجام نمی‌شود.
  */
@@ -66,7 +66,7 @@ export function CreditSummaryCard() {
         ) : data ? (
           <>
             <div className="fin-stats">
-              <div><span>بده‌ی شما</span><strong><Money value={data.receivables} /></strong></div>
+              <div><span>بدهی شما</span><strong><Money value={data.receivables} /></strong></div>
               <div><span>اعتبار قابلاستفاده</span><strong><Money value={data.creditBalance} /></strong></div>
               <div><span>مانده خالص</span><strong><Money value={data.netBalance} /></strong></div>
               <div><span>اسناد باز</span><strong>{data.openInvoiceCount}</strong></div>
@@ -75,7 +75,7 @@ export function CreditSummaryCard() {
               <ul className="prj-note">
                 {data.invoices.map((invoice) => (
                   <li key={invoice.id}>
-                    سفارش {invoice.project_id} — تحویل {invoice.delivery_id} — <Money value={invoice.amount} /> بده‌ی بابت همان تحویل
+                    سفارش {invoice.project_id} — تحویل {invoice.delivery_id} — <Money value={invoice.amount} /> بدهی بابت همان تحویل
                   </li>
                 ))}
               </ul>
@@ -217,8 +217,8 @@ export function AdminCreditPanel() {
       type: enabled ? 'confirm' : 'danger-confirm',
       title: enabled ? 'فعال‌سازی مجوز اعتبار' : 'لغو مجوز اعتبار',
       message: enabled
-        ? `مشتری @${user.username} می‌تواند سفارش اعتباری ثبت کند. بده‌یها و سفارش‌های قبلی تغییری نمی‌کنند.`
-        : `مجوز اعتبار @${user.username} لغو می‌شود. سفارش‌ها و بده‌یهای قبلی دست‌نخورده می‌مانند.`,
+        ? `مشتری @${user.username} می‌تواند سفارش اعتباری ثبت کند. بدهی‌ها و سفارش‌های قبلی تغییری نمی‌کنند.`
+        : `مجوز اعتبار @${user.username} لغو می‌شود. سفارش‌ها و بدهی‌های قبلی دست‌نخورده می‌مانند.`,
       confirmText: enabled ? 'فعال‌سازی مجوز' : 'لغو مجوز',
       reason: {
         label: 'دلیل تغییر مجوز',
@@ -331,7 +331,7 @@ export function AdminCreditPanel() {
                           <div className="prj-muted">@{item.username}</div>
                         </td>
                         <td>{customerAccessLabel(item.customer_access)}</td>
-                        <td><Button variant="ghost" size="sm" onClick={() => void openInvoices(item)} aria-label={`صورتحسابهای ${item.username}`}><Money value={item.summary.receivables} /></Button></td>
+                        <td><Button variant="ghost" size="sm" onClick={() => void openInvoices(item)} aria-label={`صورت‌حساب‌های ${item.username}`}><Money value={item.summary.receivables} /></Button></td>
                         <td><Money value={item.summary.creditBalance} /></td>
                         <td><Money value={item.summary.netBalance} /></td>
                         <td>
@@ -352,7 +352,7 @@ export function AdminCreditPanel() {
             </div>
             {drillUser ? (
               <div className="prj-note">
-                <strong>صورتحسابهای @{drillUser.username}</strong>
+                <strong>صورت‌حساب‌های @{drillUser.username}</strong>
                 {drillInvoices.length === 0 ? <p>صورتحساب بازی یافت نشد.</p> : (
                   <ul>
                     {drillInvoices.map((invoice) => (

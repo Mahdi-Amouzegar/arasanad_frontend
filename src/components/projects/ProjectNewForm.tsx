@@ -9,13 +9,12 @@ import { useSiteConfig } from '@/lib/site-config';
 import {
   createProjectsApi,
   getDesignPresets,
-  getLanguages,
   getPricingRules,
-  getServiceTypes,
   type CreateProjectBody,
   type DesignPreset,
   type ServiceType,
 } from '@/lib/projects/api';
+import { getPricingCatalog, type PublicPricingCatalog } from '@/lib/pricing/api';
 import {
   DEFAULT_DESIGN_SPEC,
   DELIVERY_UNITS,
@@ -80,16 +79,6 @@ function focusIssue(target: string) {
   section.focus({ preventScroll: true });
 }
 
-/** Phase 12.8-y: removed service type must stay hidden even from a stale catalog response. */
-function isVisibleServiceType(item: ServiceType): boolean {
-  return (
-    item.isActive &&
-    item.id !== 'fa-en' &&
-    !['table-ar', 'table-en'].includes(item.id) &&
-    !item.name.includes('فارسی-انگلیسی')
-  );
-}
-
 /**
  * Phase 7+8 order form. The server computes and snapshots every price; this
  * screen only shows a live estimate and never sends an amount.
@@ -107,8 +96,7 @@ export function ProjectNewForm() {
   const [attachedFiles, setAttachedFiles] = useState<SelectedFile[]>([]);
   const [attachedLinks, setAttachedLinks] = useState<SelectedLink[]>([]);
 
-  const [services, setServices] = useState<ServiceType[]>([]);
-  const [languages, setLanguages] = useState<string[]>([]);
+  const [pricing, setPricing] = useState<PublicPricingCatalog | null>(null);
   const [presets, setPresets] = useState<DesignPreset[]>([]);
   const [rules, setRules] = useState(EMPTY_RULES);
   const [catalogLoading, setCatalogLoading] = useState(true);
@@ -189,20 +177,19 @@ export function ProjectNewForm() {
   useEffect(() => {
     let alive = true;
     void Promise.all([
-      getServiceTypes(),
-      getLanguages(),
+      getPricingCatalog(),
       getDesignPresets(),
       getPricingRules(),
     ])
-      .then(([serviceRows, languageCatalog, presetRows, ruleRows]) => {
+      .then(([pricingCatalog, presetRows, ruleRows]) => {
         if (!alive) return;
-        const visibleRows = serviceRows.filter(isVisibleServiceType);
-        setServices(visibleRows);
-        setLanguages(languageCatalog.languages);
-        setLanguage((current) => current || languageCatalog.defaultLanguage);
+        const firstLanguage = pricingCatalog.languages.find((item) => item.isActive) ?? pricingCatalog.languages[0];
+        const firstType = pricingCatalog.types.find((item) => item.isActive) ?? pricingCatalog.types[0];
+        setPricing(pricingCatalog);
+        setLanguage((current) => current || firstLanguage?.id || '');
         setPresets(presetRows);
         setRules(ruleRows ?? EMPTY_RULES);
-        setServiceTypeId((current) => current || visibleRows[0]?.id || '');
+        setServiceTypeId((current) => current || firstType?.id || '');
         setPresetId((current) => current || presetRows[0]?.id || '');
         setCatalogError(null);
       })
@@ -241,6 +228,27 @@ export function ProjectNewForm() {
       message: 'توضیحات و پیوست‌ها را بررسی و سپس سفارش را ثبت کنید.',
     });
   }, [showToast]);
+
+  // فاز ۱۲٫۳۷: نوع/زبان و نرخ نمایشی همگی از کاتالوگ type×language می‌آیند.
+  const services = useMemo<ServiceType[]>(() => (
+    (pricing?.types ?? [])
+      .filter((item) => item.isActive)
+      .map((item) => ({
+        id: item.id,
+        slug: item.id,
+        name: item.name,
+        pricePerPage: pricing?.rates[item.id]?.[language] ?? 0,
+        unit: 'page',
+        description: null,
+        isPopular: false,
+        isActive: item.isActive,
+        sortOrder: item.sortOrder,
+      }))
+  ), [pricing, language]);
+  const activeLanguages = useMemo(
+    () => (pricing?.languages ?? []).filter((item) => item.isActive),
+    [pricing],
+  );
 
   useEffect(() => {
     if (services.length === 0 || services.some((item) => item.id === serviceTypeId))
@@ -330,6 +338,7 @@ export function ProjectNewForm() {
       name: name.trim(),
       serviceTypeId,
       language,
+      languageId: language,
       sourceType,
       description: description.trim(),
       sourcePageCount: Number(pageCount),
@@ -482,9 +491,9 @@ export function ProjectNewForm() {
                   value={language}
                   onChange={(event) => setLanguage(event.target.value)}
                 >
-                  {languages.map((item) => (
-                    <option key={item} value={item}>
-                      {item}
+                  {activeLanguages.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
                     </option>
                   ))}
                 </Select>

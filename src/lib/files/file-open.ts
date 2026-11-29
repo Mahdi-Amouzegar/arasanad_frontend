@@ -43,7 +43,7 @@ function saveAs(url: string, fileName: string): void {
   anchor.remove();
 }
 
-/** آیا تب پیش‌نمایش قابل نوشتن است تا میانبر Ctrl+S را بعداً رهگیری کند؟ */
+/** آیا تب پیش‌نمایش قابل نوشتن است تا میان‌بر Ctrl+S را بعداً رهگیری کند؟ */
 function showPreview(
   url: string,
   fileName: string,

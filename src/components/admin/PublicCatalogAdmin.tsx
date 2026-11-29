@@ -8,24 +8,13 @@
  */
 
 import { useAuth } from '@/lib/account';
-import { AdminPricingEditor, AdminPortfolio, AdminDesignPresets } from './AdminCatalog';
+import { AdminPortfolio } from './AdminCatalog';
 
 /** وقتی نقش کاربر «مدیر» نیست، هیچ چیزی رندر نکن. */
 function AdminOnly({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   if (user?.role !== 'admin') return null;
   return <>{children}</>;
-}
-
-export function PricingAdminPanel() {
-  return (
-    <AdminOnly>
-      <section className="section--tight adm-public-editor">
-        <AdminPricingEditor />
-        <AdminDesignPresets />
-      </section>
-    </AdminOnly>
-  );
 }
 
 export function PortfolioAdminPanel() {

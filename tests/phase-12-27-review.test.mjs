@@ -9,7 +9,7 @@ const read = (relative) => readFileSync(join(root, relative), 'utf8');
 
 test('REVIEW-01: خطاهای فرم عادی بخش مشخصات و پیوست‌ها را نشانه می‌روند', () => {
   const form = read('src/components/projects/ProjectNewForm.tsx');
-  assert.match(form, /getLanguages/);
+  assert.match(form, /getPricingCatalog\(/);
   assert.match(form, /id=\{DETAILS_SECTION\}/);
   assert.match(form, /id=\{ATTACHMENTS_SECTION\}/);
   assert.match(form, /name: DETAILS_SECTION/);
@@ -22,12 +22,15 @@ test('REVIEW-01: خطاهای فرم عادی بخش مشخصات و پیوست�
 test('REVIEW-02: زبان تیزپا از مرجع بکند می‌آید و در درخواست ارسال می‌شود', () => {
   const launcher = read('src/components/tizpa/TizpaLauncher.tsx');
   const api = read('src/lib/projects/api.ts');
-  assert.match(launcher, /getLanguages\(\)/);
+  const catalogApi = read('src/lib/pricing/api.ts');
+  assert.match(launcher, /getPricingCatalog\(\)/);
   assert.match(launcher, /id="tizpa-language"/);
   assert.match(launcher, /setLanguage\(/);
+  assert.match(launcher, /languageId: language/);
   assert.match(launcher, /language,\s+sourcePageCount/);
   assert.match(launcher, /language,\s+pages: pageCount/);
-  assert.match(api, /apiRequest<LanguageCatalog>\('\/languages'\)/);
+  assert.match(catalogApi, /apiRequest<PublicPricingCatalog>\('\/pricing\/catalog'/);
+  assert.match(api, /languageId\?: string/);
   assert.doesNotMatch(launcher, /LANGUAGES\s*=/);
 });
 

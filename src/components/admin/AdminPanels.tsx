@@ -246,7 +246,7 @@ export function AdminDashboard() {
       </Card>
 
       <Card>
-        <CardHeader title="میانبرها" />
+        <CardHeader title="میانبر‌ها" />
         <CardBody>
           <div className="adm-shortcuts">
             <Link href="/admin/orders/" className="btn btn--secondary btn--sm">
@@ -341,10 +341,10 @@ export function AdminUsers() {
       title: 'تغییر وضعیت دسترسی مشتری',
       message:
         status === 'disabled'
-          ? 'مشتری فقط سوابق و فایل‌های مجاز قبلی خود را می‌بیند و نمی‌تواند عملیات یا پیام تاز‌های ثبت کند. بده‌یها و سفارش‌های قبلی تغییری نمی‌کنند.'
+          ? 'مشتری فقط سوابق و فایل‌های مجاز قبلی خود را می‌بیند و نمی‌تواند عملیات یا پیام تاز‌های ثبت کند. بدهی‌ها و سفارش‌های قبلی تغییری نمی‌کنند.'
           : status === 'credit'
             ? 'مشتری می‌تواند سفارش نقدی و اعتباری ثبت کند. مجوز اعتبار او فعال می‌شود.'
-            : 'مشتری فقط می‌تواند سفارش نقدی ثبت کند؛ مجوز اعتبار او لغو می‌شود و بده‌یهای قبلی دست‌نخورده می‌مانند.',
+            : 'مشتری فقط می‌تواند سفارش نقدی ثبت کند؛ مجوز اعتبار او لغو می‌شود و بدهی‌های قبلی دست‌نخورده می‌مانند.',
       confirmText: 'تأیید تغییر وضعیت',
       reason: { label: 'دلیل تغییر وضعیت', defaultValue: 'تغییر وضعیت توسط مدیر', minLength: 5 },
     });
@@ -617,6 +617,11 @@ const SETTING_LABELS: Record<string, string> = {
   'site.contactEmail': 'ایمیل تماس',
   'site.contactPhone': 'تلفن تماس',
   'site.address': 'نشانی',
+  'site.hours': 'ساعات پاسخگویی',
+  'site.telegramHandle': 'نام کاربری تلگرام',
+  'site.baleHandle': 'نام کاربری بله',
+  'site.typeiranLabel': 'عنوان پنل TypeIran',
+  'site.typeiranUrl': 'لینک پنل TypeIran',
   'bank.name': 'بانک مقصد',
   'bank.accountHolder': 'نام صاحب حساب',
   'bank.cardNumber': 'شماره کارت',
@@ -679,6 +684,10 @@ export function AdminSettings() {
         <Card>
           <CardHeader title="اطلاعات سایت و تماس" />
           <CardBody>
+            <p className="prj-note">
+              این فیلدها مرجع واحد نمایش عمومی\u200cاند: ایمیل و تلفن در فوتر و صفحه تماس،
+              تلگرام و بله در فوتر و ستون کناری، و TypeIran در فوتر نمایش داده می\u200cشوند.
+            </p>
             {loading ? (
               <Skeleton height={160} />
             ) : (
@@ -753,7 +762,7 @@ export function AdminSettings() {
               </div>
             )}
             <p className="prj-note">
-              فقط کلیدهای مجاز ذخیره می‌شوند. کلیدها، رمزها و توکنها هرگز در دیتابیس یا
+              فقط کلیدهای مجاز ذخیره می‌شوند. کلیدها، رمزها و توکن‌ها هرگز در دیتابیس یا
               خروجی استاتیک نوشته نمی‌شوند.
             </p>
           </CardBody>

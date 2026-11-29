@@ -10,8 +10,7 @@ import { Icon } from '@/components/ui/Icon';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { cx } from '@/lib/cx';
 import { PUBLIC_ANCHORS, PUBLIC_NAV } from '@/lib/navigation';
-import { BRAND } from '@/content/site';
-import { useAdminTelegram } from '@/lib/site-config';
+import { useSiteContact } from '@/lib/site-config';
 import { useAuth } from '@/lib/account';
 
 /**
@@ -22,7 +21,8 @@ import { useAuth } from '@/lib/account';
  */
 export function SiteSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const adminTelegram = useAdminTelegram(BRAND.adminTelegram);
+  const contact = useSiteContact();
+  const telegram = contact.channels.find((channel) => channel.key === 'telegram') ?? null;
   const { user, loading } = useAuth();
 
   const isActive = (href: string): boolean => {
@@ -114,12 +114,14 @@ export function SiteSidebar({ onNavigate }: { onNavigate?: () => void }) {
           <ThemeToggle variant="compact" />
         </div>
 
-        <p>{BRAND.hours}</p>
-        <p style={{ marginTop: 4 }}>
-          <a href={`https://t.me/${adminTelegram}`} className="public-side__tel">
-            تلگرام: <span className="ltr">@{adminTelegram}</span>
-          </a>
-        </p>
+        <p>{contact.hours}</p>
+        {telegram ? (
+          <p style={{ marginTop: 4 }}>
+            <a href={telegram.href} className="public-side__tel">
+              تلگرام: <span className="ltr">{telegram.value}</span>
+            </a>
+          </p>
+        ) : null}
       </div>
     </div>
   );
