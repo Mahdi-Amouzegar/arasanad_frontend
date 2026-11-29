@@ -105,6 +105,26 @@ export interface PortfolioItem {
   publishedAt: string | null;
 }
 
+/** فاز ۱۲٫۳۸ — نمای انسانی رویداد Audit که توسط سرور محاسبه می‌شود. */
+export interface AuditDisplay {
+  actionLabel: string;
+  entityLabel: string;
+  actorLabel: string;
+  tehranTime: string;
+  changes: Array<{
+    field: string;
+    label: string;
+    before: string;
+    after: string;
+    changed: boolean;
+  }>;
+  beforeLines: Array<{ label: string; value: string }>;
+  afterLines: Array<{ label: string; value: string }>;
+  complex: boolean;
+  unknown: boolean;
+  note: string;
+}
+
 export interface AuditEvent {
   id: string;
   actorUserId: string | null;
@@ -116,6 +136,8 @@ export interface AuditEvent {
   after: unknown;
   ipHash: string | null;
   createdAt: string;
+  /** در نسخه‌های قدیمی serور ممکن است نباشد؛ نمایش جایگزین داریم. */
+  display?: AuditDisplay;
 }
 
 export interface SiteSettings {

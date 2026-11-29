@@ -464,7 +464,7 @@ function FinanceOverviewCard() {
     { key: 'businessRevenue', label: 'درآمد شناساییشدهٔ آراسند', value: view.businessRevenue, hint: `تسویه نقدی ${view.cashRevenue ?? 0} + درآمد اعتباری ${view.creditRevenue ?? 0} تومان؛ جدا از کیف پول مدیر.` },
     { key: 'accountsReceivable', label: 'مطالبات از مشتریان اعتباری', value: view.accountsReceivable, hint: 'بدهی خام مشتریان بابت تحویل‌ها.' },
     { key: 'customerCredit', label: 'اعتبار مازاد مشتریان', value: view.customerCredit, hint: 'بدهی آراسند به مشتری؛ از مطالبات کسر می‌شود.' },
-    { key: 'netReceivable', label: 'مانده بدهی خالص', value: view.netReceivable, hint: 'مطالبات منهای اعتبار قابلاستفاده.' },
+    { key: 'netReceivable', label: 'مانده بدهی خالص', value: view.netReceivable, hint: 'مطالبات منهای اعتبار قابل‌استفاده.' },
     { key: 'openInvoiceCount', label: 'تعداد صورت‌حساب‌های باز', value: view.openInvoiceCount, hint: 'تعداد اسناد بدهی باز.' },
     { key: 'openingReceivables', label: 'مانده افتتاحیه بدهکار مشتریان', value: view.openingReceivables ?? 0, hint: 'همکاری خارج از سامانه؛ جزو درآمد دوره جاری نیست.' },
     { key: 'openingPayables', label: 'مانده افتتاحیه بدهی به مشتریان', value: view.openingPayables ?? 0, hint: 'منشأ خارج از سامانه؛ جزو پرداخت یا کیف پول نیست.' },

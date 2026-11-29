@@ -118,7 +118,7 @@ export function ConversationList() {
           </>
         ) : (
           <>
-            <p className="chat-list__label">گفتگوهای اخیر</p>
+            <p className="chat-list__label">گفتگو‌های اخیر</p>
             {loadingConversations && conversations.length === 0 ? (
               <div className="chat-skeleton" aria-hidden="true">
                 <span />

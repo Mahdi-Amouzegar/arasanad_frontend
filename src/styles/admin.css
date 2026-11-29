@@ -431,3 +431,102 @@
   unicode-bidi: isolate;
   font-family: var(--font-mono, monospace);
 }
+
+/* ════════ فاز ۱۲٫۳۸ — نمایش خوانای سوابق حسابرسی ════════ */
+.adm-audit-clock {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--c-text-secondary);
+  direction: ltr;
+  text-align: start;
+  unicode-bidi: isolate;
+}
+.adm-audit-code {
+  display: block;
+  font-size: var(--fs-xs);
+  direction: ltr;
+  text-align: start;
+  unicode-bidi: isolate;
+}
+.adm-audit-cell {
+  max-inline-size: 230px;
+  vertical-align: top;
+}
+.adm-audit-lines {
+  margin: 0;
+  padding-inline-start: 1.1em;
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  list-style: disc;
+}
+.adm-audit-lines li {
+  overflow-wrap: anywhere;
+}
+.adm-audit-detail > td {
+  background: var(--c-surface-alt, rgb(127 127 127 / 6%));
+}
+.adm-audit-raw-safe {
+  display: grid;
+  gap: var(--sp-2, 8px);
+  margin-block-start: var(--sp-2, 8px);
+  font-size: var(--fs-sm);
+}
+@media (max-width: 640px) {
+  .adm-audit-cell {
+    max-inline-size: none;
+  }
+}
+
+/* ════════ فاز ۱۲٫۳۸ — صفحه مدیریت پیام‌ها ════════ */
+.adm-chat-selectors {
+  display: grid;
+  gap: var(--sp-4, 16px);
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.adm-chat-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2, 8px);
+  align-items: center;
+  margin-block-start: var(--sp-2, 8px);
+  font-size: var(--fs-sm);
+}
+.adm-chat-thread {
+  display: grid;
+  gap: var(--sp-3, 12px);
+  max-block-size: 560px;
+  overflow-y: auto;
+  padding-inline: 2px;
+}
+.adm-chat-msg {
+  max-inline-size: min(80%, 620px);
+  padding: 10px 12px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--c-surface-alt, rgb(127 127 127 / 7%));
+}
+/* کاربر اول در سمت راست و مخاطب در سمت چپ (RTL) */
+.adm-chat-msg--right {
+  margin-inline-start: auto;
+}
+.adm-chat-msg--left {
+  margin-inline-end: auto;
+}
+.adm-chat-msg__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--fs-xs);
+  color: var(--c-text-secondary);
+}
+.adm-chat-msg__body {
+  margin-block: 6px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .adm-chat-msg {
+    max-inline-size: 92%;
+  }
+}

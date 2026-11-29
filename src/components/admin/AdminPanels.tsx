@@ -7,7 +7,7 @@
  * تغییر مستقیم موجودی کیف پول وجود ندارد (امنیت مالی).
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/account';
 import { useAlert } from '@/components/ui/AlertProvider';
@@ -779,13 +779,47 @@ export function AdminSettings() {
 
 /* ═══════════════════════════ Audit (۱۲-د) ═══════════════════════════ */
 
-function jsonText(value: unknown): string {
-  if (value === null || value === undefined) return '—';
-  try {
-    return JSON.stringify(value);
-  } catch {
-    return String(value);
-  }
+/**
+ * فاز ۱۲٫۳۸ — نمایش انسانی Audit.
+ * ⚠️ JSON خام هرگز حالت عادی نمایش نیست؛ در نبود نمای سرور (نسخهٔ قدیمی)
+ *    فقط تعداد فیلدها نشان داده می‌شود تا اطلاعات حساس لو نرود.
+ */
+function fallbackAuditDisplay(event: AuditEvent) {
+  const count = (value: unknown): number => {
+    if (!value || typeof value !== 'object') return 0;
+    return Array.isArray(value) ? value.length : Object.keys(value as object).length;
+  };
+  return {
+    actionLabel: event.action.replace(/[._-]/g, ' '),
+    entityLabel: event.entityType ?? 'سامانه',
+    actorLabel: event.actorUserId
+      ? `${event.actorRole === 'admin' ? 'مدیر' : 'کاربر'} · ${event.actorUserId.slice(0, 8)}`
+      : 'سامانه',
+    tehranTime: '',
+    changes: [],
+    beforeLines: [],
+    afterLines: [],
+    complex: count(event.before) + count(event.after) > 3,
+    unknown: true,
+    note: 'نمای تفصیلی این رویداد در دسترس نیست.',
+  };
+}
+
+function auditView(event: AuditEvent) {
+  return event.display ?? fallbackAuditDisplay(event);
+}
+
+function ChangeLines({ lines }: { lines: Array<{ label: string; value: string }> }) {
+  if (lines.length === 0) return <span className="prj-muted">—</span>;
+  return (
+    <ul className="adm-audit-lines">
+      {lines.map((line, index) => (
+        <li key={`${line.label}-${index}`}>
+          <strong>{line.label}:</strong> {line.value}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export function AdminAudit() {
@@ -795,6 +829,7 @@ export function AdminAudit() {
   const [actor, setActor] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
 
   const {
     visible: pagedEvents,
@@ -865,21 +900,99 @@ export function AdminAudit() {
                   </tr>
                 </thead>
                 <tbody>
-                  {pagedEvents.map((event) => (
-                    <tr key={event.id}>
-                      <td>
-                        <JalaliDate value={event.createdAt} variant="short" />
-                      </td>
-                      <td>
-                        <code>{event.action}</code>
-                      </td>
-                      <td className="prj-muted">
-                        {event.entityType ?? '—'} / {event.entityId ?? '—'}
-                      </td>
-                      <td className="adm-json">{jsonText(event.before)}</td>
-                      <td className="adm-json">{jsonText(event.after)}</td>
-                    </tr>
-                  ))}
+                  {pagedEvents.map((event) => {
+                    const view = auditView(event);
+                    const open = expanded === event.id;
+                    const changed = view.changes.filter((item) => item.changed);
+                    return (
+                      <Fragment key={event.id}>
+                        <tr>
+                          <td>
+                            <JalaliDate value={event.createdAt} variant="short" />
+                            {view.tehranTime ? (
+                              <span className="adm-audit-clock">
+                                {view.tehranTime} <span className="prj-muted">(تهران)</span>
+                              </span>
+                            ) : null}
+                          </td>
+                          <td>
+                            <strong>{view.actionLabel}</strong>
+                            {view.unknown ? (
+                              <span className="prj-muted adm-audit-code">{event.action}</span>
+                            ) : null}
+                          </td>
+                          <td>
+                            <span>{view.entityLabel}</span>
+                            {event.entityId ? (
+                              <span className="prj-muted adm-audit-code">
+                                {event.entityId.slice(0, 12)}
+                              </span>
+                            ) : null}
+                            <span className="prj-muted">{view.actorLabel}</span>
+                          </td>
+                          <td className="adm-audit-cell">
+                            {changed.length > 0 ? (
+                              <ChangeLines lines={changed.map((item) => ({ label: item.label, value: item.before }))} />
+                            ) : (
+                              <ChangeLines lines={view.beforeLines.slice(0, 3)} />
+                            )}
+                          </td>
+                          <td className="adm-audit-cell">
+                            {changed.length > 0 ? (
+                              <ChangeLines lines={changed.map((item) => ({ label: item.label, value: item.after }))} />
+                            ) : (
+                              <ChangeLines lines={view.afterLines.slice(0, 3)} />
+                            )}
+                            <button
+                              type="button"
+                              className="btn btn--ghost btn--sm"
+                              aria-expanded={open}
+                              onClick={() => setExpanded(open ? null : event.id)}
+                            >
+                              {open ? 'بستن جزئیات' : 'جزئیات'}
+                            </button>
+                          </td>
+                        </tr>
+                        {open ? (
+                          <tr className="adm-audit-detail">
+                            <td colSpan={5}>
+                              <p className="prj-note">
+                                {view.note || 'تغییرات ثبت‌شدهٔ این رویداد؛ داده‌های حساس نمایش داده نمی‌شوند.'}
+                              </p>
+                              {changed.length > 0 ? (
+                                <div className="prj-table-wrap">
+                                  <table className="prj-table">
+                                    <thead>
+                                      <tr>
+                                        <th scope="col">فیلد</th>
+                                        <th scope="col">قبل</th>
+                                        <th scope="col">بعد</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {changed.map((item) => (
+                                        <tr key={item.field}>
+                                          <td>{item.label}</td>
+                                          <td>{item.before}</td>
+                                          <td>{item.after}</td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              ) : null}
+                              {view.complex ? (
+                                <div className="adm-audit-raw-safe">
+                                  <div><strong>قبل:</strong> <ChangeLines lines={view.beforeLines} /></div>
+                                  <div><strong>بعد:</strong> <ChangeLines lines={view.afterLines} /></div>
+                                </div>
+                              ) : null}
+                            </td>
+                          </tr>
+                        ) : null}
+                      </Fragment>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -932,7 +1045,7 @@ export function AdminMessages() {
       {error ? <ErrorBar message={error} retry={() => window.location.reload()} /> : null}
       <Card>
         <CardHeader
-          title="گفتگوهای اخیر"
+          title="گفتگو‌های اخیر"
           actions={
             <Link href="/admin/messages/" className="btn btn--ghost btn--sm">
               <Icon name="refresh" size={16} />

@@ -50,6 +50,10 @@ export interface ChatMessage {
   createdAt: string;
   /** فاز ۱۲٫۱۳-د: زمان دیده‌شدن پیام توسط طرف مقابل. */
   readAt?: string | null;
+  /** فاز ۱۲٫۳۸ — وضعیت پنهان؛ فقط در نمای manager مقدارده‌ی می‌شود. */
+  isHidden?: boolean;
+  hiddenAt?: string | null;
+  hiddenBy?: string | null;
   metadata: Record<string, unknown>;
   files: ChatFile[];
   links: ChatLink[];

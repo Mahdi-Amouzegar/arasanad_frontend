@@ -50,6 +50,7 @@ export const ADMIN_NAV: NavGroup[] = [
       { href: '/admin/projects', label: 'سفارشات سامانه', icon: 'file' },
       { href: '/admin/payments', label: 'بررسی پرداخت‌ها', icon: 'card' },
       { href: '/admin/messages', label: 'پیام‌ها', icon: 'message' },
+      { href: '/admin/chat', label: 'مدیریت پیام‌ها', icon: 'message' },
     ],
   },
   {

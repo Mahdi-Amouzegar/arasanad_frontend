@@ -76,7 +76,7 @@ export function PanelMessages() {
 
       <Card>
         <CardHeader
-          title="گفتگوهای اخیر"
+          title="گفتگو‌های اخیر"
           actions={
             <Button
               variant="ghost"

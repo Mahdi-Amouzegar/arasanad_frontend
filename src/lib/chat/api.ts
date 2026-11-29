@@ -49,6 +49,28 @@ export interface ForwardResult {
   activityIds?: string[];
 }
 
+/* فاز ۱۲٫۳۸ — بلاک شخصی و moderation */
+export interface BlockStatus {
+  conversationId: string;
+  peerId: string | null;
+  blockedByMe: boolean;
+  blockedByPeer: boolean;
+  blocked: boolean;
+  myBlocks: string[];
+}
+
+export interface AdminChatConversation {
+  id: string;
+  participants: ChatPeer[];
+  hiddenCount: number;
+}
+
+export interface AdminConversationView {
+  conversation: AdminChatConversation | null;
+  messages: ChatMessage[];
+  hasMore: boolean;
+}
+
 export function createChatApi(request: ChatApiRequest) {
   return {
     async searchUsers(q: string): Promise<ChatPeer[]> {
@@ -157,6 +179,70 @@ export function createChatApi(request: ChatApiRequest) {
       return request<ForwardResult>('/forward', {
         method: 'POST',
         body: { mode: 'activity', conversationId, messageIds, projectId, clientNonce },
+      });
+    },
+
+    /** فاز ۱۲٫۳۸ — وضعیت بلاک مخاطب در گفتگوی جاری. */
+    async blockStatus(conversationId: string): Promise<BlockStatus> {
+      return request<BlockStatus>(
+        `/conversations/${encodeURIComponent(conversationId)}/block-status`,
+      );
+    },
+
+    /** فاز ۱۲٫۳۸ — بلاک/رفع بلاک مخاطب فقط از طرف کاربر جاری. */
+    async setBlock(conversationId: string, blocked: boolean): Promise<BlockStatus> {
+      return request<BlockStatus>(
+        `/conversations/${encodeURIComponent(conversationId)}/block`,
+        { method: 'POST', body: { blocked } },
+      );
+    },
+
+    /* ─── moderation مدیر ─── */
+    async adminPeers(userId: string): Promise<Array<ChatPeer & { conversationId: string }>> {
+      const data = await request<{ peers: Array<ChatPeer & { conversationId: string }> }>(
+        `/admin/chat/peers?userId=${encodeURIComponent(userId)}`,
+      );
+      return Array.isArray(data.peers) ? data.peers : [];
+    },
+
+    async adminConversation(
+      userA: string,
+      userB: string,
+      before?: number,
+      limit = 30,
+    ): Promise<AdminConversationView> {
+      const params = new URLSearchParams({
+        userA, userB, limit: String(limit),
+      });
+      if (before && before > 0) params.set('before', String(before));
+      return request<AdminConversationView>(`/admin/chat/conversation?${params}`);
+    },
+
+    async adminSetMessageVisibility(id: string, isHidden: boolean): Promise<void> {
+      await request(`/admin/chat/messages/${encodeURIComponent(id)}/visibility`, {
+        method: 'PATCH',
+        body: { isHidden },
+      });
+    },
+
+    async adminChatControl(userId: string): Promise<{
+      userId: string;
+      enabled: boolean;
+      reason: string | null;
+      changedAt: string | null;
+      changedBy: string | null;
+    }> {
+      return request(`/admin/users/${encodeURIComponent(userId)}/chat-control`);
+    },
+
+    async adminSetChatControl(
+      userId: string,
+      enabled: boolean,
+      reason?: string,
+    ): Promise<void> {
+      await request(`/admin/users/${encodeURIComponent(userId)}/chat-control`, {
+        method: 'PATCH',
+        body: { enabled, ...(reason ? { reason } : {}) },
       });
     },
   };

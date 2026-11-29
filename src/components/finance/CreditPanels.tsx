@@ -67,7 +67,7 @@ export function CreditSummaryCard() {
           <>
             <div className="fin-stats">
               <div><span>بدهی شما</span><strong><Money value={data.receivables} /></strong></div>
-              <div><span>اعتبار قابلاستفاده</span><strong><Money value={data.creditBalance} /></strong></div>
+              <div><span>اعتبار قابل‌استفاده</span><strong><Money value={data.creditBalance} /></strong></div>
               <div><span>مانده خالص</span><strong><Money value={data.netBalance} /></strong></div>
               <div><span>اسناد باز</span><strong>{data.openInvoiceCount}</strong></div>
             </div>

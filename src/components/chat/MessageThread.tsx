@@ -37,6 +37,7 @@ import {
 import { rangeIds } from '@/lib/chat/forward-core.mjs';
 import { useChat } from './ChatProvider';
 import { PeerAvatar } from './PeerAvatar';
+import { createChatApi, type BlockStatus } from '@/lib/chat/api';
 
 function toFileItem(file: ChatFile): FileItem {
   return {
@@ -190,8 +191,14 @@ export function MessageThread() {
     setSelectedMessages,
     clearSelection,
     openForwardDialog,
+    conversationId,
   } = useChat();
-  const { user } = useAuth();
+  const { user, authedRequest } = useAuth();
+  const chatApi = useMemo(() => createChatApi(authedRequest), [authedRequest]);
+  const [blockMenuOpen, setBlockMenuOpen] = useState(false);
+  const [blockStatus, setBlockStatus] = useState<BlockStatus | null>(null);
+  const [blockBusy, setBlockBusy] = useState(false);
+  const [blockError, setBlockError] = useState<string | null>(null);
   const [preview, setPreview] = useState<ChatFile | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -263,6 +270,36 @@ export function MessageThread() {
 
   const title = useMemo(() => peerName(activePeer), [activePeer]);
 
+  // فاز ۱۲٫۳۸ — وضعیت بلاک مخاطب هنگام تغییر گفتگو به‌روز می‌شود.
+  useEffect(() => {
+    let alive = true;
+    setBlockMenuOpen(false);
+    setBlockError(null);
+    if (!conversationId) {
+      setBlockStatus(null);
+      return () => { alive = false; };
+    }
+    void chatApi.blockStatus(conversationId)
+      .then((status) => { if (alive) setBlockStatus(status); })
+      .catch(() => { if (alive) setBlockStatus(null); });
+    return () => { alive = false; };
+  }, [conversationId, chatApi]);
+
+  const toggleBlock = useCallback(async () => {
+    if (!conversationId || !blockStatus) return;
+    setBlockBusy(true);
+    setBlockError(null);
+    try {
+      const next = await chatApi.setBlock(conversationId, !blockStatus.blockedByMe);
+      setBlockStatus(next);
+      setBlockMenuOpen(false);
+    } catch (caught) {
+      setBlockError(caught instanceof Error ? caught.message : 'تغییر وضعیت بلاک انجام نشد');
+    } finally {
+      setBlockBusy(false);
+    }
+  }, [chatApi, conversationId, blockStatus]);
+
   return (
     <div className={cx('chat-thread', selecting && 'chat-thread--selecting')}>
       <div className="chat-thread__header">
@@ -301,7 +338,53 @@ export function MessageThread() {
               <strong>{title}</strong>
               <span>
                 {projectLabel ?? (activePeer?.role === 'admin' ? 'مدیر سامانه' : 'مخاطب')}
+                {blockStatus?.blockedByMe ? ' · مخاطب مسدود است' : ''}
+                {blockStatus?.blockedByPeer ? ' · شما مسدود شدهاید' : ''}
               </span>
+            </div>
+            {/* فاز ۱۲٫۳۸ — منوی بلاک مخاطب فقط از طرف کاربر جاری */}
+            <div className="chat-peer-menu">
+              <button
+                type="button"
+                className="chat-icon-btn"
+                aria-label="گزینه‌های مخاطب"
+                aria-expanded={blockMenuOpen}
+                onClick={() => setBlockMenuOpen((value) => !value)}
+              >
+                <span aria-hidden="true">⋮</span>
+              </button>
+              {blockMenuOpen ? (
+                <div className="chat-peer-menu__pop" role="menu">
+                  {blockStatus?.blockedByMe ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={blockBusy}
+                      onClick={() => void toggleBlock()}
+                    >
+                      رفع بلاک مخاطب
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={blockBusy || blockStatus?.blockedByPeer}
+                      onClick={() => void toggleBlock()}
+                    >
+                      بلاک کردن مخاطب
+                    </button>
+                  )}
+                  {blockStatus?.blockedByPeer ? (
+                    <span className="chat-peer-menu__note">
+                      این مخاطب ارسال پیام به شما را مسدود کرده است.
+                    </span>
+                  ) : null}
+                  {blockStatus?.blockedByMe ? (
+                    <span className="chat-peer-menu__note">شما این مخاطب را مسدود کرده‌اید.</span>
+                  ) : null}
+                  {blockError ? <span className="chat-error">{blockError}</span> : null}
+                </div>
+              ) : null}
             </div>
           </>
         )}

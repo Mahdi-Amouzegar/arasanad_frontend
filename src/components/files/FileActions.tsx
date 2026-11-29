@@ -58,7 +58,7 @@ export function usePersonalFile(fileId: string | null | undefined): {
 }
 
 /**
- * هوک قابلاستفاده در هر جایی که تنها دکمه‌ی «اضافه به فایل‌های شخصی» لازم است.
+ * هوک قابل‌استفاده در هر جایی که تنها دکمه‌ی «اضافه به فایل‌های شخصی» لازم است.
  */
 export function useAddToPersonal() {
   const { authedRequest } = useAuth();

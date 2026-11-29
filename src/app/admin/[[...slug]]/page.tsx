@@ -5,6 +5,7 @@ import { PanelPlaceholder } from '@/components/layout/PanelPlaceholder';
 import { ProjectList } from '@/components/projects/ProjectList';
 import { ProjectDetail } from '@/components/projects/ProjectDetail';
 import { AdminRatingsPanel } from '@/components/admin/AdminRatingsPanel';
+import { AdminChat } from '@/components/admin/AdminChat';
 import { AdminFiles } from '@/components/admin/AdminFiles';
 import { ProjectOperations } from '@/components/activities/ProjectOperations';
 import { AdminPaymentsPanel, AdminWalletsPanel, AdminRefundsPanel, AdminReconciliationPanel } from '@/components/finance/FinancePanels';
@@ -102,6 +103,10 @@ export default async function AdminPage({ params }: { params: Promise<{ slug?: s
   }
   if (href === '/admin/messages') {
     return shell(info.title, null, <AdminMessages />);
+  }
+  // فاز ۱۲٫۳۸ — moderation کامل پیام‌ها و محدودیت چت کاربران.
+  if (href === '/admin/chat') {
+    return shell(info.title, null, <AdminChat />);
   }
 
   // فاز ۱۲: صفحات مالی واقعی (جای Placeholder).
