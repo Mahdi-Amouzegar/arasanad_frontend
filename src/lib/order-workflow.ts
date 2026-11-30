@@ -207,6 +207,8 @@ export interface OrderWorkflowInput {
   initialActivityId?: string | null;
   /** فاز ۱۲٫۳۹: شناسهٔ واقعی کارت «نرخ و بیعانه تعیین شد» (رویداد `quote.set`). */
   quoteActivityId?: string | null;
+  /** فاز ۱۲٫۴۱: شناسهٔ واقعی کارت «اعلام واریز بیعانه» همان سفارش. */
+  depositDeclaredActivityId?: string | null;
 }
 
 /** فقط شکلی که از `availableActions[]` بکن برای این کافی است. */
@@ -222,6 +224,7 @@ export interface ProjectLike extends OrderWorkflowInput {
     pendingPayment?: { stage?: string | null; activityId?: string | null } | null;
     initialActivityId?: string | null;
     quoteActivityId?: string | null;
+    depositDeclaredActivityId?: string | null;
   } | null;
   availableActions?: ReadonlyArray<WorkflowActionLike> | null;
 }
@@ -281,6 +284,25 @@ function titleFor(stage: StageDef, role: WorkflowRole, status: string): string {
   return stage.title[role];
 }
 
+/** مقصد Marker تکمیل\u200cشده — مستقل از مرحلهٔ جاری سفارش. */
+function completedMarkerTarget(
+  stageId: string,
+  input: OrderWorkflowInput,
+  stepStatus: TimelineStepStatus,
+): StepTarget | null {
+  if (stepStatus !== 'completed') return null;
+  if (stageId === 'created' && input.initialActivityId) {
+    return { kind: 'operations', activityId: input.initialActivityId };
+  }
+  if (stageId === 'quote' && input.quoteActivityId) {
+    return { kind: 'operations', activityId: input.quoteActivityId };
+  }
+  if (stageId === 'deposit' && input.depositDeclaredActivityId) {
+    return { kind: 'operations', activityId: input.depositDeclaredActivityId };
+  }
+  return null;
+}
+
 function targetFor(
   stage: StageDef,
   input: OrderWorkflowInput,
@@ -289,10 +311,8 @@ function targetFor(
   path: WorkflowPath,
 ): StepTarget {
   if (stage.target.kind === 'operations') return stage.target;
-  // مرحلهٔ تکمیل\u200cشدهٔ نرخ در هر دو پنل به کارت واقعی ثبت سفارش برمی\u200cگردد.
-  if (stage.id === 'quote' && stepStatus === 'completed' && input.initialActivityId) {
-    return { kind: 'operations', activityId: input.initialActivityId };
-  }
+  const completedTarget = completedMarkerTarget(stage.id, input, stepStatus);
+  if (completedTarget) return completedTarget;
   // سفارش\u200cدهندهٔ سفارش نقدی تازه: نشانگر به همان کارت ثبت اولیه می\u200cرود.
   if (
     stage.id === 'quote' &&
@@ -347,6 +367,10 @@ export function buildOrderWorkflow(
       initialActivityIdFromActions((project as ProjectLike).availableActions),
     quoteActivityId:
       project.quoteActivityId ?? (project as ProjectLike).finance?.quoteActivityId ?? null,
+    depositDeclaredActivityId:
+      project.depositDeclaredActivityId
+      ?? (project as ProjectLike).finance?.depositDeclaredActivityId
+      ?? null,
   };
 
   const path: WorkflowPath = input.paymentMode === 'credit' ? 'credit' : 'cash';

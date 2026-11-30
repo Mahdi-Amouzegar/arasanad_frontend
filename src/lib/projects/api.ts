@@ -107,9 +107,10 @@ export interface ProjectFinanceSummary {
   pendingCount: number;
   escrowStatus: string | null;
   downloadUnlocked: boolean;
-  /** فاز ۱۲٫۱۹/۱۲٫۳۹: شناسه\u200cهای واقعی کارت\u200cهای ثبت و تعیین نرخ. */
+  /** فاز ۱۲٫۱۹/۱۲٫۳۹/۱۲٫۴۱: شناسه\u200cهای واقعی کارت\u200cهای ثبت، نرخ و اعلام واریز. */
   initialActivityId?: string | null;
   quoteActivityId?: string | null;
+  depositDeclaredActivityId?: string | null;
   /** فاز ۱۲٫۱۵: درخواست واریز در انتظار تأیید و کارت مربوط به آن. */
   pendingPayment?: {
     paymentRequestId: string;

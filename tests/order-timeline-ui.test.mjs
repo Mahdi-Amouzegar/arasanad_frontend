@@ -93,7 +93,7 @@ test('OT06: phase 12.39 marker routes reuse the existing payment link builder', 
   const api = readFront('src/lib/projects/api.ts');
 
   assert.match(workflow, /kind: 'payment'; stage: 'deposit'/);
-  assert.match(workflow, /stepStatus === 'completed' && input\.initialActivityId/);
+  assert.match(workflow, /function completedMarkerTarget/);
   assert.match(workflow, /role === 'admin' && input\.quoteActivityId/);
   assert.match(workflow, /role === 'customer'\) return \{ kind: 'payment', stage: 'deposit' \}/);
   assert.match(orderTimeline, /import \{ orderPaymentHref \}/);
@@ -104,4 +104,17 @@ test('OT06: phase 12.39 marker routes reuse the existing payment link builder', 
   assert.match(paymentCenter, /export function orderPaymentHref/);
   assert.match(paymentTypes, /export function orderPaymentHref/);
   assert.match(api, /quoteActivityId\?: string \| null/);
+});
+
+test('OT07: phase 12.41 completed-marker routing stays in the order layer', () => {
+  const workflow = readFront('src/lib/order-workflow.ts');
+  assert.match(workflow, /function completedMarkerTarget/);
+  assert.match(workflow, /stepStatus !== 'completed'\) return null/);
+  assert.match(workflow, /stageId === 'created' && input\.initialActivityId/);
+  assert.match(workflow, /stageId === 'quote' && input\.quoteActivityId/);
+  assert.match(workflow, /stageId === 'deposit' && input\.depositDeclaredActivityId/);
+  assert.match(workflow, /depositDeclaredActivityId:\s*project\.depositDeclaredActivityId/);
+  // The generic component still only forwards marker clicks; it knows no activity ids.
+  assert.doesNotMatch(timeline, /activityId|operations/);
+  assert.match(timeline, /onClick=\{\(\) => onStepClick\?\.\(step, index\)\}/);
 });

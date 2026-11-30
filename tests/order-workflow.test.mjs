@@ -164,7 +164,7 @@ test('explicit activity id from the api is honoured and other stages stay unchan
     'customer',
   );
   assert.deepEqual(wf.targets.quote, { kind: 'operations', activityId: 'act-real-19' });
-  assert.deepEqual(wf.targets.created, { kind: 'anchor', id: 'prj-workflow' });
+  assert.deepEqual(wf.targets.created, { kind: 'operations', activityId: 'act-real-19' });
   assert.deepEqual(wf.targets.deposit, { kind: 'anchor', id: 'prj-actions' });
   assert.deepEqual(wf.targets.execution, { kind: 'anchor', id: 'final-files' });
 
@@ -210,15 +210,18 @@ test('P1239-F04: no activity id means no invented deep link', () => {
   assert.deepEqual(customerReview.targets.quote, { kind: 'anchor', id: 'prj-actions' });
 });
 
-test('P1239-F05: completed quote marker points to the real registration card in both panels', () => {
+test('P1239-F05: completed quote marker follows the current phase 12.41 quote-card contract', () => {
   for (const role of ['admin', 'customer']) {
     const wf = buildOrderWorkflow(
-      project('in_progress', { initialActivityId: 'act-registration' }),
+      project('in_progress', {
+        initialActivityId: 'act-registration',
+        quoteActivityId: 'act-quote',
+      }),
       role,
     );
     const quote = byId(wf.steps, 'quote');
     assert.equal(quote.status, 'completed');
-    assert.deepEqual(wf.targets.quote, { kind: 'operations', activityId: 'act-registration' });
+    assert.deepEqual(wf.targets.quote, { kind: 'operations', activityId: 'act-quote' });
   }
 });
 
@@ -230,7 +233,7 @@ test('P1239-F06: nested finance ids are honoured and credit orders stay unchange
     },
   }), 'admin');
   assert.deepEqual(cash.targets.deposit, { kind: 'operations', activityId: 'act-quote' });
-  assert.deepEqual(cash.targets.quote, { kind: 'operations', activityId: 'act-registration' });
+  assert.deepEqual(cash.targets.quote, { kind: 'operations', activityId: 'act-quote' });
 
   const credit = buildOrderWorkflow(project('awaiting_deposit', {
     paymentMode: 'credit',
@@ -259,7 +262,7 @@ const laterStatuses = [
   'cancelled',
 ];
 
-test('P1240-F01: completed quote marker keeps one fixed registration-card target in every later status', () => {
+test('P1240-F01: completed quote marker keeps one fixed quote-card target in every later status', () => {
   for (const role of ['admin', 'customer']) {
     for (const status of laterStatuses) {
       const wf = buildOrderWorkflow(project(status, {
@@ -273,7 +276,7 @@ test('P1240-F01: completed quote marker keeps one fixed registration-card target
       assert.equal(quote?.disabled, false, label);
       assert.deepEqual(
         wf.targets.quote,
-        { kind: 'operations', activityId: 'act-registration' },
+        { kind: 'operations', activityId: 'act-quote' },
         label,
       );
     }
@@ -287,8 +290,10 @@ test('P1240-F02: other marker targets stay unchanged while the quote target is f
       quoteActivityId: 'act-quote',
       pendingActivityId: 'act-payment-card',
     }), role);
-    assert.deepEqual(wf.targets.created, { kind: 'anchor', id: 'prj-workflow' });
-    assert.deepEqual(wf.targets.quote, { kind: 'operations', activityId: 'act-registration' });
+    assert.deepEqual(wf.targets.created, {
+      kind: 'operations', activityId: 'act-registration',
+    });
+    assert.deepEqual(wf.targets.quote, { kind: 'operations', activityId: 'act-quote' });
     assert.deepEqual(wf.targets.deposit, { kind: 'anchor', id: 'prj-actions' });
     assert.deepEqual(wf.targets.deposit_confirmation, {
       kind: 'operations', activityId: 'act-payment-card',
@@ -303,5 +308,100 @@ test('P1240-F03: missing registration activity falls back without a fake id', ()
     const wf = buildOrderWorkflow(project('in_progress'), role);
     assert.equal(byId(wf.steps, 'quote').status, 'completed');
     assert.deepEqual(wf.targets.quote, { kind: 'anchor', id: 'prj-actions' });
+  }
+});
+
+const completedMarkerMappings = [
+  { role: 'admin', stage: 'created', activityId: 'act-registration' },
+  { role: 'admin', stage: 'quote', activityId: 'act-quote' },
+  { role: 'admin', stage: 'deposit', activityId: 'act-deposit-declaration' },
+  { role: 'customer', stage: 'created', activityId: 'act-registration' },
+  { role: 'customer', stage: 'quote', activityId: 'act-quote' },
+  { role: 'customer', stage: 'deposit', activityId: 'act-deposit-declaration' },
+];
+
+test('P1241-F01: all six completed markers keep their real Operations cards in every later status', () => {
+  for (const { role, stage, activityId } of completedMarkerMappings) {
+    for (const status of laterStatuses) {
+      const wf = buildOrderWorkflow(project(status, {
+        initialActivityId: 'act-registration',
+        quoteActivityId: 'act-quote',
+        depositDeclaredActivityId: 'act-deposit-declaration',
+        pendingActivityId: 'act-payment-card',
+        pendingPaymentStage: 'deposit',
+      }), role);
+      const label = `${role}/${stage}/${status}`;
+      assert.equal(byId(wf.steps, stage)?.status, 'completed', label);
+      assert.deepEqual(wf.targets[stage], { kind: 'operations', activityId }, label);
+    }
+  }
+});
+
+test('P1241-F02: non-completed markers keep their previous targets', () => {
+  const adminReview = buildOrderWorkflow(project('pending_review', {
+    initialActivityId: 'act-registration',
+    quoteActivityId: 'act-quote',
+  }), 'admin');
+  assert.deepEqual(adminReview.targets.quote, { kind: 'anchor', id: 'prj-actions' });
+
+  const customerReview = buildOrderWorkflow(project('pending_review', {
+    initialActivityId: 'act-registration',
+    quoteActivityId: 'act-quote',
+  }), 'customer');
+  assert.deepEqual(customerReview.targets.quote, {
+    kind: 'operations', activityId: 'act-registration',
+  });
+
+  const adminDeposit = buildOrderWorkflow(project('awaiting_deposit', {
+    initialActivityId: 'act-registration',
+    quoteActivityId: 'act-quote',
+    depositDeclaredActivityId: 'act-deposit-declaration',
+  }), 'admin');
+  assert.deepEqual(adminDeposit.targets.deposit, {
+    kind: 'operations', activityId: 'act-quote',
+  });
+
+  const customerDeposit = buildOrderWorkflow(project('awaiting_deposit', {
+    initialActivityId: 'act-registration',
+    quoteActivityId: 'act-quote',
+    depositDeclaredActivityId: 'act-deposit-declaration',
+  }), 'customer');
+  assert.deepEqual(customerDeposit.targets.deposit, { kind: 'payment', stage: 'deposit' });
+
+  for (const role of ['admin', 'customer']) {
+    const draft = buildOrderWorkflow(project('draft', {
+      initialActivityId: 'act-registration',
+      quoteActivityId: 'act-quote',
+      depositDeclaredActivityId: 'act-deposit-declaration',
+    }), role);
+    assert.deepEqual(draft.targets.created, { kind: 'anchor', id: 'prj-workflow' });
+  }
+});
+
+test('P1241-F03: missing ids never produce invented Operations targets', () => {
+  for (const role of ['admin', 'customer']) {
+    const wf = buildOrderWorkflow(project('in_progress'), role);
+    assert.deepEqual(wf.targets.created, { kind: 'anchor', id: 'prj-workflow' });
+    assert.deepEqual(wf.targets.quote, { kind: 'anchor', id: 'prj-actions' });
+    assert.deepEqual(wf.targets.deposit, { kind: 'anchor', id: 'prj-actions' });
+  }
+});
+
+test('P1241-F04: nested finance ids feed the same six mappings', () => {
+  for (const role of ['admin', 'customer']) {
+    const wf = buildOrderWorkflow(project('delivered', {
+      finance: {
+        initialActivityId: 'act-registration',
+        quoteActivityId: 'act-quote',
+        depositDeclaredActivityId: 'act-deposit-declaration',
+      },
+    }), role);
+    assert.deepEqual(wf.targets.created, {
+      kind: 'operations', activityId: 'act-registration',
+    });
+    assert.deepEqual(wf.targets.quote, { kind: 'operations', activityId: 'act-quote' });
+    assert.deepEqual(wf.targets.deposit, {
+      kind: 'operations', activityId: 'act-deposit-declaration',
+    });
   }
 });
