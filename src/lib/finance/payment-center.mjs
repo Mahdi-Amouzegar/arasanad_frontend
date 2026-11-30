@@ -36,6 +36,12 @@ export function isValidRail(value) {
   return PAYMENT_RAILS.includes(value);
 }
 
+/** تنها سازندهٔ مسیر پرداخت سفارش؛ مبلغ و مرجع هرگز در URL قرار نمی\u200cگیرند. */
+export function orderPaymentHref(projectId, stage = 'deposit') {
+  const step = stage === 'final' ? 'final' : 'deposit';
+  return `/panel/pay/?purpose=order&projectId=${encodeURIComponent(String(projectId ?? ''))}&stage=${step}`;
+}
+
 /** پارامترهای عمیق: `?purpose=wallet` و `?purpose=order&projectId=…&stage=…`. */
 export function parsePaymentQuery(search) {
   const params = new URLSearchParams(String(search ?? ''));

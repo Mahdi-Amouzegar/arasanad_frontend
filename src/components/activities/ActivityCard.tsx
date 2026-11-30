@@ -16,6 +16,7 @@ import { Icon, type IconName } from '@/components/ui/Icon';
 import { JalaliDate, RelativeTime } from '@/components/ui/JalaliDate';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { formatDateFull, formatMoneyFa, toFaDigits } from '@/lib/datetime';
+import { orderPaymentHref } from '@/lib/finance/payment-center.mjs';
 import { PROJECT_STATUS } from '@/lib/status';
 import { createFilesApi, createExternalLinksApi, type ExternalLink, type FileItem } from '@/lib/files/api';
 import { FileDownloadModal } from '@/components/files/FileDownloadModal';
@@ -235,7 +236,7 @@ export function ActivityCard({ activity, role, onReply, onSetQuote, onDeclareDep
               <Link
                 className="btn btn--sm btn--outline"
                 title="مبلغ و مرجع توسط سرور محاسبه می‌شود"
-                href={`/panel/pay/?purpose=order&projectId=${encodeURIComponent(activity.projectId)}&stage=deposit`}
+                href={orderPaymentHref(activity.projectId, 'deposit')}
               >
                 پرداخت / شارژ
               </Link>

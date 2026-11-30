@@ -9,6 +9,7 @@ import {
   PAYMENT_MATRIX,
   PURPOSE_LABELS,
   RAIL_LABELS,
+  orderPaymentHref,
   parsePaymentQuery,
   railEnabled,
   resultStateFromStatus,
@@ -33,6 +34,23 @@ test('P105-F02: لینک‌های عمیق wallet و order به درستی تج�
     purpose: 'order_deposit', projectId: 'p1', stage: null,
   });
   assert.equal(parsePaymentQuery('').purpose, null);
+});
+
+test('P1239-F01: سازندهٔ پرداخت سفارش همان مسیر موجود را با projectId پویا می\u200cسازد', () => {
+  assert.equal(
+    orderPaymentHref('p-1239', 'deposit'),
+    '/panel/pay/?purpose=order&projectId=p-1239&stage=deposit',
+  );
+  assert.equal(
+    orderPaymentHref('p-1239', 'final'),
+    '/panel/pay/?purpose=order&projectId=p-1239&stage=final',
+  );
+  const deepLink = orderPaymentHref('پروژه/۱۲۳۹');
+  assert.deepEqual(
+    parsePaymentQuery(new URL(deepLink, 'https://arasanad.local').search),
+    { purpose: 'order_deposit', projectId: 'پروژه/۱۲۳۹', stage: 'deposit' },
+  );
+  assert.match(orderPaymentHref('p 1'), /projectId=p%201/);
 });
 
 test('P105-F03: ریل آنلاین خاموش دکمه بیاثر نمی‌شود', () => {

@@ -5,6 +5,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Timeline, type TimelineStep } from '@/components/ui/Timeline';
 import { Icon } from '@/components/ui/Icon';
 import { JalaliDate } from '@/components/ui/JalaliDate';
+import { orderPaymentHref } from '@/lib/finance/payment-center.mjs';
 import type { Project } from '@/lib/projects/api';
 import {
   buildOrderWorkflow,
@@ -53,6 +54,11 @@ export function OrderTimeline({ project, role, primaryAction, onStepAction }: Or
         `/${prefix}/projects/operations/?id=${encodeURIComponent(project.id)}` +
           `&activity=${encodeURIComponent(target.activityId)}`,
       );
+      return;
+    }
+    if (target.kind === 'payment') {
+      // همان مسیر و همان تجربهٔ دکمهٔ «پرداخت / شارژ» موجود در کارت عملیات.
+      window.location.assign(orderPaymentHref(project.id, target.stage));
     }
   };
 

@@ -5,6 +5,7 @@ export const RAIL_LABELS: Readonly<Record<string, string>>;
 export const PAYMENT_MATRIX: ReadonlyArray<{ purpose: string; rail: string }>;
 export function isValidPurpose(value: unknown): boolean;
 export function isValidRail(value: unknown): boolean;
+export function orderPaymentHref(projectId: unknown, stage?: 'deposit' | 'final' | string): string;
 export function parsePaymentQuery(search: string): {
   purpose: 'wallet_topup' | 'order_deposit' | 'order_final' | null;
   projectId: string | null;

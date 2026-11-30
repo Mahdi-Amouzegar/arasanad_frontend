@@ -84,3 +84,24 @@ test('OT05: frontend consumes the server-owned activity and action contracts', (
     /const prefix = role === 'admin' \? 'admin' : 'panel'/,
   );
 });
+
+test('OT06: phase 12.39 marker routes reuse the existing payment link builder', () => {
+  const workflow = readFront('src/lib/order-workflow.ts');
+  const activityCard = readFront('src/components/activities/ActivityCard.tsx');
+  const paymentCenter = readFront('src/lib/finance/payment-center.mjs');
+  const paymentTypes = readFront('src/lib/finance/payment-center.d.mts');
+  const api = readFront('src/lib/projects/api.ts');
+
+  assert.match(workflow, /kind: 'payment'; stage: 'deposit'/);
+  assert.match(workflow, /stepStatus === 'completed' && input\.initialActivityId/);
+  assert.match(workflow, /role === 'admin' && input\.quoteActivityId/);
+  assert.match(workflow, /role === 'customer'\) return \{ kind: 'payment', stage: 'deposit' \}/);
+  assert.match(orderTimeline, /import \{ orderPaymentHref \}/);
+  assert.match(orderTimeline, /if \(target\.kind === 'payment'\)/);
+  assert.match(orderTimeline, /orderPaymentHref\(project\.id, target\.stage\)/);
+  assert.match(activityCard, /orderPaymentHref\(activity\.projectId, 'deposit'\)/);
+  assert.doesNotMatch(activityCard, /href=\{`\/panel\/pay\/\?purpose=order/);
+  assert.match(paymentCenter, /export function orderPaymentHref/);
+  assert.match(paymentTypes, /export function orderPaymentHref/);
+  assert.match(api, /quoteActivityId\?: string \| null/);
+});

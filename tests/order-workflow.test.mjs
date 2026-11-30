@@ -174,3 +174,72 @@ test('explicit activity id from the api is honoured and other stages stay unchan
   );
   assert.ok(!ids(credit.steps).includes('quote'));
 });
+
+test('P1239-F02: customer deposit marker uses the existing payment route with a dynamic project id', () => {
+  const wf = buildOrderWorkflow(
+    project('awaiting_deposit', {
+      initialActivityId: 'act-registration',
+      quoteActivityId: 'act-quote',
+    }),
+    'customer',
+  );
+  const deposit = byId(wf.steps, 'deposit');
+  assert.equal(deposit.status, 'current');
+  assert.equal(deposit.disabled, false);
+  assert.ok(isStageInteractive(deposit));
+  assert.deepEqual(wf.targets.deposit, { kind: 'payment', stage: 'deposit' });
+});
+
+test('P1239-F03: admin deposit marker opens the real quote activity card', () => {
+  const wf = buildOrderWorkflow(
+    project('awaiting_deposit', {
+      initialActivityId: 'act-registration',
+      quoteActivityId: 'act-quote',
+    }),
+    'admin',
+  );
+  assert.deepEqual(wf.targets.deposit, { kind: 'operations', activityId: 'act-quote' });
+  assert.equal(byId(wf.steps, 'deposit').status, 'current');
+});
+
+test('P1239-F04: no activity id means no invented deep link', () => {
+  const admin = buildOrderWorkflow(project('awaiting_deposit'), 'admin');
+  assert.deepEqual(admin.targets.deposit, { kind: 'anchor', id: 'prj-actions' });
+
+  const customerReview = buildOrderWorkflow(project('pending_review'), 'customer');
+  assert.deepEqual(customerReview.targets.quote, { kind: 'anchor', id: 'prj-actions' });
+});
+
+test('P1239-F05: completed quote marker points to the real registration card in both panels', () => {
+  for (const role of ['admin', 'customer']) {
+    const wf = buildOrderWorkflow(
+      project('in_progress', { initialActivityId: 'act-registration' }),
+      role,
+    );
+    const quote = byId(wf.steps, 'quote');
+    assert.equal(quote.status, 'completed');
+    assert.deepEqual(wf.targets.quote, { kind: 'operations', activityId: 'act-registration' });
+  }
+});
+
+test('P1239-F06: nested finance ids are honoured and credit orders stay unchanged', () => {
+  const cash = buildOrderWorkflow(project('awaiting_deposit', {
+    finance: {
+      initialActivityId: 'act-registration',
+      quoteActivityId: 'act-quote',
+    },
+  }), 'admin');
+  assert.deepEqual(cash.targets.deposit, { kind: 'operations', activityId: 'act-quote' });
+  assert.deepEqual(cash.targets.quote, { kind: 'operations', activityId: 'act-registration' });
+
+  const credit = buildOrderWorkflow(project('awaiting_deposit', {
+    paymentMode: 'credit',
+    finance: {
+      initialActivityId: 'act-registration',
+      quoteActivityId: 'act-quote',
+    },
+  }), 'customer');
+  assert.ok(!ids(credit.steps).includes('deposit'));
+  assert.ok(!ids(credit.steps).includes('quote'));
+  assert.deepEqual(credit.targets.execution, { kind: 'anchor', id: 'final-files' });
+});

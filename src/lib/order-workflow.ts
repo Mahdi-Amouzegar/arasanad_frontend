@@ -15,6 +15,7 @@ export type WorkflowPath = 'cash' | 'credit';
 export type StepTarget =
   | { kind: 'anchor'; id: string }
   | { kind: 'operations'; activityId: string }
+  | { kind: 'payment'; stage: 'deposit' }
   | { kind: 'none' };
 
 interface StageDef {
@@ -204,9 +205,11 @@ export interface OrderWorkflowInput {
   pendingActivityId?: string | null;
   /** شناسهٔ واقعی کارت «سفارش ثبت شد» که بکن در لینک سرورمحور می‌فرستد. */
   initialActivityId?: string | null;
+  /** فاز ۱۲٫۳۹: شناسهٔ واقعی کارت «نرخ و بیعانه تعیین شد» (رویداد `quote.set`). */
+  quoteActivityId?: string | null;
 }
 
-/** فقط شکلی که از `availableActions[]` بکن برایاین کافی است. */
+/** فقط شکلی که از `availableActions[]` بکن برای این کافی است. */
 export interface WorkflowActionLike {
   id?: string;
   kind?: string;
@@ -217,6 +220,8 @@ export interface WorkflowActionLike {
 export interface ProjectLike extends OrderWorkflowInput {
   finance?: {
     pendingPayment?: { stage?: string | null; activityId?: string | null } | null;
+    initialActivityId?: string | null;
+    quoteActivityId?: string | null;
   } | null;
   availableActions?: ReadonlyArray<WorkflowActionLike> | null;
 }
@@ -280,10 +285,15 @@ function targetFor(
   stage: StageDef,
   input: OrderWorkflowInput,
   role: WorkflowRole,
+  stepStatus: TimelineStepStatus,
+  path: WorkflowPath,
 ): StepTarget {
   if (stage.target.kind === 'operations') return stage.target;
-  // سفارش‌دهندهی سفارش نقدی تازه: نشانگر مرحلهٔ دقیقاً به همان کارت ثبت
-  // اولیه می‌رود که بکن شناسهاش را در لینک سرورمحور قرار داده است.
+  // مرحلهٔ تکمیل\u200cشدهٔ نرخ در هر دو پنل به کارت واقعی ثبت سفارش برمی\u200cگردد.
+  if (stage.id === 'quote' && stepStatus === 'completed' && input.initialActivityId) {
+    return { kind: 'operations', activityId: input.initialActivityId };
+  }
+  // سفارش\u200cدهندهٔ سفارش نقدی تازه: نشانگر به همان کارت ثبت اولیه می\u200cرود.
   if (
     stage.id === 'quote' &&
     role === 'customer' &&
@@ -291,6 +301,18 @@ function targetFor(
     input.initialActivityId
   ) {
     return { kind: 'operations', activityId: input.initialActivityId };
+  }
+  // مرحلهٔ جاری بیعانه: مدیر به کارت تعیین نرخ، مشتری به مسیر پرداخت موجود.
+  if (
+    stage.id === 'deposit' &&
+    stepStatus === 'current' &&
+    input.status === 'awaiting_deposit' &&
+    path === 'cash'
+  ) {
+    if (role === 'admin' && input.quoteActivityId) {
+      return { kind: 'operations', activityId: input.quoteActivityId };
+    }
+    if (role === 'customer') return { kind: 'payment', stage: 'deposit' };
   }
   if (
     (stage.id === 'deposit_confirmation' || stage.id === 'settlement_confirmation') &&
@@ -303,7 +325,6 @@ function targetFor(
   }
   return stage.target;
 }
-
 
 /** تبدیل وضعیت واقعی سفارش به مراحل قابل نمایش توسط کامپوننت پایه. */
 export function buildOrderWorkflow(
@@ -322,7 +343,10 @@ export function buildOrderWorkflow(
     pendingActivityId: project.pendingActivityId ?? financePending?.activityId ?? null,
     initialActivityId:
       project.initialActivityId ??
+      (project as ProjectLike).finance?.initialActivityId ??
       initialActivityIdFromActions((project as ProjectLike).availableActions),
+    quoteActivityId:
+      project.quoteActivityId ?? (project as ProjectLike).finance?.quoteActivityId ?? null,
   };
 
   const path: WorkflowPath = input.paymentMode === 'credit' ? 'credit' : 'cash';
@@ -355,7 +379,7 @@ export function buildOrderWorkflow(
     ) {
       status = 'error';
     }
-    const target = targetFor(stage, input, role);
+    const target = targetFor(stage, input, role, status, path);
     targets[stage.id] = target;
     steps.push({
       id: stage.id,

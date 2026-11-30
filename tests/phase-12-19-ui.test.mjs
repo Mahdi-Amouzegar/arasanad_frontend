@@ -45,7 +45,7 @@ test('P1219-U5: دکمه‌های مرحلهای روی کارت‌ها از و�
   assert.match(card, /projectStatus === 'pending_review'/);
   assert.match(card, /'quote\.set', 'deposit\.set'/);
   assert.match(card, /projectStatus === 'awaiting_deposit'/);
-  assert.match(card, /stage=deposit/);
+  assert.match(card, /orderPaymentHref\(activity\.projectId, 'deposit'\)/);
   assert.match(card, /اعلام پرداخت بیعانه/);
 });
 
