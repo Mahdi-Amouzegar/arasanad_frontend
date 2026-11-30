@@ -10,9 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 const frontend = fileURLToPath(new URL('..', import.meta.url));
-const backend = join(frontend, '..', 'arasanad_backend');
 const readFront = (rel) => readFileSync(join(frontend, rel), 'utf8');
-const readBack = (rel) => readFileSync(join(backend, rel), 'utf8');
 
 const timeline = readFront('src/components/ui/Timeline.tsx');
 const orderTimeline = readFront('src/components/projects/OrderTimeline.tsx');
@@ -73,18 +71,16 @@ test('OT04: admin step-2 action resolves only the server-provided set_quote acti
   assert.match(detail, /onClick=\{\(\) => setActiveAction\(item\)\}/);
 });
 
-test('OT05: backend contract — event type, real id and role-compatible href', () => {
-  const actions = readBack('src/lib/project-actions.ts');
-  const finance = readBack('src/db/finance-queries.ts');
-  const activity = readBack('src/lib/activity.ts');
-  assert.match(activity, /'project\.created'/);
-  assert.match(activity, /title: 'سفارش ثبت شد'/);
-  assert.match(finance, /event_type = 'project\.created'/);
-  assert.match(finance, /facts\.initialActivityId = row\.activity_id/);
-  assert.match(actions, /id: 'review_waiting_link'/);
-  assert.match(actions, /operationsHref\(role, projectId, finance\?\.initialActivityId\)/);
+test('OT05: frontend consumes the server-owned activity and action contracts', () => {
+  const workflow = readFront('src/lib/order-workflow.ts');
+  assert.match(workflow, /action\?\.id === 'review_waiting_link'/);
+  assert.match(workflow, /action\.kind === 'link'/);
+  assert.match(workflow, /searchParams\.get\('activity'\)/);
+  assert.match(workflow, /stage\.id === 'quote' &&\s*role === 'customer'/);
+  assert.match(detail, /item\.intent === 'set_quote'/);
+  assert.match(orderTimeline, /activity=\$\{encodeURIComponent\(target\.activityId\)\}/);
   assert.match(
-    actions,
-    /const base = role === 'admin' \? '\/admin\/projects\/operations\/' : '\/panel\/projects\/operations\/'/,
+    orderTimeline,
+    /const prefix = role === 'admin' \? 'admin' : 'panel'/,
   );
 });
