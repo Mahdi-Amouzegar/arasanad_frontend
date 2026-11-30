@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from '../../lib/cx';
+import { Tooltip } from './Tooltip';
 
 /**
  * کامپوننت پایه و عمومی نوار زمانی / مراحل.
@@ -43,6 +44,14 @@ export interface TimelineProps {
   dir?: 'rtl' | 'ltr';
   size?: 'sm' | 'md' | 'lg';
   compact?: boolean;
+  /**
+   * شیوهٔ نمایش `description` هر مرحله:
+   * - tooltip (پیش‌فرض): توضیح فقط در Tooltip همان عنوان نمایش داده می‌شود.
+   * - inline: متن دائمی زیر عنوان، فقط برای سازگاری با مصرف‌کنندگان قدیمی.
+   * - none: بدون نمایش توضیح.
+   */
+  descriptionMode?: 'tooltip' | 'inline' | 'none';
+  /** @deprecated به جای آن از `descriptionMode` استفاده کنید. */
   showDescriptions?: boolean;
   /** نمایش شمارهٔ مرحله؛ در صورت وجود icon، icon جایگزین می‌شود */
   showNumbers?: boolean;
@@ -101,7 +110,8 @@ export function Timeline({
   dir,
   size = 'md',
   compact = false,
-  showDescriptions = true,
+  descriptionMode,
+  showDescriptions,
   showNumbers = true,
   showConnectors = true,
   activeId,
@@ -113,6 +123,11 @@ export function Timeline({
   emptyLabel = 'مرحلهای برای نمایش وجود ندارد',
   ariaLabel = 'مراحل فرآیند',
 }: TimelineProps) {
+  // استاندارد کامپوننت Tooltip است؛ پراپ قدیمی فقط به\u200cعنوان حالت سازگاری خوانده می\u200cشود.
+  const mode =
+    descriptionMode ??
+    (showDescriptions === true ? 'inline' : showDescriptions === false ? 'none' : 'tooltip');
+
   if (loading) {
     return (
       <div
@@ -198,8 +213,14 @@ export function Timeline({
               <span {...commonMarkerProps}>{marker}</span>
             )}
             <span className="timeline__body">
-              <span className="timeline__title">{step.title}</span>
-              {showDescriptions && step.description ? (
+              {mode === 'tooltip' && step.description ? (
+                <Tooltip label={step.description}>
+                  <span className="timeline__title">{step.title}</span>
+                </Tooltip>
+              ) : (
+                <span className="timeline__title">{step.title}</span>
+              )}
+              {mode === 'inline' && step.description ? (
                 <span className="timeline__description">{step.description}</span>
               ) : null}
               {step.meta ? <span className="timeline__meta">{step.meta}</span> : null}

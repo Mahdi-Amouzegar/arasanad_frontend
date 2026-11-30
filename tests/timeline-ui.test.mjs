@@ -44,7 +44,9 @@ execFileSync(
 const compiled = path.join(outDir, 'components', 'ui', 'Timeline.js');
 writeFileSync(
   compiled,
-  readFileSync(compiled, 'utf8').replace("from '../../lib/cx'", "from '../../lib/cx.js'"),
+  readFileSync(compiled, 'utf8')
+    .replace("from '../../lib/cx'", "from '../../lib/cx.js'")
+    .replace("from './Tooltip'", "from './Tooltip.js'"),
 );
 
 const mod = await import(pathToFileURL(compiled).href);
@@ -114,19 +116,87 @@ test('controlled input changes status on re-render', () => {
   assert.doesNotMatch(second, /timeline__step--upcoming/);
 });
 
-test('long titles and descriptions are rendered verbatim', () => {
+test('long titles and descriptions are rendered verbatim in inline compatibility mode', () => {
   const title = 'عنوان بسیار طولانی'.repeat(8);
   const description = 'توضیح بسیار طولانی'.repeat(12);
-  const html = render({ steps: [step('a', 'current', { title, description })] });
+  const html = render({
+    steps: [step('a', 'current', { title, description })],
+    descriptionMode: 'inline',
+  });
   assert.ok(html.includes(title));
   assert.ok(html.includes(description));
   const hidden = render({
     steps: [step('a', 'current', { description })],
-    showDescriptions: false,
+    descriptionMode: 'none',
   });
   assert.doesNotMatch(hidden, /timeline__description/);
 });
 
+test('default description mode is tooltip and marker stays a separate control', () => {
+  const steps = [step('a', 'current', { title: 'عنوان مرحله', description: 'توضیح مرحله' })];
+  const html = render({ steps });
+  assert.doesNotMatch(html, /timeline__description/);
+  assert.match(html, /class="tooltip-anchor"/);
+  assert.match(html, /role="button"/);
+  assert.match(html, /tabindex="0"/);
+  assert.match(html, /aria-expanded="false"/);
+  // Marker is a sibling of the tooltip anchor, never inside it.
+  assert.ok(html.indexOf('class="timeline__marker"') < html.indexOf('class="tooltip-anchor"'));
+  assert.doesNotMatch(html, /<li[^>]*onclick/i);
+  assert.doesNotMatch(html, /timeline__body[^>]*onclick/i);
+
+  const clickable = render({ steps, onStepClick: () => {} });
+  assert.match(clickable, /<button class="timeline__marker"/);
+  assert.equal(count(clickable, '<button'), 1);
+});
+
+test('descriptionMode variants and deprecated showDescriptions alias', () => {
+  const steps = [step('a', 'current', { description: 'توضیح' })];
+  assert.match(render({ steps }), /class="tooltip-anchor"/);
+  assert.doesNotMatch(render({ steps }), /timeline__description/);
+
+  const inline = render({ steps, descriptionMode: 'inline' });
+  assert.match(inline, /timeline__description/);
+  assert.doesNotMatch(inline, /class="tooltip-anchor"/);
+
+  const none = render({ steps, descriptionMode: 'none' });
+  assert.doesNotMatch(none, /timeline__description/);
+  assert.doesNotMatch(none, /class="tooltip-anchor"/);
+
+  const legacy = render({ steps, showDescriptions: true });
+  assert.match(legacy, /timeline__description/);
+  assert.doesNotMatch(legacy, /class="tooltip-anchor"/);
+  const legacyOff = render({ steps, showDescriptions: false });
+  assert.doesNotMatch(legacyOff, /timeline__description/);
+  assert.doesNotMatch(legacyOff, /class="tooltip-anchor"/);
+
+  const explicitWins = render({ steps, showDescriptions: true, descriptionMode: 'tooltip' });
+  assert.match(explicitWins, /class="tooltip-anchor"/);
+  assert.doesNotMatch(explicitWins, /timeline__description/);
+});
+
+test('tooltips are created only for steps with a description', () => {
+  const steps = [
+    step('a', 'current', { title: 'A', description: 'one' }),
+    step('b', 'upcoming', { title: 'B' }),
+    step('c', 'completed', { title: 'C', description: 'three' }),
+  ];
+  const html = render({ steps });
+  assert.equal(count(html, 'class="tooltip-anchor"'), 2);
+  assert.equal(count(html, '>A<') + count(html, '>B<') + count(html, '>C<'), 3);
+});
+
+test('disabled states never expose a clickable marker even with tooltips enabled', () => {
+  const steps = [
+    step('a', 'current', { description: 'x' }),
+    step('b', 'upcoming', { description: 'y', disabled: true }),
+    step('c', 'cancelled', { description: 'z' }),
+  ];
+  const html = render({ steps, onStepClick: () => {} });
+  assert.equal(count(html, '<button'), 1);
+  assert.equal(count(html, 'class="tooltip-anchor"'), 3);
+  assert.equal(count(html, 'aria-disabled'), 0);
+});
 test('loading state is announced and empty state is customizable', () => {
   assert.match(render({ steps: [], loading: true }), /aria-busy="true"/);
   assert.match(render({ steps: [], emptyLabel: 'هیچ مرحلهای نیست' }), /هیچ مرحلهای نیست/);

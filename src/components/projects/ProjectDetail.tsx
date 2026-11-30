@@ -13,6 +13,7 @@ import {
 } from '@/lib/projects/api';
 import { DisputeFlag } from '@/components/activities/DisputeFlag';
 import { OrderTimeline } from './OrderTimeline';
+import type { TimelineStep } from '@/components/ui/Timeline';
 import { CancelSettlementDialog } from './CancelSettlementDialog';
 import { ManualTransitionDialog } from './ManualTransitionDialog';
 import { CopyableCode } from './CopyableCode';
@@ -527,6 +528,26 @@ export function ProjectDetail() {
       </Button>
     )
   ) : null;
+  /**
+   * کلیک نشانگر مرحلهٔ «تعیین نرخ بیعانه» برای مدیر دقیقاً همان پنجرهٔ سرورمحور
+   * دکمهٔ صفحهٔ جزئیات را باز می‌کند؛ هیچ فرم یا اعتبارسنجی دیگری در Timeline تعریف نشده است.
+   */
+  const handleTimelineStepAction = (step: TimelineStep): boolean => {
+    if (role !== 'admin' || step.id !== 'quote' || step.status !== 'current') return false;
+    const quoteAction = detailCellActions.find(
+      (item) => item.kind === 'button' && item.intent === 'set_quote',
+    );
+    if (!quoteAction) {
+      showToast({
+        type: 'error',
+        title: 'اقدام در دسترس نیست',
+        message: 'تعیین نرخ بیعانه اکنون در دسترس نیست',
+      });
+      return true;
+    }
+    setActiveAction(quoteAction);
+    return true;
+  };
   // فاز ۱۲٫۸-ز: پس از لغو، عملیات و یادداشت‌ها غیرفعال می‌شوند.
   const isCancelled = project.status === 'cancelled';
   // سیگنال سراسری تسویه نهایی؛ در کنار paymentStatus هر تحویل بررسی می‌شود.
@@ -719,7 +740,9 @@ export function ProjectDetail() {
         </CardBody>
       </Card>
 
-      <OrderTimeline project={project} role={role} primaryAction={primaryActionNode} />
+      <OrderTimeline project={project} role={role} primaryAction={primaryActionNode}
+        onStepAction={handleTimelineStepAction}
+      />
 
       <Card>
         <CardHeader title="نمای مالی ثبت‌شده" />

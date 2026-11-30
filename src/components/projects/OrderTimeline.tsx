@@ -2,7 +2,7 @@
 
 import { useMemo, type ReactNode } from 'react';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
-import { Timeline } from '@/components/ui/Timeline';
+import { Timeline, type TimelineStep } from '@/components/ui/Timeline';
 import { Icon } from '@/components/ui/Icon';
 import { JalaliDate } from '@/components/ui/JalaliDate';
 import type { Project } from '@/lib/projects/api';
@@ -18,6 +18,11 @@ interface OrderTimelineProps {
   role: WorkflowRole;
   /** دکمهٔ اصلی همان عملیات موجود سامانه — از صفحهٔ جزئیات تزریق می‌شود. */
   primaryAction?: ReactNode;
+  /**
+   * اقدام اختصاصی مرحله، پیش از مسیر پیش‌فرض (Anchor/Operations).
+   * `true` یعنی مصرف‌کننده رویداد را گرفته و نباید اسکرول/هدایت پیش‌فرض اجرا شود.
+   */
+  onStepAction?: (step: TimelineStep, index: number) => boolean | void;
 }
 
 const RESPONSIBLE_LABEL: Record<'admin' | 'customer' | 'system', string> = {
@@ -31,7 +36,7 @@ const RESPONSIBLE_LABEL: Record<'admin' | 'customer' | 'system', string> = {
  * تمام منطق نقش/مسیر/پرداخت در `buildOrderWorkflow` است؛ اینجا فقط رندر و
  * هدایت کلیک به کارت مربوطه انجام می‌شود.
  */
-export function OrderTimeline({ project, role, primaryAction }: OrderTimelineProps) {
+export function OrderTimeline({ project, role, primaryAction, onStepAction }: OrderTimelineProps) {
   const workflow = useMemo(() => buildOrderWorkflow(project, role), [project, role]);
 
   const activate = (target: StepTarget) => {
@@ -60,8 +65,9 @@ export function OrderTimeline({ project, role, primaryAction }: OrderTimelinePro
             steps={workflow.steps}
             size="md"
             ariaLabel="مراحل گردش کار سفارش"
-            onStepClick={(step) => {
+            onStepClick={(step, index) => {
               if (!isStageInteractive(step)) return;
+              if (onStepAction?.(step, index) === true) return;
               const target = workflow.targets[step.id];
               if (target) activate(target);
             }}

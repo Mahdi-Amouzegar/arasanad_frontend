@@ -27,7 +27,9 @@ writeFileSync(
   compiled,
   readFileSync(compiled, 'utf8').replace("from './status'", "from './status.js'"),
 );
-const { buildOrderWorkflow, isStageInteractive } = await import(pathToFileURL(compiled).href);
+const { buildOrderWorkflow, isStageInteractive, initialActivityIdFromActions } = await import(
+  pathToFileURL(compiled).href
+);
 
 const project = (status, extra = {}) => ({
   id: 'p1', status, paymentMode: 'cash', updatedAt: '2026-01-01T00:00:00Z',
@@ -108,4 +110,67 @@ test('uncontrolled input does not throw', () => {
   const wf = buildOrderWorkflow({ status: 'future_unknown_status' }, 'customer');
   assert.ok(wf.steps.length > 0);
   assert.ok(wf.currentStep || wf.summary.title);
+});
+
+const registrationLink = (activityId) => [
+  { id: 'review_waiting_link', kind: 'link', href: `/panel/projects/operations/?id=p1&activity=${activityId}` },
+];
+
+test('real registration activity id is read from the server link, never invented', () => {
+  assert.equal(initialActivityIdFromActions(registrationLink('act-real-19')), 'act-real-19');
+  assert.equal(
+    initialActivityIdFromActions([{ id: 'other', kind: 'link', href: '/x?activity=nope' }]),
+    null,
+  );
+  assert.equal(
+    initialActivityIdFromActions([{ id: 'review_waiting_link', kind: 'button', href: '/x?activity=nope' }]),
+    null,
+  );
+  assert.equal(initialActivityIdFromActions(registrationLink('')), null);
+  assert.equal(initialActivityIdFromActions(undefined), null);
+});
+
+test('customer quote step points at the real registration card in operations', () => {
+  const wf = buildOrderWorkflow(
+    project('pending_review', { availableActions: registrationLink('act-real-19') }),
+    'customer',
+  );
+  const quote = byId(wf.steps, 'quote');
+  assert.equal(quote.status, 'current');
+  assert.equal(quote.title, 'انتظار تعیین نرخ');
+  assert.equal(quote.disabled, false);
+  assert.ok(isStageInteractive(quote));
+  assert.deepEqual(wf.targets.quote, { kind: 'operations', activityId: 'act-real-19' });
+  assert.deepEqual(wf.summary.target, { kind: 'operations', activityId: 'act-real-19' });
+});
+
+test('admin quote step keeps its original anchor target', () => {
+  const wf = buildOrderWorkflow(
+    project('pending_review', { availableActions: registrationLink('act-real-19') }),
+    'admin',
+  );
+  assert.deepEqual(wf.targets.quote, { kind: 'anchor', id: 'prj-actions' });
+  assert.equal(byId(wf.steps, 'quote').status, 'current');
+});
+
+test('missing server link falls back to the previous anchor without a fake id', () => {
+  const wf = buildOrderWorkflow(project('pending_review'), 'customer');
+  assert.deepEqual(wf.targets.quote, { kind: 'anchor', id: 'prj-actions' });
+});
+
+test('explicit activity id from the api is honoured and other stages stay unchanged', () => {
+  const wf = buildOrderWorkflow(
+    project('pending_review', { initialActivityId: 'act-real-19' }),
+    'customer',
+  );
+  assert.deepEqual(wf.targets.quote, { kind: 'operations', activityId: 'act-real-19' });
+  assert.deepEqual(wf.targets.created, { kind: 'anchor', id: 'prj-workflow' });
+  assert.deepEqual(wf.targets.deposit, { kind: 'anchor', id: 'prj-actions' });
+  assert.deepEqual(wf.targets.execution, { kind: 'anchor', id: 'final-files' });
+
+  const credit = buildOrderWorkflow(
+    project('pending_review', { paymentMode: 'credit', initialActivityId: 'act-real-19' }),
+    'customer',
+  );
+  assert.ok(!ids(credit.steps).includes('quote'));
 });

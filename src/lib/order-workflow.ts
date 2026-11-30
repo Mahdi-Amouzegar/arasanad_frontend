@@ -202,6 +202,15 @@ export interface OrderWorkflowInput {
   rejectedPayment?: boolean;
   pendingPaymentStage?: string | null;
   pendingActivityId?: string | null;
+  /** شناسهٔ واقعی کارت «سفارش ثبت شد» که بکن در لینک سرورمحور می‌فرستد. */
+  initialActivityId?: string | null;
+}
+
+/** فقط شکلی که از `availableActions[]` بکن برایاین کافی است. */
+export interface WorkflowActionLike {
+  id?: string;
+  kind?: string;
+  href?: string;
 }
 
 /** ساختار مینیمالی که از پاسخ API سفارش موردنیاز است. */
@@ -209,6 +218,30 @@ export interface ProjectLike extends OrderWorkflowInput {
   finance?: {
     pendingPayment?: { stage?: string | null; activityId?: string | null } | null;
   } | null;
+  availableActions?: ReadonlyArray<WorkflowActionLike> | null;
+}
+
+/**
+ * شناسهٔ کارت ثبت اولیه را از لینک سرورمحور «در انتظار بررسی» استخراج می‌کند.
+ * بکن این لینک را با `activity=<real-id>` و نوع رویداد `project.created` می‌سازد؛
+ * بنابراین هیچ شناسهای در فرانت‌اند ساخته یا فرض نمی‌شود.
+ */
+export function initialActivityIdFromActions(
+  actions: ReadonlyArray<WorkflowActionLike> | null | undefined,
+): string | null {
+  const link = actions?.find(
+    (action) =>
+      action?.id === 'review_waiting_link' &&
+      action.kind === 'link' &&
+      typeof action.href === 'string',
+  );
+  if (!link?.href) return null;
+  try {
+    const value = new URL(link.href, 'https://arasanad.local').searchParams.get('activity');
+    return value?.trim() ? value.trim() : null;
+  } catch {
+    return null;
+  }
 }
 
 function isProjectStatus(value: string): value is ProjectStatus {
@@ -249,6 +282,16 @@ function targetFor(
   role: WorkflowRole,
 ): StepTarget {
   if (stage.target.kind === 'operations') return stage.target;
+  // سفارش‌دهندهی سفارش نقدی تازه: نشانگر مرحلهٔ دقیقاً به همان کارت ثبت
+  // اولیه می‌رود که بکن شناسهاش را در لینک سرورمحور قرار داده است.
+  if (
+    stage.id === 'quote' &&
+    role === 'customer' &&
+    input.status === 'pending_review' &&
+    input.initialActivityId
+  ) {
+    return { kind: 'operations', activityId: input.initialActivityId };
+  }
   if (
     (stage.id === 'deposit_confirmation' || stage.id === 'settlement_confirmation') &&
     input.pendingActivityId
@@ -277,6 +320,9 @@ export function buildOrderWorkflow(
     rejectedPayment: project.rejectedPayment ?? false,
     pendingPaymentStage: project.pendingPaymentStage ?? financePending?.stage ?? null,
     pendingActivityId: project.pendingActivityId ?? financePending?.activityId ?? null,
+    initialActivityId:
+      project.initialActivityId ??
+      initialActivityIdFromActions((project as ProjectLike).availableActions),
   };
 
   const path: WorkflowPath = input.paymentMode === 'credit' ? 'credit' : 'cash';
