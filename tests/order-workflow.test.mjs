@@ -405,3 +405,198 @@ test('P1241-F04: nested finance ids feed the same six mappings', () => {
     });
   }
 });
+
+/* ───────── فاز ۱۲٫۴۲: تأیید واریز بیعانه و مرحلهٔ جاری «در حال اجرا» ───────── */
+
+const APPROVED = 'act-deposit-approved';
+const IN_PROGRESS = 'act-in-progress';
+const phase1242Ids = {
+  initialActivityId: 'act-registration',
+  quoteActivityId: 'act-quote',
+  depositDeclaredActivityId: 'act-deposit-declaration',
+  depositApprovedActivityId: APPROVED,
+  inProgressActivityId: IN_PROGRESS,
+  pendingActivityId: 'act-payment-card',
+  pendingPaymentStage: 'deposit',
+};
+
+test('P1242-F01: completed deposit-confirmation marker opens the real approval card in every status', () => {
+  for (const role of ['admin', 'customer']) {
+    for (const status of laterStatuses) {
+      const wf = buildOrderWorkflow(project(status, phase1242Ids), role);
+      const step = byId(wf.steps, 'deposit_confirmation');
+      const label = `${role}/${status}`;
+      assert.ok(step, label);
+      if (step.status !== 'completed') {
+        assert.notDeepEqual(
+          wf.targets.deposit_confirmation,
+          { kind: 'operations', activityId: APPROVED },
+          label,
+        );
+        continue;
+      }
+      assert.equal(step.disabled, false, label);
+      assert.ok(isStageInteractive(step), label);
+      assert.deepEqual(
+        wf.targets.deposit_confirmation,
+        { kind: 'operations', activityId: APPROVED },
+        label,
+      );
+    }
+  }
+});
+
+test('P1242-F02: the approval marker target does not depend on the current order stage', () => {
+  const samples = ['in_progress', 'awaiting_final_quote', 'completed', 'cancelled'];
+  for (const role of ['admin', 'customer']) {
+    for (const status of samples) {
+      const wf = buildOrderWorkflow(project(status, phase1242Ids), role);
+      assert.equal(byId(wf.steps, 'deposit_confirmation').status, 'completed', status);
+      assert.deepEqual(
+        wf.targets.deposit_confirmation,
+        { kind: 'operations', activityId: APPROVED },
+        `${role}/${status}`,
+      );
+    }
+  }
+});
+
+test('P1242-F03: customer current execution marker opens the real in-progress card', () => {
+  for (const paymentMode of ['cash', 'credit']) {
+    const wf = buildOrderWorkflow(
+      project('in_progress', { ...phase1242Ids, paymentMode }),
+      'customer',
+    );
+    const execution = byId(wf.steps, 'execution');
+    assert.equal(execution.status, 'current', paymentMode);
+    assert.equal(execution.disabled, false, paymentMode);
+    assert.ok(isStageInteractive(execution), paymentMode);
+    assert.deepEqual(
+      wf.targets.execution,
+      { kind: 'operations', activityId: IN_PROGRESS },
+      paymentMode,
+    );
+  }
+});
+
+test('P1242-F04: admin current execution marker keeps the final-files anchor', () => {
+  for (const paymentMode of ['cash', 'credit']) {
+    const wf = buildOrderWorkflow(
+      project('in_progress', { ...phase1242Ids, paymentMode }),
+      'admin',
+    );
+    assert.equal(byId(wf.steps, 'execution').status, 'current', paymentMode);
+    assert.deepEqual(
+      wf.targets.execution,
+      { kind: 'anchor', id: 'final-files' },
+      paymentMode,
+    );
+  }
+});
+
+test('P1242-F05: execution marker outside the current status is unchanged', () => {
+  for (const role of ['admin', 'customer']) {
+    for (const status of ['awaiting_final_quote', 'delivered', 'completed']) {
+      const wf = buildOrderWorkflow(project(status, phase1242Ids), role);
+      assert.notEqual(byId(wf.steps, 'execution').status, 'current', `${role}/${status}`);
+      assert.deepEqual(
+        wf.targets.execution,
+        { kind: 'anchor', id: 'final-files' },
+        `${role}/${status}`,
+      );
+    }
+  }
+});
+
+test('P1242-F06: approval marker wins over the pending declaration card, never the reverse', () => {
+  for (const role of ['admin', 'customer']) {
+    const wf = buildOrderWorkflow(project('in_progress', phase1242Ids), role);
+    assert.deepEqual(
+      wf.targets.deposit_confirmation,
+      { kind: 'operations', activityId: APPROVED },
+      role,
+    );
+  }
+});
+
+test('P1242-F07: the six phase 12.41 mappings stay untouched', () => {
+  const expected = {
+    created: 'act-registration',
+    quote: 'act-quote',
+    deposit: 'act-deposit-declaration',
+  };
+  for (const { role, stage, activityId } of completedMarkerMappings) {
+    for (const status of laterStatuses) {
+      const wf = buildOrderWorkflow(project(status, phase1242Ids), role);
+      assert.equal(wf.targets[stage].activityId, activityId, `${role}/${stage}/${status}`);
+      assert.equal(wf.targets[stage].kind, 'operations', `${role}/${stage}/${status}`);
+    }
+    assert.equal(expected[stage], activityId);
+  }
+});
+
+test('P1242-F08: nested finance ids feed the two new targets', () => {
+  for (const role of ['admin', 'customer']) {
+    const wf = buildOrderWorkflow(project('in_progress', {
+      finance: {
+        depositApprovedActivityId: APPROVED,
+        inProgressActivityId: IN_PROGRESS,
+      },
+    }), role);
+    assert.deepEqual(
+      wf.targets.deposit_confirmation,
+      { kind: 'operations', activityId: APPROVED },
+      role,
+    );
+    assert.deepEqual(
+      wf.targets.execution,
+      role === 'customer'
+        ? { kind: 'operations', activityId: IN_PROGRESS }
+        : { kind: 'anchor', id: 'final-files' },
+      role,
+    );
+  }
+});
+
+test('P1242-F09: missing approval or execution ids fall back without inventing a target', () => {
+  for (const role of ['admin', 'customer']) {
+    const noApproval = buildOrderWorkflow(project('in_progress', {
+      inProgressActivityId: IN_PROGRESS,
+      pendingActivityId: 'act-payment-card',
+    }), role);
+    // بدون شناسهٔ تأیید، رفتار قبلی (کارت اعلام واریز) حفظ می‌شود.
+    assert.deepEqual(noApproval.targets.deposit_confirmation, {
+      kind: 'operations', activityId: 'act-payment-card',
+    });
+
+    const noPending = buildOrderWorkflow(project('in_progress', {
+      inProgressActivityId: IN_PROGRESS,
+    }), role);
+    assert.deepEqual(noPending.targets.deposit_confirmation, { kind: 'none' });
+    assert.equal(byId(noPending.steps, 'deposit_confirmation').disabled, true);
+    assert.equal(isStageInteractive(byId(noPending.steps, 'deposit_confirmation')), false);
+  }
+
+  const customerNoExecution = buildOrderWorkflow(project('in_progress', {
+    depositApprovedActivityId: APPROVED,
+  }), 'customer');
+  assert.deepEqual(customerNoExecution.targets.execution, {
+    kind: 'anchor', id: 'final-files',
+  });
+});
+
+test('P1242-F10: the new ids never leak into unrelated markers', () => {
+  for (const role of ['admin', 'customer']) {
+    const wf = buildOrderWorkflow(project('in_progress', phase1242Ids), role);
+    assert.deepEqual(wf.targets.final_payment, { kind: 'anchor', id: 'prj-actions' });
+    assert.deepEqual(wf.targets.final_file, { kind: 'anchor', id: 'final-files' });
+    assert.deepEqual(wf.targets.delivery, { kind: 'anchor', id: 'final-files' });
+    assert.deepEqual(wf.targets.completed, { kind: 'anchor', id: 'final-files' });
+
+    const noPending = buildOrderWorkflow(project('in_progress', {
+      depositApprovedActivityId: APPROVED,
+      inProgressActivityId: IN_PROGRESS,
+    }), role);
+    assert.deepEqual(noPending.targets.settlement_confirmation, { kind: 'none' });
+  }
+});

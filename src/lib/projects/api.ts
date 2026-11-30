@@ -111,6 +111,9 @@ export interface ProjectFinanceSummary {
   initialActivityId?: string | null;
   quoteActivityId?: string | null;
   depositDeclaredActivityId?: string | null;
+  /** فاز ۱۲٫۴۲: کارت واقعی «واریز بیعانه تأیید شد» و «سفارش در حال اجرا». */
+  depositApprovedActivityId?: string | null;
+  inProgressActivityId?: string | null;
   /** فاز ۱۲٫۱۵: درخواست واریز در انتظار تأیید و کارت مربوط به آن. */
   pendingPayment?: {
     paymentRequestId: string;

@@ -209,6 +209,10 @@ export interface OrderWorkflowInput {
   quoteActivityId?: string | null;
   /** فاز ۱۲٫۴۱: شناسهٔ واقعی کارت «اعلام واریز بیعانه» همان سفارش. */
   depositDeclaredActivityId?: string | null;
+  /** فاز ۱۲٫۴۲: شناسهٔ واقعی کارت «واریز بیعانه تأیید شد» (`payment.approved`). */
+  depositApprovedActivityId?: string | null;
+  /** فاز ۱۲٫۴۲: شناسهٔ واقعی کارت «سفارش در حال اجرا» (`project.in_progress`). */
+  inProgressActivityId?: string | null;
 }
 
 /** فقط شکلی که از `availableActions[]` بکن برای این کافی است. */
@@ -225,6 +229,8 @@ export interface ProjectLike extends OrderWorkflowInput {
     initialActivityId?: string | null;
     quoteActivityId?: string | null;
     depositDeclaredActivityId?: string | null;
+    depositApprovedActivityId?: string | null;
+    inProgressActivityId?: string | null;
   } | null;
   availableActions?: ReadonlyArray<WorkflowActionLike> | null;
 }
@@ -300,6 +306,10 @@ function completedMarkerTarget(
   if (stageId === 'deposit' && input.depositDeclaredActivityId) {
     return { kind: 'operations', activityId: input.depositDeclaredActivityId };
   }
+  // فاز ۱۲٫۴۲: تأیید واریز بیعانه → کارت «واریز بیعانه تأیید شد».
+  if (stageId === 'deposit_confirmation' && input.depositApprovedActivityId) {
+    return { kind: 'operations', activityId: input.depositApprovedActivityId };
+  }
   return null;
 }
 
@@ -333,6 +343,16 @@ function targetFor(
       return { kind: 'operations', activityId: input.quoteActivityId };
     }
     if (role === 'customer') return { kind: 'payment', stage: 'deposit' };
+  }
+  // فاز ۱۲٫۴۲: مرحلهٔ جاری «در حال اجرا» — سفارش‌دهنده به کارت واقعی اجرا؛
+  // مدیر همان مقصد قبلی (`final-files`) را حفظ می‌کند.
+  if (
+    stage.id === 'execution' &&
+    stepStatus === 'current' &&
+    role === 'customer' &&
+    input.inProgressActivityId
+  ) {
+    return { kind: 'operations', activityId: input.inProgressActivityId };
   }
   if (
     (stage.id === 'deposit_confirmation' || stage.id === 'settlement_confirmation') &&
@@ -370,6 +390,14 @@ export function buildOrderWorkflow(
     depositDeclaredActivityId:
       project.depositDeclaredActivityId
       ?? (project as ProjectLike).finance?.depositDeclaredActivityId
+      ?? null,
+    depositApprovedActivityId:
+      project.depositApprovedActivityId
+      ?? (project as ProjectLike).finance?.depositApprovedActivityId
+      ?? null,
+    inProgressActivityId:
+      project.inProgressActivityId
+      ?? (project as ProjectLike).finance?.inProgressActivityId
       ?? null,
   };
 

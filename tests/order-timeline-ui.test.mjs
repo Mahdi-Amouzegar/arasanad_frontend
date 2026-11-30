@@ -118,3 +118,33 @@ test('OT07: phase 12.41 completed-marker routing stays in the order layer', () =
   assert.doesNotMatch(timeline, /activityId|operations/);
   assert.match(timeline, /onClick=\{\(\) => onStepClick\?\.\(step, index\)\}/);
 });
+
+test('OT08: phase 12.42 approval and in-progress markers keep one accessible control', () => {
+  const workflow = readFront('src/lib/order-workflow.ts');
+  const api = readFront('src/lib/projects/api.ts');
+
+  // دو نگاشت تازه فقط در لایهٔ سفارش و با شناسهٔ واقعی سرور.
+  assert.match(workflow, /stageId === 'deposit_confirmation' && input\.depositApprovedActivityId/);
+  assert.match(workflow, /stage\.id === 'execution' &&/);
+  assert.match(workflow, /stepStatus === 'current' &&/);
+  assert.match(workflow, /role === 'customer' &&/);
+  assert.match(workflow, /input\.inProgressActivityId/);
+  assert.match(workflow, /depositApprovedActivityId:\s*project\.depositApprovedActivityId/);
+  assert.match(workflow, /inProgressActivityId:\s*project\.inProgressActivityId/);
+  assert.match(api, /depositApprovedActivityId\?: string \| null/);
+  assert.match(api, /inProgressActivityId\?: string \| null/);
+
+  // Marker تعاملی همان button معنایی است؛ span فقط برای مراحل غیرقابل کلیک.
+  assert.match(timeline, /\{canClick \? \(\s*<button/);
+  assert.match(timeline, /aria-label=\{`\$\{step\.title\}/);
+  assert.match(timeline, /\) : \(\s*<span \{\.\.\.commonMarkerProps\}>\{marker\}<\/span>/);
+  assert.match(timeline, /aria-current': isActive \? \('step' as const\) : undefined/);
+  // کلیک فقط روی Marker؛ عنوان و Tooltip هندلر کلیک مشترک ندارند.
+  assert.match(timeline, /onClick=\{\(\) => onStepClick\?\.\(step, index\)\}/);
+  assert.doesNotMatch(timeline, /<li[^>]*onClick/);
+  // تنها یک‌بار ناوبری: هندلر Marker به‌صورت مستقیم activate را صدا می‌زند.
+  assert.match(orderTimeline, /const target = workflow\.targets\[step\.id\]/);
+  assert.match(orderTimeline, /if \(target\) activate\(target\)/);
+  assert.match(orderTimeline, /window\.location\.assign\(/);
+  assert.doesNotMatch(orderTimeline, /addEventListener\('click'/);
+});
