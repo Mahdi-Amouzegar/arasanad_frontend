@@ -243,3 +243,65 @@ test('P1239-F06: nested finance ids are honoured and credit orders stay unchange
   assert.ok(!ids(credit.steps).includes('quote'));
   assert.deepEqual(credit.targets.execution, { kind: 'anchor', id: 'final-files' });
 });
+
+const laterStatuses = [
+  'awaiting_deposit',
+  'in_progress',
+  'awaiting_final_quote',
+  'awaiting_final_payment',
+  'awaiting_settlement',
+  'awaiting_settlement_confirmation',
+  'ready_for_delivery',
+  'delivered',
+  'completed',
+  'revision_requested',
+  'cancel_requested',
+  'cancelled',
+];
+
+test('P1240-F01: completed quote marker keeps one fixed registration-card target in every later status', () => {
+  for (const role of ['admin', 'customer']) {
+    for (const status of laterStatuses) {
+      const wf = buildOrderWorkflow(project(status, {
+        initialActivityId: 'act-registration',
+        quoteActivityId: 'act-quote',
+        pendingActivityId: 'act-payment-card',
+      }), role);
+      const quote = byId(wf.steps, 'quote');
+      const label = `${role}/${status}`;
+      assert.equal(quote?.status, 'completed', label);
+      assert.equal(quote?.disabled, false, label);
+      assert.deepEqual(
+        wf.targets.quote,
+        { kind: 'operations', activityId: 'act-registration' },
+        label,
+      );
+    }
+  }
+});
+
+test('P1240-F02: other marker targets stay unchanged while the quote target is fixed', () => {
+  for (const role of ['admin', 'customer']) {
+    const wf = buildOrderWorkflow(project('in_progress', {
+      initialActivityId: 'act-registration',
+      quoteActivityId: 'act-quote',
+      pendingActivityId: 'act-payment-card',
+    }), role);
+    assert.deepEqual(wf.targets.created, { kind: 'anchor', id: 'prj-workflow' });
+    assert.deepEqual(wf.targets.quote, { kind: 'operations', activityId: 'act-registration' });
+    assert.deepEqual(wf.targets.deposit, { kind: 'anchor', id: 'prj-actions' });
+    assert.deepEqual(wf.targets.deposit_confirmation, {
+      kind: 'operations', activityId: 'act-payment-card',
+    });
+    assert.deepEqual(wf.targets.execution, { kind: 'anchor', id: 'final-files' });
+    assert.deepEqual(wf.targets.delivery, { kind: 'anchor', id: 'final-files' });
+  }
+});
+
+test('P1240-F03: missing registration activity falls back without a fake id', () => {
+  for (const role of ['admin', 'customer']) {
+    const wf = buildOrderWorkflow(project('in_progress'), role);
+    assert.equal(byId(wf.steps, 'quote').status, 'completed');
+    assert.deepEqual(wf.targets.quote, { kind: 'anchor', id: 'prj-actions' });
+  }
+});
