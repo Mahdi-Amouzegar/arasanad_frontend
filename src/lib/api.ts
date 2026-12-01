@@ -53,6 +53,15 @@ export interface ApiRequestOptions {
 }
 
 /**
+ * فاز ۱۲٫۴۴: لغو درخواست (تغییر صفحه، بستن تب، مهلت) هیچ چیزی درباره‌ی
+ * وضعیت شبکه نمی‌گوید و نباید به‌عنوان «آفلاین» ثبت شود.
+ */
+function isAbortError(error: unknown, signal?: AbortSignal): boolean {
+  if (signal?.aborted) return true;
+  return (error as { name?: unknown } | null)?.name === 'AbortError';
+}
+
+/**
  * فراخوانی API با پاک‌سازی پاکت پاسخ.
  * @throws ApiError برای خطاهای شبکه، HTTP و پاسخ ناموفق
  */
@@ -75,8 +84,13 @@ export async function apiRequest<T>(
     // ⚠️ نتیجه به کتابخانه‌ی اتصال گزارش می‌شود؛ هیچ تست اتصال
     //    جداگانه‌ای در لایه‌های دیگر تکرار نمی‌شود.
     noteRequestOutcome({ ok: true });
-  } catch {
-    noteRequestOutcome({ ok: false, reason: 'api-request-failed' });
+  } catch (error) {
+    const aborted = isAbortError(error, signal);
+    noteRequestOutcome({
+      ok: false,
+      reason: aborted ? 'request-aborted' : 'api-request-failed',
+      transient: aborted,
+    });
     throw new ApiError(
       'NETWORK',
       'ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی کنید. در صورت نیاز از ابزار‌های تغییر IP استفاده کنید.',
@@ -136,8 +150,13 @@ export async function apiConditionalGet<T>(
       cache: 'no-store',
     });
     noteRequestOutcome({ ok: true });
-  } catch {
-    noteRequestOutcome({ ok: false, reason: 'api-request-failed' });
+  } catch (error) {
+    const aborted = isAbortError(error, signal);
+    noteRequestOutcome({
+      ok: false,
+      reason: aborted ? 'request-aborted' : 'api-request-failed',
+      transient: aborted,
+    });
     throw new ApiError('NETWORK', 'ارتباط با سرور برقرار نشد', 0);
   }
 

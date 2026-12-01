@@ -600,3 +600,177 @@ test('P1242-F10: the new ids never leak into unrelated markers', () => {
     assert.deepEqual(noPending.targets.settlement_confirmation, { kind: 'none' });
   }
 });
+
+/* ───────── فاز ۱۲٫۴۴: نرخ تسویه، انتظار تسویه و پرداخت نهایی ───────── */
+
+const LATEST_DELIVERY = 'act-delivery-latest';
+const SETTLEMENT = 'act-settlement-awaiting';
+const phase1244Ids = {
+  ...phase1242Ids,
+  latestDeliveryActivityId: LATEST_DELIVERY,
+  settlementAwaitingActivityId: SETTLEMENT,
+};
+
+const finalQuoteCompletedStatuses = [
+  'awaiting_final_payment',
+  'awaiting_settlement',
+  'awaiting_settlement_confirmation',
+  'ready_for_delivery',
+  'delivered',
+  'completed',
+  'cancel_requested',
+  'cancelled',
+];
+
+test('P1244-F01: completed final-quote marker opens the latest real delivery card in every later status', () => {
+  for (const role of ['admin', 'customer']) {
+    for (const status of finalQuoteCompletedStatuses) {
+      const wf = buildOrderWorkflow(project(status, phase1244Ids), role);
+      const step = byId(wf.steps, 'final_quote');
+      const label = `${role}/${status}`;
+      assert.equal(step?.status, 'completed', label);
+      assert.equal(step?.disabled, false, label);
+      assert.ok(isStageInteractive(step), label);
+      assert.deepEqual(
+        wf.targets.final_quote,
+        { kind: 'operations', activityId: LATEST_DELIVERY },
+        label,
+      );
+    }
+  }
+});
+
+test('P1244-F02: final-quote marker outside completion keeps the previous anchor', () => {
+  for (const role of ['admin', 'customer']) {
+    const current = buildOrderWorkflow(project('awaiting_final_quote', phase1244Ids), role);
+    assert.equal(byId(current.steps, 'final_quote').status, 'current');
+    assert.deepEqual(current.targets.final_quote, { kind: 'anchor', id: 'prj-actions' }, role);
+
+    const missing = buildOrderWorkflow(project('awaiting_final_payment', {
+      ...phase1242Ids,
+      settlementAwaitingActivityId: SETTLEMENT,
+    }), role);
+    assert.deepEqual(missing.targets.final_quote, { kind: 'anchor', id: 'prj-actions' }, role);
+  }
+});
+
+test('P1244-F03: admin current settlement-awaiting marker opens the real settlement card', () => {
+  for (const status of ['awaiting_final_payment', 'awaiting_settlement']) {
+    for (const paymentMode of ['cash', 'credit']) {
+      const wf = buildOrderWorkflow(
+        project(status, { ...phase1244Ids, paymentMode }),
+        'admin',
+      );
+      const step = byId(wf.steps, 'final_payment');
+      const label = `${status}/${paymentMode}`;
+      assert.equal(step.status, 'current', label);
+      assert.equal(step.disabled, false, label);
+      assert.ok(isStageInteractive(step), label);
+      assert.deepEqual(
+        wf.targets.final_payment,
+        { kind: 'operations', activityId: SETTLEMENT },
+        label,
+      );
+    }
+  }
+});
+
+test('P1244-F04: admin settlement-awaiting marker without a real card stays unlinked', () => {
+  for (const status of ['awaiting_final_payment', 'awaiting_settlement']) {
+    const wf = buildOrderWorkflow(project(status, phase1242Ids), 'admin');
+    assert.equal(byId(wf.steps, 'final_payment').status, 'current', status);
+    assert.deepEqual(wf.targets.final_payment, { kind: 'none' }, status);
+    assert.equal(byId(wf.steps, 'final_payment').disabled, true, status);
+    assert.equal(isStageInteractive(byId(wf.steps, 'final_payment')), false, status);
+  }
+});
+
+test('P1244-F05: customer current final-payment marker uses the existing payment route', () => {
+  for (const status of ['awaiting_final_payment', 'awaiting_settlement']) {
+    for (const paymentMode of ['cash', 'credit']) {
+      const wf = buildOrderWorkflow(
+        project(status, { ...phase1244Ids, paymentMode }),
+        'customer',
+      );
+      const step = byId(wf.steps, 'final_payment');
+      const label = `${status}/${paymentMode}`;
+      assert.equal(step.status, 'current', label);
+      assert.equal(step.disabled, false, label);
+      assert.ok(isStageInteractive(step), label);
+      assert.deepEqual(wf.targets.final_payment, { kind: 'payment', stage: 'final' }, label);
+    }
+  }
+});
+
+test('P1244-F06: the final payment destination is exactly the existing pay/charge button href', async () => {
+  const { orderPaymentHref } = await import(
+    pathToFileURL(path.join(root, 'src/lib/finance/payment-center.mjs')).href
+  );
+  const wf = buildOrderWorkflow(project('awaiting_final_payment', phase1244Ids), 'customer');
+  const target = wf.targets.final_payment;
+  assert.equal(target.kind, 'payment');
+  assert.equal(
+    orderPaymentHref('p1', target.stage),
+    '/panel/pay/?purpose=order&projectId=p1&stage=final',
+  );
+});
+
+test('P1244-F07: new ids never leak into unrelated markers', () => {
+  for (const role of ['admin', 'customer']) {
+    const wf = buildOrderWorkflow(project('awaiting_final_payment', phase1244Ids), role);
+    assert.deepEqual(wf.targets.created, {
+      kind: 'operations', activityId: 'act-registration',
+    }, role);
+    assert.deepEqual(wf.targets.deposit_confirmation, {
+      kind: 'operations', activityId: APPROVED,
+    }, role);
+    assert.deepEqual(wf.targets.delivery, { kind: 'anchor', id: 'final-files' }, role);
+    assert.deepEqual(wf.targets.completed, { kind: 'anchor', id: 'final-files' }, role);
+    // کارت اعلام واریز مرحلهٔ بیعانه دست‌نخورده می‌ماند و شناسهٔ تسویه جای آن نمی‌نشیند.
+    assert.deepEqual(wf.targets.settlement_confirmation, {
+      kind: 'operations', activityId: 'act-payment-card',
+    }, role);
+    assert.notEqual(wf.targets.settlement_confirmation.activityId, SETTLEMENT, role);
+  }
+
+  // مرحلهٔ تأیید تسویه همان کارت اعلام واریز را حفظ می‌کند، نه کارت تسویه.
+  for (const role of ['admin', 'customer']) {
+    const wf = buildOrderWorkflow(project('awaiting_settlement', {
+      ...phase1244Ids,
+      pendingPaymentStage: 'final',
+      pendingActivityId: 'act-final-declaration',
+    }), role);
+    assert.equal(byId(wf.steps, 'settlement_confirmation').status, 'current', role);
+    assert.deepEqual(wf.targets.settlement_confirmation, {
+      kind: 'operations', activityId: 'act-final-declaration',
+    }, role);
+    // مرحلهٔ تکمیل‌شدهٔ «انتظار تسویه» مقصد تازه‌ای نمی‌گیرد.
+    assert.deepEqual(wf.targets.final_payment, { kind: 'anchor', id: 'prj-actions' }, role);
+  }
+});
+
+test('P1244-F08: nested finance ids feed both new targets', () => {
+  const admin = buildOrderWorkflow(project('awaiting_final_payment', {
+    finance: {
+      latestDeliveryActivityId: LATEST_DELIVERY,
+      settlementAwaitingActivityId: SETTLEMENT,
+    },
+  }), 'admin');
+  assert.deepEqual(admin.targets.final_quote, {
+    kind: 'operations', activityId: LATEST_DELIVERY,
+  });
+  assert.deepEqual(admin.targets.final_payment, {
+    kind: 'operations', activityId: SETTLEMENT,
+  });
+
+  const customer = buildOrderWorkflow(project('awaiting_final_payment', {
+    finance: {
+      latestDeliveryActivityId: LATEST_DELIVERY,
+      settlementAwaitingActivityId: SETTLEMENT,
+    },
+  }), 'customer');
+  assert.deepEqual(customer.targets.final_quote, {
+    kind: 'operations', activityId: LATEST_DELIVERY,
+  });
+  assert.deepEqual(customer.targets.final_payment, { kind: 'payment', stage: 'final' });
+});

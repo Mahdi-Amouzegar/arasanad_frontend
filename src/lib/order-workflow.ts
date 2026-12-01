@@ -15,7 +15,7 @@ export type WorkflowPath = 'cash' | 'credit';
 export type StepTarget =
   | { kind: 'anchor'; id: string }
   | { kind: 'operations'; activityId: string }
-  | { kind: 'payment'; stage: 'deposit' }
+  | { kind: 'payment'; stage: 'deposit' | 'final' }
   | { kind: 'none' };
 
 interface StageDef {
@@ -213,6 +213,10 @@ export interface OrderWorkflowInput {
   depositApprovedActivityId?: string | null;
   /** فاز ۱۲٫۴۲: شناسهٔ واقعی کارت «سفارش در حال اجرا» (`project.in_progress`). */
   inProgressActivityId?: string | null;
+  /** فاز ۱۲٫۴۴: شناسهٔ آخرین کارت واقعی «نسخه‌ی تازه‌ی تحویل» (`delivery.created`). */
+  latestDeliveryActivityId?: string | null;
+  /** فاز ۱۲٫۴۴: شناسهٔ کارت واقعی «در انتظار تسویه» (`settlement.awaiting`). */
+  settlementAwaitingActivityId?: string | null;
 }
 
 /** فقط شکلی که از `availableActions[]` بکن برای این کافی است. */
@@ -231,6 +235,8 @@ export interface ProjectLike extends OrderWorkflowInput {
     depositDeclaredActivityId?: string | null;
     depositApprovedActivityId?: string | null;
     inProgressActivityId?: string | null;
+    latestDeliveryActivityId?: string | null;
+    settlementAwaitingActivityId?: string | null;
   } | null;
   availableActions?: ReadonlyArray<WorkflowActionLike> | null;
 }
@@ -310,6 +316,11 @@ function completedMarkerTarget(
   if (stageId === 'deposit_confirmation' && input.depositApprovedActivityId) {
     return { kind: 'operations', activityId: input.depositApprovedActivityId };
   }
+  // فاز ۱۲٫۴۴: تکمیل «تعیین نرخ تسویه» (مدیر) / «تعیین مبلغ نهایی» (مشتری)
+  // → آخرین کارت واقعی «نسخه‌ی تازه‌ی تحویل» همان سفارش.
+  if (stageId === 'final_quote' && input.latestDeliveryActivityId) {
+    return { kind: 'operations', activityId: input.latestDeliveryActivityId };
+  }
   return null;
 }
 
@@ -353,6 +364,18 @@ function targetFor(
     input.inProgressActivityId
   ) {
     return { kind: 'operations', activityId: input.inProgressActivityId };
+  }
+  // فاز ۱۲٫۴۴: مرحلهٔ جاری «انتظار تسویه» برای مدیر → کارت واقعی «در انتظار تسویه».
+  // بدون کارت واقعی، مقصد ساخته نمی‌شود (بدون Anchor حدسی).
+  if (stage.id === 'final_payment' && stepStatus === 'current' && role === 'admin') {
+    return input.settlementAwaitingActivityId
+      ? { kind: 'operations', activityId: input.settlementAwaitingActivityId }
+      : { kind: 'none' };
+  }
+  // فاز ۱۲٫۴۴: مرحلهٔ جاری «پرداخت نهایی» برای سفارش‌دهنده → همان مقصد دقیق
+  // دکمهٔ «پرداخت / شارژ» موجود (`/panel/pay/?purpose=order&projectId=…&stage=final`).
+  if (stage.id === 'final_payment' && stepStatus === 'current' && role === 'customer') {
+    return { kind: 'payment', stage: 'final' };
   }
   if (
     (stage.id === 'deposit_confirmation' || stage.id === 'settlement_confirmation') &&
@@ -398,6 +421,14 @@ export function buildOrderWorkflow(
     inProgressActivityId:
       project.inProgressActivityId
       ?? (project as ProjectLike).finance?.inProgressActivityId
+      ?? null,
+    latestDeliveryActivityId:
+      project.latestDeliveryActivityId
+      ?? (project as ProjectLike).finance?.latestDeliveryActivityId
+      ?? null,
+    settlementAwaitingActivityId:
+      project.settlementAwaitingActivityId
+      ?? (project as ProjectLike).finance?.settlementAwaitingActivityId
       ?? null,
   };
 

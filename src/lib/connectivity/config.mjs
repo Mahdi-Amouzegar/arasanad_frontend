@@ -17,8 +17,21 @@ export const DEFAULT_CONFIG = Object.freeze({
   probeTimeoutMs: 4000,
   /** کمینه‌ی فاصله‌ی دو پروب غیراجباری. */
   probeMinIntervalMs: 30_000,
+  /**
+   * فاز ۱۲٫۴۴: وقتی حکم فعلی «آفلاین» است، پروب‌ها سریع‌تر و کوتاه‌تر می‌شوند
+   * تا بازگشت شبکه دیرتر از چند ثانیه تشخیص داده نشود.
+   */
+  offlineProbeTimeoutMs: 2000,
+  offlineProbeMinIntervalMs: 5000,
   /** دوره‌ی پروب دوره‌ای پایشگر. */
   monitorIntervalMs: 60_000,
+  /** دوره‌ی پروب پایشگر در حالت آفلاین (بازیابی سریع). */
+  offlineMonitorIntervalMs: 15_000,
+  /**
+   * فاز ۱۲٫۴۴: یک شکست گذرا (قطعی لحظه‌ای، بستن تب، مهلت) نباید فوراً
+   * «آفلاین» اعلام کند؛ فقط پس از این تعداد شکست پیاپی حکم آفلاین صادر می‌شود.
+   */
+  requestFailureThreshold: 2,
   /** بیشینه‌ی انتظار برای هر سرور زمان. */
   networkVerdictTimeoutMs: 5000,
   timeSourceTimeoutMs: 2500,

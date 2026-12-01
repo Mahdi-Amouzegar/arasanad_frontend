@@ -45,7 +45,13 @@ export async function connectivityFetch(input, init = {}) {
     noteRequestOutcome({ ok: true });
     return response;
   } catch (error) {
-    noteRequestOutcome({ ok: false, reason: 'fetch-failed' });
+    // فاز ۱۲٫۴۴: لغو کاربر یا مهلت خودکار، شاهد قطع شبکه نیست.
+    const aborted = Boolean(external?.aborted) || controller.signal.aborted;
+    noteRequestOutcome({
+      ok: false,
+      reason: aborted ? 'request-aborted' : 'fetch-failed',
+      transient: aborted,
+    });
     throw error;
   } finally {
     clearTimeout(timer);

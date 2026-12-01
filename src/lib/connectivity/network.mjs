@@ -37,6 +37,8 @@ const INITIAL_STATE = Object.freeze({
   effectiveType: null,
   downlink: null,
   rtt: null,
+  /** فاز ۱۲٫۴۴: شمار شکست‌های پیاپی درخواست‌ها (پیش از صدور حکم آفلاین). */
+  consecutiveFailures: 0,
 });
 
 /** به‌روزرسانی پرتکرار درخواست‌ها نباید هر بار رندر تازه‌ای بسازد. */
@@ -52,6 +54,19 @@ let monitorTimer = null;
 let listenersAttached = false;
 let handlers = null;
 let connectionListenerTarget = null;
+
+/**
+ * فاز ۱۲٫۴۴ — گاردهای هم‌زمانی:
+ *  - `activeProbe`: تنها یک پروب در هر لحظه اجرا می‌شود (single-flight).
+ *  - `verdictEpoch`: هر حکم تازه این شمارنده را جلو می‌برد؛ نتیجهٔ پروبی که
+ *    پیش از حکم تازه‌تری شروع شده باشد دور ریخته می‌شود (stale guard).
+ *  - `consecutiveFailures`: شکست پیاپی درخواست‌ها پیش از اعلام آفلاین.
+ *  - `confirmProbeTimer`: نخستین شکست، یک پروب تأییدی سریع برنامه‌ریزی می‌کند.
+ */
+let activeProbe = null;
+let verdictEpoch = 0;
+let consecutiveFailures = 0;
+let confirmProbeTimer = null;
 
 function currentFetch() {
   return getConnectivityConfig().fetchImpl ?? (typeof fetch !== 'undefined' ? fetch : null);
@@ -100,12 +115,15 @@ function normalizeProbe(source) {
 
 /**
  * ثبت حکم شبکه. تنها جایی است که وضعیت `online/offline` تغییر می‌کند.
+ * هر حکم، `verdictEpoch` را جلو می‌برد تا نتایج کهنه کنار گذاشته شوند.
  */
 function applyVerdict(online, meta = {}) {
   const prev = networkStore.getSnapshot();
   const status = online ? 'online' : 'offline';
   const changed = prev.status !== status;
   const now = Date.now();
+  verdictEpoch += 1;
+  if (online) consecutiveFailures = 0;
   return networkStore.setState({
     status,
     online,
@@ -115,7 +133,28 @@ function applyVerdict(online, meta = {}) {
     lastCheckedAt: now,
     lastChangeAt: changed ? now : prev.lastChangeAt,
     latencyMs: typeof meta.latencyMs === 'number' ? meta.latencyMs : prev.latencyMs,
+    consecutiveFailures: online ? 0 : prev.consecutiveFailures,
   });
+}
+
+/**
+ * فاز ۱۲٫۴۴: نخستین شکست درخواست، حکم نهایی نیست.
+ * یک پروب تأییدی سریع اجرا می‌شود؛ اگر شبکه واقعاً قطع باشد همان پروب
+ * (که چند نشانی را می‌آزماید) حکم آفلاین می‌دهد و اگر فقط API در دسترس
+ * نباشد، وضعیت «آنلاین» می‌ماند.
+ */
+function scheduleConfirmProbe() {
+  if (confirmProbeTimer) return;
+  // پروب تأییدی بخشی از چرخه‌ی پایشگر است؛ بدون پایشگر فعال اجرا نمی‌شود.
+  if (!started) return;
+  const cfg = getConnectivityConfig();
+  confirmProbeTimer = setTimeout(() => {
+    confirmProbeTimer = null;
+    void probeConnection({ force: true, timeoutMs: cfg.offlineProbeTimeoutMs });
+  }, 0);
+  if (confirmProbeTimer && typeof confirmProbeTimer.unref === 'function') {
+    confirmProbeTimer.unref();
+  }
 }
 
 /**
@@ -128,13 +167,27 @@ function applyVerdict(online, meta = {}) {
  * @param {{ force?: boolean, timeoutMs?: number }} [options]
  * @returns {Promise<boolean>}
  */
-export async function probeConnection({ force = false, timeoutMs } = {}) {
+export function probeConnection({ force = false, timeoutMs } = {}) {
+  // single-flight: پروب هم‌زمان دوم ساخته نمی‌شود؛ فراخوان بعدی همان نتیجه را می‌گیرد.
+  if (activeProbe) return activeProbe;
+
   const cfg = getConnectivityConfig();
+  const offlineNow = networkStore.getSnapshot().status === 'offline';
   const now = Date.now();
-  if (!force && lastProbeAt > 0 && now - lastProbeAt < cfg.probeMinIntervalMs) {
-    return isOnline();
+  const minInterval = offlineNow ? cfg.offlineProbeMinIntervalMs : cfg.probeMinIntervalMs;
+  if (!force && lastProbeAt > 0 && now - lastProbeAt < minInterval) {
+    return Promise.resolve(isOnline());
   }
   lastProbeAt = now;
+
+  const run = runProbe({ cfg, timeoutMs, startEpoch: verdictEpoch });
+  activeProbe = run;
+  return run.finally(() => {
+    if (activeProbe === run) activeProbe = null;
+  });
+}
+
+async function runProbe({ cfg, timeoutMs, startEpoch }) {
   networkStore.setState({ checking: true, source: 'probe' });
 
   const fetchImpl = currentFetch();
@@ -143,7 +196,8 @@ export async function probeConnection({ force = false, timeoutMs } = {}) {
     return isOnline();
   }
 
-  const limit = timeoutMs ?? cfg.probeTimeoutMs;
+  const offlineNow = networkStore.getSnapshot().status === 'offline';
+  const limit = timeoutMs ?? (offlineNow ? cfg.offlineProbeTimeoutMs : cfg.probeTimeoutMs);
   let reason = 'probe-failed';
 
   for (const raw of cfg.probeUrls) {
@@ -175,6 +229,8 @@ export async function probeConnection({ force = false, timeoutMs } = {}) {
       }
 
       readNetworkInfo();
+      // نتیجهٔ کهنه: در این فاصله حکم تازه‌تری (درخواست یا رویداد مرورگر) ثبت شده است.
+      if (verdictEpoch !== startEpoch) return isOnline();
       return applyVerdict(true, { source: 'probe', latencyMs: Date.now() - startedAt }).online;
     } catch {
       clearTimeout(timer);
@@ -183,6 +239,7 @@ export async function probeConnection({ force = false, timeoutMs } = {}) {
   }
 
   readNetworkInfo();
+  if (verdictEpoch !== startEpoch) return isOnline();
   return applyVerdict(false, { source: 'probe', reason }).online;
 }
 
@@ -206,14 +263,47 @@ export function getNetworkStatus() {
  *    فایل/پیام فقط نتیجه را گزارش می‌دهند و خودشان `fetch` جداگانه‌ای
  *    برای «چک‌کردن اینترنت» انجام نمی‌دهند.
  *
- * @param {{ ok: boolean, latencyMs?: number|null, reason?: string|null }} outcome
+ * فاز ۱۲٫۴۴:
+ *   - پاسخ HTTP هر وضعیتی (`2xx/4xx/5xx`) یعنی شبکه در دسترس است؛ فقط
+ *     خطای شبکه/مهلت گزارش می‌شود.
+ *   - درخواست لغوشده (`transient: true`) هیچ اطلاعاتی درباره‌ی شبکه ندارد
+ *     و شمرده نمی‌شود.
+ *   - یک شکست تنها، وضعیت را عوض نمی‌کند؛ پس از آستانه‌ی شکست پیاپی
+ *     (`requestFailureThreshold`) حکم آفلاین صادر می‌شود.
+ *
+ * @param {{ ok: boolean, latencyMs?: number|null, reason?: string|null, transient?: boolean }} outcome
  */
-export function noteRequestOutcome({ ok, latencyMs = null, reason = null } = {}) {
+export function noteRequestOutcome({ ok, latencyMs = null, reason = null, transient = false } = {}) {
   const prev = networkStore.getSnapshot();
   const now = Date.now();
-  const changed = ok ? prev.status !== 'online' : prev.status !== 'offline';
-  if (!changed && now - (prev.lastCheckedAt ?? 0) < REQUEST_NOTE_THROTTLE_MS) return prev;
-  return applyVerdict(Boolean(ok), { source: 'request', latencyMs, reason });
+
+  if (ok) {
+    consecutiveFailures = 0;
+    if (prev.status === 'online' && now - (prev.lastCheckedAt ?? 0) < REQUEST_NOTE_THROTTLE_MS) {
+      return prev.consecutiveFailures === 0
+        ? prev
+        : networkStore.setState({ consecutiveFailures: 0 });
+    }
+    return applyVerdict(true, { source: 'request', latencyMs, reason: null });
+  }
+
+  // لغو درخواست (بستن تب، تغییر مسیر، مهلت خودکار) دلیل قطعی شبکه نیست.
+  if (transient) return prev;
+
+  consecutiveFailures += 1;
+  const threshold = Math.max(1, Number(getConnectivityConfig().requestFailureThreshold ?? 1));
+
+  if (prev.status === 'offline') {
+    return networkStore.setState({ consecutiveFailures });
+  }
+
+  if (consecutiveFailures >= threshold) {
+    return applyVerdict(false, { source: 'request', reason: reason ?? 'request-failed' });
+  }
+
+  // شکست نخست: حکم صادر نمی‌شود، فقط یک پروب تأییدی سریع اجرا می‌شود.
+  scheduleConfirmProbe();
+  return networkStore.setState({ consecutiveFailures });
 }
 
 /**
@@ -259,7 +349,6 @@ export function startNetworkMonitor() {
   if (started) return getNetworkSnapshot();
   started = true;
 
-  const cfg = getConnectivityConfig();
   const win = currentWindow();
   const nav = currentNavigator();
   const initial = nav && typeof nav.onLine === 'boolean' ? nav.onLine : null;
@@ -297,11 +386,27 @@ export function startNetworkMonitor() {
     }
   }
 
-  void probeConnection({ force: true });
-  monitorTimer = setInterval(() => void probeConnection({ force: false }), cfg.monitorIntervalMs);
-  if (monitorTimer && typeof monitorTimer.unref === 'function') monitorTimer.unref();
+  void probeConnection({ force: true }).finally(() => scheduleMonitorProbe());
 
   return getNetworkSnapshot();
+}
+
+/**
+ * پایشگر دوره‌ای با دوره‌ی متغیر: در حالت آفلاین سریع‌تر پروب می‌کند تا
+ * بازگشت شبکه زودتر دیده شود؛ در حالت آنلاین از دوره‌ی آرام استفاده می‌کند.
+ */
+function scheduleMonitorProbe() {
+  if (!started) return;
+  const cfg = getConnectivityConfig();
+  const offlineNow = networkStore.getSnapshot().status === 'offline';
+  const delay = offlineNow ? cfg.offlineMonitorIntervalMs : cfg.monitorIntervalMs;
+  monitorTimer = setTimeout(async () => {
+    monitorTimer = null;
+    if (!started) return;
+    await probeConnection({ force: false });
+    scheduleMonitorProbe();
+  }, delay);
+  if (monitorTimer && typeof monitorTimer.unref === 'function') monitorTimer.unref();
 }
 
 /** توقف پایشگر و آزاد‌سازی listenerها و تایمر‌ها. */
@@ -325,13 +430,18 @@ export function stopNetworkMonitor() {
   listenersAttached = false;
   handlers = null;
 
-  if (monitorTimer) clearInterval(monitorTimer);
+  if (monitorTimer) clearTimeout(monitorTimer);
   monitorTimer = null;
 }
 
 /** بازنشانی کامل — فقط برای تست‌ها. */
 export function resetNetworkForTests() {
   stopNetworkMonitor();
+  if (confirmProbeTimer) clearTimeout(confirmProbeTimer);
+  confirmProbeTimer = null;
+  activeProbe = null;
   lastProbeAt = 0;
+  consecutiveFailures = 0;
+  verdictEpoch = 0;
   networkStore.reset(INITIAL_STATE);
 }

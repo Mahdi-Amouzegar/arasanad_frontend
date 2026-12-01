@@ -44,6 +44,7 @@ const EVENT_META = {
   'deposit.remaining': { label: 'مانده بیعانه', icon: 'wallet' },
   'project.in_progress': { label: 'در حال اجرا', icon: 'hourglass' },
   'final_price.set': { label: 'مبلغ نهایی', icon: 'coins' },
+  'settlement.awaiting': { label: 'در انتظار تسویه', icon: 'hourglass' },
   'final_payment.declared': { label: 'اعلام واریز نهایی', icon: 'card' },
   'final_payment.approved': { label: 'تأیید واریز نهایی', icon: 'checkCircle' },
   'wallet.payment': { label: 'پرداخت از کیف پول', icon: 'wallet' },

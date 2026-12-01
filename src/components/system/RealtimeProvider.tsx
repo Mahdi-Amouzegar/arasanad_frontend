@@ -65,7 +65,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  /** تحویل یک رویداد به شنوندگان محلی؛ تب رهبر cursor را هم پیش میبرد. */
+  /** تحویل یک رویداد به شنوندگان محلی؛ تب رهبر cursor را هم پیش می‌برد. */
   const handleEvent = useCallback(
     (raw: unknown, fromLeaderSocket: boolean) => {
       if (!isRealtimeEvent(raw)) return;

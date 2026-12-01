@@ -34,7 +34,7 @@ import {
 interface ActivityCardProps {
   activity: ActivityItem;
   role: 'admin' | 'customer';
-  /** فقط مدیر و فقط روی کارت بازبینی — کادر پاسخ را بالا میبرد. */
+  /** فقط مدیر و فقط روی کارت بازبینی — کادر پاسخ را بالا می‌برد. */
   onReply?: (activity: ActivityItem) => void;
   /** فاز ۱۲٫۱۹ — اقدامهای سرورمحور روی کارت‌های ثبت و تعیین نرخ. */
   onSetQuote?: () => void;

@@ -17,6 +17,8 @@ export interface NetworkSnapshot {
   effectiveType: string | null;
   downlink: number | null;
   rtt: number | null;
+  /** شمار شکست‌های پیاپی درخواست‌ها پیش از صدور حکم آفلاین (فاز ۱۲٫۴۴). */
+  consecutiveFailures: number;
 }
 
 export interface ServerTimeSnapshot {
@@ -99,7 +101,15 @@ export interface ConnectivityConfig {
   probeUrls: Array<string | ProbeSource>;
   probeTimeoutMs: number;
   probeMinIntervalMs: number;
+  /** مهلت کوتاه‌تر پروب در حالت آفلاین (تشخیص سریع بازگشت شبکه). */
+  offlineProbeTimeoutMs: number;
+  /** فاصله‌ی مجاز کوتاه‌تر بین پروب‌های غیراجباری در حالت آفلاین. */
+  offlineProbeMinIntervalMs: number;
   monitorIntervalMs: number;
+  /** دوره‌ی پایشگر در حالت آفلاین. */
+  offlineMonitorIntervalMs: number;
+  /** آستانه‌ی شکست پیاپی درخواست‌ها پیش از اعلام آفلاین. */
+  requestFailureThreshold: number;
   networkVerdictTimeoutMs: number;
   timeSourceTimeoutMs: number;
   resyncIntervalMs: number;
@@ -141,7 +151,13 @@ export declare function subscribeNetwork(listener: (state: NetworkSnapshot) => v
 export declare function probeConnection(options?: { force?: boolean; timeoutMs?: number }): Promise<boolean>;
 export declare function isOnline(): boolean;
 export declare function getNetworkStatus(): NetworkStatus;
-export declare function noteRequestOutcome(outcome?: { ok: boolean; latencyMs?: number | null; reason?: string | null }): NetworkSnapshot;
+export declare function noteRequestOutcome(outcome?: {
+  ok: boolean;
+  latencyMs?: number | null;
+  reason?: string | null;
+  /** لغو/مهلت: هیچ شاهدی درباره‌ی شبکه نیست و شمرده نمی‌شود. */
+  transient?: boolean;
+}): NetworkSnapshot;
 export declare function waitForOnline(options?: { timeoutMs?: number; signal?: AbortSignal }): Promise<boolean>;
 export declare function startNetworkMonitor(): NetworkSnapshot;
 export declare function stopNetworkMonitor(): void;

@@ -140,6 +140,9 @@ test('when every probe fails the network is marked offline', async () => {
 });
 
 test('noteRequestOutcome is the single source of truth for request results', () => {
+  // فاز ۱۲٫۴۴: یک شکست گذرا حکم آفلاین نمی‌دهد؛ آستانه شکست پیاپی معیار است.
+  noteRequestOutcome({ ok: false });
+  assert.notEqual(getNetworkStatus(), 'offline');
   noteRequestOutcome({ ok: false });
   assert.equal(getNetworkStatus(), 'offline');
   noteRequestOutcome({ ok: true });
@@ -311,6 +314,8 @@ test('offline status prevents any time request and reports unavailable', async (
       { id: 'x', label: 'X', url: '/time', parse: async () => Date.now() },
     ],
   });
+  // فاز ۱۲٫۴۴: آستانه‌ی شکست پیاپی، سپس حکم آفلاین.
+  noteRequestOutcome({ ok: false });
   noteRequestOutcome({ ok: false });
 
   assert.equal(await syncServerTime({ force: true }), null);
@@ -363,6 +368,7 @@ test('offline queue holds items and flushes automatically when the network retur
   }).start();
 
   noteRequestOutcome({ ok: false });
+  noteRequestOutcome({ ok: false });
   queue.enqueue({ text: 'سلام' });
   assert.equal(queue.size, 1);
   assert.equal(sent.length, 0);
@@ -381,6 +387,7 @@ test('offline queue holds items and flushes automatically when the network retur
 test('connectivityFetch reports any HTTP response back to the network store', async () => {
   configureConnectivity({ fetchImpl: async () => fakeResponse({ ok: false, status: 500 }) });
   noteRequestOutcome({ ok: false });
+  noteRequestOutcome({ ok: false });
 
   const response = await connectivityFetch('/x', { timeoutMs: 100, waitForNetwork: false });
   assert.equal(response.status, 500);
@@ -398,5 +405,116 @@ test('connection quality and heavy-transfer deferral derive from the shared snap
 
   networkStore.setState({ effectiveType: null });
   noteRequestOutcome({ ok: false });
+  noteRequestOutcome({ ok: false });
   assert.equal(getConnectionQuality(), 'offline');
+});
+
+/* ───────── فاز ۱۲٫۴۴: تشخیص پایدار آفلاین/آنلاین ───────── */
+
+test('P1244-C01: a single transient failure and aborted requests never mark the app offline', () => {
+  noteRequestOutcome({ ok: true });
+  assert.equal(getNetworkStatus(), 'online');
+
+  noteRequestOutcome({ ok: false, reason: 'request-aborted', transient: true });
+  noteRequestOutcome({ ok: false, reason: 'timeout', transient: true });
+  assert.equal(getNetworkStatus(), 'online');
+  assert.equal(getNetworkSnapshot().consecutiveFailures, 0);
+
+  noteRequestOutcome({ ok: false });
+  assert.equal(getNetworkStatus(), 'online', 'یک شکست تنها حکم نیست');
+  assert.equal(getNetworkSnapshot().consecutiveFailures, 1);
+
+  noteRequestOutcome({ ok: true });
+  assert.equal(getNetworkStatus(), 'online');
+  assert.equal(getNetworkSnapshot().consecutiveFailures, 0, 'موفقیت شمارنده را صفر می‌کند');
+});
+
+test('P1244-C02: two consecutive failures mark offline and a real success restores online', () => {
+  noteRequestOutcome({ ok: true });
+  noteRequestOutcome({ ok: false });
+  assert.equal(getNetworkStatus(), 'online');
+  noteRequestOutcome({ ok: false });
+  assert.equal(getNetworkStatus(), 'offline');
+  assert.equal(getNetworkSnapshot().source, 'request');
+  noteRequestOutcome({ ok: true });
+  assert.equal(getNetworkStatus(), 'online');
+});
+
+test('P1244-C03: HTTP 4xx/5xx responses still prove the network is reachable', async () => {
+  configureConnectivity({ fetchImpl: async () => fakeResponse({ ok: false, status: 503 }) });
+  noteRequestOutcome({ ok: false });
+  noteRequestOutcome({ ok: false });
+  assert.equal(getNetworkStatus(), 'offline');
+
+  const response = await connectivityFetch('/x', { timeoutMs: 100, waitForNetwork: false });
+  assert.equal(response.status, 503);
+  assert.equal(getNetworkStatus(), 'online');
+});
+
+test('P1244-C04: concurrent probes share one in-flight attempt', async () => {
+  let calls = 0;
+  configureConnectivity({
+    probeUrls: ['/only'],
+    fetchImpl: async () => {
+      calls += 1;
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      return fakeResponse();
+    },
+  });
+
+  const results = await Promise.all([
+    probeConnection({ force: true }),
+    probeConnection({ force: true }),
+    probeConnection({ force: true }),
+  ]);
+  assert.equal(calls, 1, 'سه فراخوان هم‌زمان فقط یک پروب می‌سازند');
+  assert.deepEqual(results, [true, true, true]);
+});
+
+test('P1244-C05: a stale probe result never overrides a newer verdict', async () => {
+  let release = () => {};
+  const gate = new Promise((resolve) => { release = resolve; });
+  configureConnectivity({
+    probeUrls: ['/slow'],
+    fetchImpl: async () => {
+      await gate;
+      throw new Error('down');
+    },
+  });
+
+  const stale = probeConnection({ force: true });
+  noteRequestOutcome({ ok: true });
+  assert.equal(getNetworkStatus(), 'online');
+
+  release();
+  assert.equal(await stale, true, 'نتیجه‌ی کهنه باید دور ریخته شود');
+  assert.equal(getNetworkStatus(), 'online');
+});
+
+test('P1244-C06: offline state relaxes the probe throttle so recovery is detected fast', async () => {
+  let calls = 0;
+  configureConnectivity({
+    probeUrls: ['/probe'],
+    probeMinIntervalMs: 60_000,
+    offlineProbeMinIntervalMs: 0,
+    fetchImpl: async () => {
+      calls += 1;
+      return fakeResponse();
+    },
+  });
+
+  assert.equal(await probeConnection({ force: true }), true);
+  assert.equal(calls, 1);
+  // آنلاین: پروب غیراجباری دوم به‌خاطر فاصله‌ی ۶۰ ثانیه‌ای اجرا نمی‌شود.
+  assert.equal(await probeConnection(), true);
+  assert.equal(calls, 1);
+
+  noteRequestOutcome({ ok: false });
+  noteRequestOutcome({ ok: false });
+  assert.equal(getNetworkStatus(), 'offline');
+
+  // آفلاین: فاصله‌ی کوتاه اجازه می‌دهد همان لحظه دوباره آزموده شود.
+  assert.equal(await probeConnection(), true);
+  assert.equal(calls, 2);
+  assert.equal(getNetworkStatus(), 'online');
 });
