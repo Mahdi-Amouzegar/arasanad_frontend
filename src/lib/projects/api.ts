@@ -117,6 +117,8 @@ export interface ProjectFinanceSummary {
   /** فاز ۱۲٫۴۴: آخرین کارت «نسخه‌ی تازه‌ی تحویل» و کارت «در انتظار تسویه». */
   latestDeliveryActivityId?: string | null;
   settlementAwaitingActivityId?: string | null;
+  /** فاز ۱۲٫۴۵: آخرین کارت واقعی «اعلام واریز نهایی» (بر اساس seq). */
+  finalPaymentDeclaredActivityId?: string | null;
   /** فاز ۱۲٫۱۵: درخواست واریز در انتظار تأیید و کارت مربوط به آن. */
   pendingPayment?: {
     paymentRequestId: string;

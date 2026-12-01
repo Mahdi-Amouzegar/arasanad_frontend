@@ -16,6 +16,11 @@ export type StepTarget =
   | { kind: 'anchor'; id: string }
   | { kind: 'operations'; activityId: string }
   | { kind: 'payment'; stage: 'deposit' | 'final' }
+  /**
+   * فاز ۱۲٫۴۵: مرحلهٔ جاری «تأیید تسویه» برای مدیر — همان پنجرهٔ تأییدی که
+   * دکمهٔ بالای صفحه با اقدام واقعی `approve_payment` باز می‌کند.
+   */
+  | { kind: 'approve'; paymentRequestId: string }
   | { kind: 'none' };
 
 interface StageDef {
@@ -217,6 +222,10 @@ export interface OrderWorkflowInput {
   latestDeliveryActivityId?: string | null;
   /** فاز ۱۲٫۴۴: شناسهٔ کارت واقعی «در انتظار تسویه» (`settlement.awaiting`). */
   settlementAwaitingActivityId?: string | null;
+  /** فاز ۱۲٫۴۵: آخرین کارت واقعی «اعلام واریز نهایی» (`final_payment.declared`). */
+  finalPaymentDeclaredActivityId?: string | null;
+  /** فاز ۱۲٫۴۵: شناسهٔ درخواست پرداخت در انتظار (برای پنجرهٔ تأیید تسویه). */
+  pendingPaymentId?: string | null;
 }
 
 /** فقط شکلی که از `availableActions[]` بکن برای این کافی است. */
@@ -229,7 +238,11 @@ export interface WorkflowActionLike {
 /** ساختار مینیمالی که از پاسخ API سفارش موردنیاز است. */
 export interface ProjectLike extends OrderWorkflowInput {
   finance?: {
-    pendingPayment?: { stage?: string | null; activityId?: string | null } | null;
+    pendingPayment?: {
+      paymentRequestId?: string | null;
+      stage?: string | null;
+      activityId?: string | null;
+    } | null;
     initialActivityId?: string | null;
     quoteActivityId?: string | null;
     depositDeclaredActivityId?: string | null;
@@ -237,6 +250,7 @@ export interface ProjectLike extends OrderWorkflowInput {
     inProgressActivityId?: string | null;
     latestDeliveryActivityId?: string | null;
     settlementAwaitingActivityId?: string | null;
+    finalPaymentDeclaredActivityId?: string | null;
   } | null;
   availableActions?: ReadonlyArray<WorkflowActionLike> | null;
 }
@@ -321,6 +335,13 @@ function completedMarkerTarget(
   if (stageId === 'final_quote' && input.latestDeliveryActivityId) {
     return { kind: 'operations', activityId: input.latestDeliveryActivityId };
   }
+  // فاز ۱۲٫۴۵: تکمیل «پرداخت نهایی» (مشتری) و «انتظار تسویه» (مدیر) → آخرین
+  // کارت واقعی «اعلام واریز نهایی» همان سفارش. اگر کارت واقعی وجود نداشته
+  // باشد (مثلاً تسویهٔ خودکار از بیعانه) هیچ مقصدی ساخته نمی‌شود و نشانگر
+  // غیرفعال می‌ماند؛ هیچ شناسه‌ی ساختگی ساخته نمی‌شود.
+  if (stageId === 'final_payment' && input.finalPaymentDeclaredActivityId) {
+    return { kind: 'operations', activityId: input.finalPaymentDeclaredActivityId };
+  }
   return null;
 }
 
@@ -377,6 +398,28 @@ function targetFor(
   if (stage.id === 'final_payment' && stepStatus === 'current' && role === 'customer') {
     return { kind: 'payment', stage: 'final' };
   }
+  // فاز ۱۲٫۴۵: مرحلهٔ جاری «تأیید تسویه» برای مدیر → همان پنجرهٔ تأیید بالای
+  // صفحه با اقدام واقعی `approve_payment`؛ بدون درخواست در انتظار، مقصدی
+  // ساخته نمی‌شود تا پنجرهٔ خالی باز نشود.
+  if (
+    stage.id === 'settlement_confirmation' &&
+    stepStatus === 'current' &&
+    role === 'admin'
+  ) {
+    return input.pendingPaymentId
+      ? { kind: 'approve', paymentRequestId: input.pendingPaymentId }
+      : { kind: 'none' };
+  }
+  // فاز ۱۲٫۴۵: مرحلهٔ جاری «تأیید تسویه» برای سفارش‌دهنده → همان آخرین کارت
+  // واقعی «اعلام واریز نهایی»؛ بدون کارت واقعی، غیرفعال/بدون اتصال.
+  if (
+    stage.id === 'settlement_confirmation' &&
+    stepStatus === 'current' &&
+    role === 'customer'
+  ) {
+    const declared = input.finalPaymentDeclaredActivityId ?? input.pendingActivityId;
+    return declared ? { kind: 'operations', activityId: declared } : { kind: 'none' };
+  }
   if (
     (stage.id === 'deposit_confirmation' || stage.id === 'settlement_confirmation') &&
     input.pendingActivityId
@@ -429,6 +472,14 @@ export function buildOrderWorkflow(
     settlementAwaitingActivityId:
       project.settlementAwaitingActivityId
       ?? (project as ProjectLike).finance?.settlementAwaitingActivityId
+      ?? null,
+    finalPaymentDeclaredActivityId:
+      project.finalPaymentDeclaredActivityId
+      ?? (project as ProjectLike).finance?.finalPaymentDeclaredActivityId
+      ?? null,
+    pendingPaymentId:
+      project.pendingPaymentId
+      ?? financePending?.paymentRequestId
       ?? null,
   };
 

@@ -59,6 +59,15 @@ export function OrderTimeline({ project, role, primaryAction, onStepAction }: Or
     if (target.kind === 'payment') {
       // همان مسیر و همان تجربهٔ دکمهٔ «پرداخت / شارژ» موجود در کارت عملیات.
       window.location.assign(orderPaymentHref(project.id, target.stage));
+      return;
+    }
+    if (target.kind === 'approve') {
+      // فاز ۱۲٫۴۵: پنجرهٔ تأیید را مصرف‌کنندهٔ صفحه با همان اقدام واقعی
+      // `approve_payment` باز می‌کند؛ در این لایه هیچ پنجره یا اعتبارسنجی تازه‌ای
+      // ساخته نمی‌شود. اگر مصرف‌کننده آن را نگرفت، فقط به کارت اقدام‌ها می‌رویم.
+      document
+        .querySelector('.prj-action-cell--detail')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 

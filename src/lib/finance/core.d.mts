@@ -10,6 +10,13 @@ export interface SettlementSplit {
   surplus: number;
 }
 
+export interface SettlementFunding {
+  ok: boolean;
+  walletSpend: number;
+  cashAmount: number;
+  reason: string | null;
+}
+
 export interface ReconciliationResult {
   expected: number;
   actual: number;
@@ -25,6 +32,11 @@ export declare function targetForStage(stage: PaymentStage, targets: FinanceTarg
 export declare function remainingFor(target: number, approvedTotal: number): number;
 export declare function surplusFor(approvedTotal: number, finalTarget: number): number;
 export declare function maxWalletSpend(available: number, remaining: number): number;
+export declare function settlementFunding(input: {
+  remaining?: number;
+  walletAvailable?: number;
+  requestedWallet?: number;
+}): SettlementFunding;
 export declare function settlementSplit(input: {
   escrowBalance?: number;
   finalTarget?: number;

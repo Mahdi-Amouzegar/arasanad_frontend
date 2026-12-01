@@ -46,6 +46,46 @@ export function maxWalletSpend(available, remaining) {
   return Math.max(0, Math.min(cash, need));
 }
 
+/**
+ * Phase 12.45 — split the settlement remainder into an explicit wallet share
+ * and the cash part.
+ *
+ * `remaining = max(0, finalTarget − approvedTotal)`; the customer picks the
+ * wallet share explicitly (default 0) and `cash = remaining − wallet`. A
+ * sufficient wallet balance is never treated as permission to withdraw: the
+ * server re-runs the same law and rejects anything out of range.
+ */
+export function settlementFunding({ remaining = 0, walletAvailable = 0, requestedWallet = 0 } = {}) {
+  const need = Number.isFinite(remaining) ? Math.max(0, Math.floor(remaining)) : 0;
+  if (need <= 0) {
+    return {
+      ok: false,
+      walletSpend: 0,
+      cashAmount: 0,
+      reason: 'مانده‌ی قابل تسویه صفر است؛ نیازی به اعلام پرداخت نیست',
+    };
+  }
+  const requested = Number(requestedWallet);
+  if (!Number.isFinite(requested) || !Number.isInteger(requested) || requested < 0) {
+    return {
+      ok: false,
+      walletSpend: 0,
+      cashAmount: 0,
+      reason: 'مبلغ انتخاب‌شده از کیف پول باید عددی صحیح و غیرمنفی باشد',
+    };
+  }
+  const cap = maxWalletSpend(walletAvailable, need);
+  if (requested > cap) {
+    return {
+      ok: false,
+      walletSpend: 0,
+      cashAmount: 0,
+      reason: 'مبلغ انتخاب‌شده از کیف پول بیش از موجودی آزاد یا مانده‌ی سفارش است',
+    };
+  }
+  return { ok: true, walletSpend: requested, cashAmount: need - requested, reason: null };
+}
+
 export function settlementSplit({ escrowBalance = 0, finalTarget = 0, alreadySettled = 0 } = {}) {
   const balance = Number.isFinite(escrowBalance) ? Math.max(0, Math.floor(escrowBalance)) : 0;
   const target = Number.isFinite(finalTarget) ? Math.max(0, Math.floor(finalTarget)) : 0;

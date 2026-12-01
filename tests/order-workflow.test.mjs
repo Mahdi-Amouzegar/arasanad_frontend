@@ -733,7 +733,9 @@ test('P1244-F07: new ids never leak into unrelated markers', () => {
     assert.notEqual(wf.targets.settlement_confirmation.activityId, SETTLEMENT, role);
   }
 
-  // مرحلهٔ تأیید تسویه همان کارت اعلام واریز را حفظ می‌کند، نه کارت تسویه.
+  // مرحلهٔ تأیید تسویه: مشتری همان کارت اعلام واریز را حفظ می‌کند، مدیر از
+  // فاز ۱۲٫۴۵ به پنجرهٔ تأیید سرورمحور وصل می‌شود (بدون درخواست در انتظار:
+  // بدون اتصال) و هیچ‌کدام کارت تسویه را به ارث نمی‌برند.
   for (const role of ['admin', 'customer']) {
     const wf = buildOrderWorkflow(project('awaiting_settlement', {
       ...phase1244Ids,
@@ -741,9 +743,14 @@ test('P1244-F07: new ids never leak into unrelated markers', () => {
       pendingActivityId: 'act-final-declaration',
     }), role);
     assert.equal(byId(wf.steps, 'settlement_confirmation').status, 'current', role);
-    assert.deepEqual(wf.targets.settlement_confirmation, {
-      kind: 'operations', activityId: 'act-final-declaration',
-    }, role);
+    assert.deepEqual(
+      wf.targets.settlement_confirmation,
+      role === 'admin'
+        ? { kind: 'none' }
+        : { kind: 'operations', activityId: 'act-final-declaration' },
+      role,
+    );
+    assert.notEqual(wf.targets.settlement_confirmation.activityId, SETTLEMENT, role);
     // مرحلهٔ تکمیل‌شدهٔ «انتظار تسویه» مقصد تازه‌ای نمی‌گیرد.
     assert.deepEqual(wf.targets.final_payment, { kind: 'anchor', id: 'prj-actions' }, role);
   }

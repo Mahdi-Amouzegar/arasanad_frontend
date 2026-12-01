@@ -57,9 +57,10 @@ test('OT03: order timeline keeps marker navigation and absorbs admin dialog acti
 
 test('OT04: admin step-2 action resolves only the server-provided set_quote action', () => {
   assert.match(detail, /onStepAction=\{handleTimelineStepAction\}/);
+  assert.match(detail, /if \(role !== 'admin'\) return false/);
   assert.match(
     detail,
-    /if \(role !== 'admin' \|\| step\.id !== 'quote' \|\| step\.status !== 'current'\) return false/,
+    /if \(step\.id !== 'quote' \|\| step\.status !== 'current'\) return false/,
   );
   assert.match(detail, /item\.kind === 'button' && item\.intent === 'set_quote'/);
   assert.match(detail, /setActiveAction\(quoteAction\)/);
@@ -69,6 +70,13 @@ test('OT04: admin step-2 action resolves only the server-provided set_quote acti
   );
   // Existing button path stays intact.
   assert.match(detail, /onClick=\{\(\) => setActiveAction\(item\)\}/);
+  // فاز ۱۲٫۴۵: نشانگر جاری «بررسی و تأیید تسویه» همان اقدام واقعی approve_payment.
+  assert.match(
+    detail,
+    /if \(step\.id === 'settlement_confirmation' && step\.status === 'current'\)/,
+  );
+  assert.match(detail, /item\.kind === 'button' && item\.intent === 'approve_payment'/);
+  assert.match(detail, /setActiveAction\(approveAction\)/);
 });
 
 test('OT05: frontend consumes the server-owned activity and action contracts', () => {

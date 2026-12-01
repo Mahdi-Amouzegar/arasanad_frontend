@@ -533,7 +533,27 @@ export function ProjectDetail() {
    * دکمهٔ صفحهٔ جزئیات را باز می‌کند؛ هیچ فرم یا اعتبارسنجی دیگری در Timeline تعریف نشده است.
    */
   const handleTimelineStepAction = (step: TimelineStep): boolean => {
-    if (role !== 'admin' || step.id !== 'quote' || step.status !== 'current') return false;
+    if (role !== 'admin') return false;
+    // فاز ۱۲٫۴۵: نشانگر جاری «بررسی و تأیید تسویه» دقیقاً همان پنجرهٔ تأییدی را
+    // باز می‌کند که دکمهٔ بالای صفحه باز می‌کند؛ همان اقدام واقعی سرور
+    // (`approve_payment` با paymentRequestId و مبلغ پیش‌فرض) و همان callbackها.
+    // هیچ اعتبارسنجی یا محاسبهٔ تازه‌ای در Timeline تعریف نشده است.
+    if (step.id === 'settlement_confirmation' && step.status === 'current') {
+      const approveAction = detailCellActions.find(
+        (item) => item.kind === 'button' && item.intent === 'approve_payment',
+      );
+      if (!approveAction) {
+        showToast({
+          type: 'error',
+          title: 'اقدام در دسترس نیست',
+          message: 'درخواست تسویهٔ در انتظار تأیید وجود ندارد',
+        });
+        return true;
+      }
+      setActiveAction(approveAction);
+      return true;
+    }
+    if (step.id !== 'quote' || step.status !== 'current') return false;
     const quoteAction = detailCellActions.find(
       (item) => item.kind === 'button' && item.intent === 'set_quote',
     );
