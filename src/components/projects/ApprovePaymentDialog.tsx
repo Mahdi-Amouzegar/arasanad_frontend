@@ -5,6 +5,16 @@
  * هم از سلول اقدام جزئیات سفارش و هم از کارت مربوطه در صفحه سفارش‌گردانی
  * استفاده می‌شود تا کد و قانون این دو محل یکسان بماند (بند ۱۱ مالک).
  * پیوست فایل اختیاری است و دقیقاً از `FileManagerModal` کتابخانه فایل می‌آید.
+ *
+ * فاز ۱۲٫۴۷: سه تصمیم مستقل روی یک اعلام واریز:
+ *  - «انصراف» هیچ چیزی را تغییر نمی‌دهد.
+ *  - «تأیید مبلغ» فقط مبلغ واقعیِ تأییدشده را ثبت می‌کند و اگر مجموع
+ *    تأییدشده‌ها به مبلغ موردنیاز نرسد، سفارش در انتظار اعلام مانده می‌ماند.
+ *  - «عدم تأیید» اعلام را رد می‌کند و اختیاراً مبلغ واقعیِ دریافت‌شده را
+ *    به‌عنوان یک دریافت جزئی مستقل ثبت می‌کند؛ مبلغ تأییدنشده هرگز اعتبار
+ *    نمی‌سازد.
+ * هیچ محاسبهٔ مالی تازه‌ای در این مسیر ساخته نمی‌شود؛ فقط قانون خالص
+ * `decisionAmount` برای پیش‌اعتبارسنجی و نمایش به کار می‌رود.
  */
 
 import { useState, type FormEvent } from 'react';
@@ -13,14 +23,28 @@ import { useAuth } from '@/lib/account';
 import { useAlert } from '@/components/ui/AlertProvider';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
+import { Money } from '@/components/ui/Money';
 import { Textarea } from '@/components/ui/Field';
 import { AmountInput } from '@/components/ui/AmountInput';
 import {
   FileManagerModal,
   type FileManagerResult,
 } from '@/components/files/FileManagerModal';
-import { validateAmount } from '@/lib/finance/core.mjs';
+import { decisionAmount, validateAmount } from '@/lib/finance/core.mjs';
 import { operationsHref } from '@/lib/activities/core.mjs';
+
+/** زمینهٔ نمایشی تصمیم مدیر؛ همهٔ اعداد از سرور می‌آیند و مرجع نهایی‌اند. */
+export interface PaymentDecisionContext {
+  stage?: string;
+  /** مبلغ موردنیاز همان مرحله (بیعانه یا تسویه). */
+  requiredAmount?: number;
+  /** جمع مبالغ تأییدشدهٔ همان مرحله تا این لحظه. */
+  approvedSoFar?: number;
+  /** سهم کیف پول که هنگام اعلام رزرو شده است. */
+  walletShare?: number;
+  /** ماندهٔ واقعی قابل پرداخت پیش از این تصمیم. */
+  remaining?: number;
+}
 
 export interface ApprovePaymentDialogProps {
   paymentRequestId: string;
@@ -29,9 +53,12 @@ export interface ApprovePaymentDialogProps {
   projectId: string;
   role: 'admin' | 'customer';
   title?: string;
+  context?: PaymentDecisionContext | null;
   onClose: () => void;
   onDone: () => void | Promise<void>;
 }
+
+type Decision = 'approve' | 'reject';
 
 export function ApprovePaymentDialog({
   paymentRequestId,
@@ -39,18 +66,42 @@ export function ApprovePaymentDialog({
   projectId,
   role,
   title = 'تأیید واریز بیعانه',
+  context = null,
   onClose,
   onDone,
 }: ApprovePaymentDialogProps) {
   const { authedRequest } = useAuth();
   const { showToast } = useAlert();
+  const declared = Math.max(0, Math.floor(Number(defaultAmount ?? 0)));
+  const [decision, setDecision] = useState<Decision>('approve');
   const [amount, setAmount] = useState(String(defaultAmount || ''));
+  // فاز ۱۲٫۴۷: مبلغی که مدیر واقعاً دریافت کرده، در حالت «عدم تأیید».
+  const [received, setReceived] = useState('0');
   // فاز ۱۲٫۲۳-C: توضیح اختیاری تأییدکننده در کنار مبلغ تأییدشده ثبت می‌شود.
   const [note, setNote] = useState('');
   const [fileIds, setFileIds] = useState<string[]>([]);
   const [fmOpen, setFmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const required = Math.max(0, Math.floor(Number(context?.requiredAmount ?? 0)));
+  const approvedSoFar = Math.max(0, Math.floor(Number(context?.approvedSoFar ?? 0)));
+  const walletShare = Math.max(0, Math.floor(Number(context?.walletShare ?? 0)));
+  const remainingBefore = Math.max(
+    0,
+    Math.floor(Number(context?.remaining ?? Math.max(0, required - approvedSoFar))),
+  );
+  const hasContext = Boolean(
+    context && (context.requiredAmount !== undefined || context.remaining !== undefined),
+  );
+
+  const approvedNow = amount.trim() === '' ? 0 : Number(amount);
+  const coveredNow = (Number.isFinite(approvedNow) ? approvedNow : 0) + walletShare;
+  const remainingAfterApprove = Math.max(0, remainingBefore - coveredNow);
+  const receiptCheck = decisionAmount({ declared, value: received, allowZero: true });
+  const remainingAfterReceipt = receiptCheck.ok
+    ? Math.max(0, remainingBefore - receiptCheck.amount)
+    : remainingBefore;
 
   function onFilesSelected(result: FileManagerResult) {
     const ids = result.files.map((file) => file.id).filter(Boolean);
@@ -91,6 +142,53 @@ export function ApprovePaymentDialog({
     }
   }
 
+  async function submitReject() {
+    if (!receiptCheck.ok) {
+      setError(receiptCheck.reason);
+      return;
+    }
+    if (!paymentRequestId) {
+      setError('شناسه درخواست پرداخت یافت نشد');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await authedRequest(
+        `/payment-requests/${encodeURIComponent(paymentRequestId)}/reject`,
+        {
+          method: 'POST',
+          body: { receivedAmount: receiptCheck.amount, note: note.trim() },
+        },
+      );
+      showToast({
+        type: 'success',
+        title: 'اعلام واریز تأیید نشد',
+        message: receiptCheck.amount > 0
+          ? 'مبلغ دریافت‌شده به‌صورت دریافت جزئی ثبت شد'
+          : 'سفارش برای اعلام واریز دوباره باز شد',
+      });
+      onClose();
+      await onDone();
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : 'ثبت عدم تأیید انجام نشد';
+      setError(message);
+      showToast({ type: 'error', title: 'ثبت عدم تأیید انجام نشد', message });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const outcome = decision === 'approve'
+    ? (hasContext && remainingBefore > 0
+        ? (remainingAfterApprove === 0
+            ? 'با این تأیید مبلغ موردنیاز مرحله تکمیل می‌شود و سفارش به مرحلهٔ بعد می‌رود.'
+            : 'پس از این تأیید، سفارش در انتظار اعلام واریز مانده می‌ماند.')
+        : null)
+    : (receiptCheck.ok && receiptCheck.amount > 0
+        ? 'اعلام فعلی رد می‌شود و مبلغ دریافت‌شده به‌عنوان دریافت جزئی مستقل در حساب واسط ثبت می‌شود.'
+        : 'اعلام فعلی رد می‌شود، هیچ مبلغی ثبت نمی‌شود و سفارش برای اعلام دوباره باز می‌شود.');
+
   return (
     <div
       className="pad-backdrop"
@@ -118,65 +216,197 @@ export function ApprovePaymentDialog({
           </button>
         </div>
         <p className="pad-dialog__hint">
-          مبلغ اعلام‌شده سفارش‌دهنده به‌عنوان پیش‌فرض قرار گرفته و قابل تغییر است.
+          {decision === 'approve'
+            ? 'فقط مبلغی را تأیید کنید که واقعاً دریافت شده است؛ پیش‌فرض همان مبلغ اعلامی سفارش‌دهنده است.'
+            : 'اعلام فعلی تأیید نمی‌شود. اگر بخشی از وجه را واقعاً دریافت کرده‌اید، همان مبلغ را وارد کنید تا به‌عنوان دریافت جزئی مستقل ثبت شود.'}
         </p>
-        <form onSubmit={(event) => void submit(event)}>
-          <label className="pad-dialog__label" htmlFor="approve-amount">
-            مبلغ تأییدشده (تومان)
-          </label>
-          <AmountInput
-            id="approve-amount"
-            value={amount}
-            onChange={setAmount}
-            disabled={busy}
-            required
-          />
-          <label className="pad-dialog__label" htmlFor="approve-note">
-            توضیح (اختیاری)
-          </label>
-          <Textarea
-            id="approve-note"
-            rows={3}
-            maxLength={2000}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            disabled={busy}
-          />
-          <div className="pad-dialog__receipts">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setFmOpen(true)}
-              disabled={busy}
-            >
-              <Icon name="paperclip" size={16} />
-              پیوست فایل (اختیاری)
-            </Button>
-            <span>
-              {fileIds.length > 0 ? `${fileIds.length} رسید انتخاب شد` : 'بدون رسید تازه'}
-            </span>
+
+        {hasContext ? (
+          <div className="pad-dialog__breakdown">
+            <div className="pad-dialog__breakdown-row">
+              <span>مبلغ موردنیاز این مرحله</span>
+              <strong><Money value={required} /></strong>
+            </div>
+            <div className="pad-dialog__breakdown-row">
+              <span>جمع تأییدشده تا این لحظه</span>
+              <strong><Money value={approvedSoFar} /></strong>
+            </div>
+            <div className="pad-dialog__breakdown-row">
+              <span>مبلغ اعلامی سفارش‌دهنده</span>
+              <strong><Money value={declared} /></strong>
+            </div>
+            <div className="pad-dialog__breakdown-row">
+              <span>سهم کیف پول رزروشده</span>
+              <strong><Money value={walletShare} /></strong>
+            </div>
+            <div className="pad-dialog__breakdown-row">
+              <span>ماندهٔ قابل پرداخت</span>
+              <strong><Money value={remainingBefore} /></strong>
+            </div>
           </div>
-          {error ? (
-            <p className="pad-dialog__error" role="alert">
-              {error}
+        ) : null}
+
+        {decision === 'approve' ? (
+          <form onSubmit={(event) => void submit(event)}>
+            <label className="pad-dialog__label" htmlFor="approve-amount">
+              مبلغ تأییدشده (تومان)
+            </label>
+            <AmountInput
+              id="approve-amount"
+              value={amount}
+              onChange={setAmount}
+              disabled={busy}
+              required
+            />
+            {declared > 0 ? (
+              <p className="pad-dialog__field-hint">
+                {approvedNow > declared
+                  ? 'این مبلغ از اعلام سفارش‌دهنده بیشتر است؛ مازاد تأییدشده در تسویه به کیف پول برمی‌گردد.'
+                  : (
+                    <>
+                      مبلغ اعلامی سفارش‌دهنده <Money value={declared} /> است؛ اگر رسید بانکی
+                      مبلغ بیشتری نشان می‌دهد، همان مبلغ واقعی را ثبت کنید.
+                    </>
+                  )}
+              </p>
+            ) : null}
+            {hasContext ? (
+              <div className="pad-dialog__breakdown">
+                <div className="pad-dialog__breakdown-row">
+                  <span>مانده پس از این تأیید</span>
+                  <strong><Money value={remainingAfterApprove} /></strong>
+                </div>
+                {outcome ? <p className="pad-dialog__field-hint">{outcome}</p> : null}
+              </div>
+            ) : null}
+            <label className="pad-dialog__label" htmlFor="approve-note">
+              توضیح (اختیاری)
+            </label>
+            <Textarea
+              id="approve-note"
+              rows={3}
+              maxLength={2000}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              disabled={busy}
+            />
+            <div className="pad-dialog__receipts">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setFmOpen(true)}
+                disabled={busy}
+              >
+                <Icon name="paperclip" size={16} />
+                پیوست فایل (اختیاری)
+              </Button>
+              <span>
+                {fileIds.length > 0 ? `${fileIds.length} رسید انتخاب شد` : 'بدون رسید تازه'}
+              </span>
+            </div>
+            {error ? (
+              <p className="pad-dialog__error" role="alert">
+                {error}
+              </p>
+            ) : null}
+            <div className="pad-dialog__actions">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={onClose}
+                disabled={busy}
+              >
+                انصراف
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                onClick={() => {
+                  setError(null);
+                  setDecision('reject');
+                }}
+                disabled={busy}
+              >
+                عدم تأیید
+              </Button>
+              <Button type="submit" variant="primary" size="sm" disabled={busy || !amount}>
+                {busy ? 'در حال ثبت…' : 'تأیید مبلغ'}
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <div className="pad-dialog__decision">
+            <label className="pad-dialog__label" htmlFor="reject-received">
+              مبلغ واقعی دریافت‌شده (تومان)
+            </label>
+            <AmountInput
+              id="reject-received"
+              value={received}
+              onChange={setReceived}
+              disabled={busy}
+            />
+            <p className="pad-dialog__field-hint">
+              اگر هیچ مبلغی دریافت نشده، صفر را بگذارید. این مبلغ حداکثر تا مبلغ اعلامی است و
+              به‌صورت دریافت جزئی مستقل ثبت می‌شود.
             </p>
-          ) : null}
-          <div className="pad-dialog__actions">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
+            {hasContext ? (
+              <div className="pad-dialog__breakdown">
+                <div className="pad-dialog__breakdown-row">
+                  <span>مانده پس از ثبت این دریافت</span>
+                  <strong><Money value={remainingAfterReceipt} /></strong>
+                </div>
+              </div>
+            ) : null}
+            <label className="pad-dialog__label" htmlFor="reject-note">
+              توضیح (اختیاری)
+            </label>
+            <Textarea
+              id="reject-note"
+              rows={3}
+              maxLength={2000}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
               disabled={busy}
-            >
-              انصراف
-            </Button>
-            <Button type="submit" variant="primary" size="sm" disabled={busy || !amount}>
-              {busy ? 'در حال ثبت…' : 'تأیید مبلغ'}
-            </Button>
+            />
+            {!receiptCheck.ok ? (
+              <p className="pad-dialog__error" role="alert">
+                {receiptCheck.reason}
+              </p>
+            ) : null}
+            {error ? (
+              <p className="pad-dialog__error" role="alert">
+                {error}
+              </p>
+            ) : null}
+            {outcome ? <p className="pad-dialog__field-hint">{outcome}</p> : null}
+            <div className="pad-dialog__actions">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setError(null);
+                  setDecision('approve');
+                }}
+                disabled={busy}
+              >
+                بازگشت
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                onClick={() => void submitReject()}
+                disabled={busy || !receiptCheck.ok}
+              >
+                {busy ? 'در حال ثبت…' : 'ثبت عدم تأیید'}
+              </Button>
+            </div>
           </div>
-        </form>
+        )}
         <Link className="pad-dialog__link" href={operationsHref(role, projectId)}>
           مشاهده سفارش‌گردانی
         </Link>

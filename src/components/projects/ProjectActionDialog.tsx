@@ -158,6 +158,7 @@ export function ProjectActionDialog({
         projectId={project.id}
         role={role}
         title={title}
+        context={project.finance?.pendingPayment ?? null}
         onClose={onClose}
         onDone={onDone}
       />

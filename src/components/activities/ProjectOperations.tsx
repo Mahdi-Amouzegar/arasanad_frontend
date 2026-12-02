@@ -355,6 +355,7 @@ export function ProjectOperations({ admin = false }: { admin?: boolean }) {
           defaultAmount={pendingPayment.amount}
           projectId={id}
           role={role}
+          context={pendingPayment}
           title={
             pendingPayment.stage === 'final'
               ? 'تأیید مبلغ اعلامی واریزی نهایی توسط مشتری'

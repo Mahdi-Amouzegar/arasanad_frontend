@@ -877,9 +877,16 @@
 
 .pad-dialog__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--sp-2);
   margin-top: var(--sp-4);
+}
+
+/* فاز ۱۲٫۴۷: پنل «عدم تأیید» با مرز جدا می‌شود تا با فرم تأیید اشتباه نشود. */
+.pad-dialog__decision {
+  border-top: 1px dashed var(--c-border);
+  padding-top: var(--sp-3);
 }
 
 .pad-dialog__link {

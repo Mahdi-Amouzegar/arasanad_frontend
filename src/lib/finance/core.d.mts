@@ -64,6 +64,16 @@ export declare function validateAmount(value: unknown): {
   value: number;
   reason: string | null;
 };
+export interface DecisionAmount {
+  ok: boolean;
+  amount: number;
+  reason: string | null;
+}
+export declare function decisionAmount(input: {
+  declared?: number;
+  value?: unknown;
+  allowZero?: boolean;
+}): DecisionAmount;
 export declare function agingDays(createdAt: string, nowIsoValue: string): number;
 export declare function reconcile(input: {
   approvedTotal?: number;

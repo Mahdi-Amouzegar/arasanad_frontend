@@ -64,6 +64,11 @@ export interface ActivityPage {
     activityId: string | null;
     amount: number;
     stage: string;
+    /** فاز ۱۲٫۴۷: زمینهٔ تصمیم مدیر (نمایشی؛ مرجع نهایی سرور است). */
+    walletShare?: number;
+    requiredAmount?: number;
+    approvedSoFar?: number;
+    remaining?: number;
   } | null;
   project: ActivityProjectSummary;
   serverTime: string;

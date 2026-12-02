@@ -194,6 +194,32 @@ export function validateAmount(value) {
   return { ok: true, value: numeric, reason: null };
 }
 
+/**
+ * Phase 12.47 — cap for the real receipt recorded under «do not approve».
+ *
+ * The declaration itself is rejected in that flow, so the receipt can never be
+ * larger than it; a larger real payment belongs to the approve flow, where the
+ * admin's approved amount stays authoritative. Zero means nothing was received
+ * and no credit is created. Mirrors the server law.
+ */
+export function decisionAmount({ declared = 0, value = 0, allowZero = false } = {}) {
+  const cap = Number.isFinite(declared) ? Math.max(0, Math.floor(declared)) : 0;
+  const raw = value === '' || value === null || value === undefined ? 0 : Number(value);
+  if (!Number.isFinite(raw) || !Number.isInteger(raw) || raw < 0) {
+    return { ok: false, amount: 0, reason: 'مبلغ باید عددی صحیح و غیرمنفی باشد' };
+  }
+  if (!allowZero && raw === 0) {
+    return { ok: false, amount: 0, reason: 'مبلغ باید بیشتر از صفر باشد' };
+  }
+  if (raw > MAX_PAYMENT_AMOUNT) {
+    return { ok: false, amount: 0, reason: 'مبلغ بیش از سقف مجاز است' };
+  }
+  if (raw > cap) {
+    return { ok: false, amount: 0, reason: 'مبلغ نمی‌تواند از مبلغ اعلام‌شده بیشتر باشد' };
+  }
+  return { ok: true, amount: raw, reason: null };
+}
+
 export function agingDays(createdAt, nowIsoValue) {
   const start = Date.parse(createdAt);
   const now = Date.parse(nowIsoValue);
