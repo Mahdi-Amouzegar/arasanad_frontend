@@ -22,7 +22,11 @@ import {
   FileManagerModal,
   type FileManagerResult,
 } from '@/components/files/FileManagerModal';
-import { settlementFunding, maxWalletSpend, validateAmount } from '@/lib/finance/core.mjs';
+import {
+  maxWalletSpend,
+  settlementDeclaration,
+  validateAmount,
+} from '@/lib/finance/core.mjs';
 import { createProjectsApi } from '@/lib/projects/api';
 import { createNonce } from '@/lib/chat/core.mjs';
 import { operationsHref } from '@/lib/activities/core.mjs';
@@ -73,6 +77,18 @@ export function ProjectActionDialog({
     project.quoteMode ?? 'per_page',
   );
   const [pages, setPages] = useState(String(project.finalPages ?? 1));
+  // فاز ۱۲٫۴۶: محاسبهٔ مانده پیش از مقدار اولیهٔ فرم لازم است، چون مبلغ نقدی
+  // به‌صورت پیش‌فرض همان ماندهٔ قابل تسویه است و کاربر می‌تواند تغییرش دهد.
+  const settlementTotal = Number(project.finance?.finalTarget ?? 0);
+  const settlementPaid = Number(project.finance?.approvedTotal ?? 0);
+  const settlementWallet = Math.max(0, Number(project.walletAvailable ?? 0));
+  const settlementCashRemainder = Math.max(0, settlementTotal - settlementPaid);
+  // فاز ۱۲٫۴۵: تشخیص تسویهٔ نهایی هر دو وضعیت را پوشش می‌دهد؛ در نسخهٔ قبل فقط
+  // `awaiting_settlement` بود و در `awaiting_final_payment` پنجرهٔ تسویه
+  // ساخته نمی‌شد (ریشهٔ خطای «فرم تسویه باز نمی‌شود»).
+  const isSettlement =
+    intent === 'declare_payment' &&
+    (project.status === 'awaiting_settlement' || project.status === 'awaiting_final_payment');
   const [amount, setAmount] = useState(
     intent === 'set_quote'
       ? String(
@@ -89,7 +105,9 @@ export function ProjectActionDialog({
                   action.amount ??
                   ''),
           )
-        : String(action.amount ?? ''),
+        : isSettlement
+          ? String(action.amount ?? settlementCashRemainder ?? '')
+          : String(action.amount ?? ''),
   );
   const [depositAmount, setDepositAmount] = useState(
     String(
@@ -118,23 +136,15 @@ export function ProjectActionDialog({
     [intent, action.label, project.status],
   );
   const isFinalAmount = intent === 'set_final_amount';
-  // فاز ۱۲٫۴۵: تشخیص تسویهٔ نهایی هر دو وضعیت را پوشش می‌دهد؛ در نسخهٔ قبل فقط
-  // `awaiting_settlement` بود و در `awaiting_final_payment` پنجرهٔ تسویه
-  // ساخته نمی‌شد (ریشهٔ خطای «فرم تسویه باز نمی‌شود»).
-  const isSettlement =
-    intent === 'declare_payment' &&
-    (project.status === 'awaiting_settlement' || project.status === 'awaiting_final_payment');
-  const settlementTotal = Number(project.finance?.finalTarget ?? 0);
-  const settlementPaid = Number(project.finance?.approvedTotal ?? 0);
-  const settlementWallet = Math.max(0, Number(project.walletAvailable ?? 0));
-  const settlementCashRemainder = Math.max(0, settlementTotal - settlementPaid);
   // سقف انتخاب کیف پول = کمینهٔ موجودی آزاد و ماندهٔ سفارش.
   const settlementWalletCap = maxWalletSpend(settlementWallet, settlementCashRemainder);
-  // همان قانون خالص سرور، در فرانت‌اند فقط برای نمایش: نقدی = مانده − کیف پول.
-  const settlement = settlementFunding({
+  // همان قانون خالص سرور، در فرانت‌اند فقط برای نمایش/اعتبارسنجی: مبلغ نقدی
+  // ورودی مستقل است و کیف پول فقط با انتخاب صریح برداشت می‌شود.
+  const settlement = settlementDeclaration({
     remaining: settlementCashRemainder,
     walletAvailable: settlementWallet,
     requestedWallet: walletAmount.trim() === '' ? 0 : Number(walletAmount),
+    declaredCash: amount.trim() === '' ? null : Number(amount),
   });
   const settlementCash = settlement.ok ? settlement.cashAmount : 0;
   const settlementWalletShare = settlement.ok ? settlement.walletSpend : 0;
@@ -223,10 +233,13 @@ export function ProjectActionDialog({
     // فاز ۱۲٫۴۵: در تسویه، مبلغ نقدی «مانده منهای سهم کیف پول» است و صفر
     // بودنش (پوشش کامل با کیف پول) خطا نیست؛ پس اعتبارسنجی مثبت‌بودن مبلغ
     // در این مسیر اعمال نمی‌شود و فقط سهم کیف پول در محدودهٔ مجاز بررسی می‌گردد.
+    // فاز ۱۲٫۴۶: فیلد نقدی خالی نباید بی‌صدا به «کل مانده» تبدیل شود.
     const checked = isSettlement
-      ? (settlement.ok
-          ? { ok: true as const, value: settlementCash, reason: null as string | null }
-          : { ok: false as const, value: 0, reason: settlement.reason })
+      ? (amount.trim() === ''
+          ? { ok: false as const, value: 0, reason: 'مبلغ پرداخت نقدی را وارد کنید' }
+          : settlement.ok
+            ? { ok: true as const, value: settlementCash, reason: null as string | null }
+            : { ok: false as const, value: 0, reason: settlement.reason })
       : validateAmount(amount);
     if (!checked.ok) {
       setError(checked.reason);
@@ -374,8 +387,23 @@ export function ProjectActionDialog({
           ) : null}
           {isSettlement ? (
             <>
-              {/* فاز ۱۲٫۴۵: سهم کیف پول فقط با انتخاب صریح مشتری؛ پیش‌فرض صفر.
-                  مبلغ نقدی از تفاضل مانده و سهم کیف پول محاسبه می‌شود. */}
+              {/* فاز ۱۲٫۴۶: مبلغ نقدی یک فیلد مستقل و قابل ویرایش است؛ پیش‌فرض
+                  برابر ماندهٔ قابل تسویه، اما کاربر می‌تواند مبلغی که واقعاً
+                  واریز کرده (کمتر یا بیشتر) را وارد کند. */}
+              <label className="pad-dialog__label" htmlFor="pad-cash">
+                مبلغ پرداخت نقدی (تومان)
+              </label>
+              <AmountInput
+                id="pad-cash"
+                value={amount}
+                onChange={setAmount}
+                disabled={busy}
+              />
+              <p className="pad-dialog__field-hint">
+                پیش‌فرض برابر ماندهٔ قابل تسویه است؛ اگر مبلغ دیگری واریز کرده‌اید همان را وارد کنید.
+              </p>
+
+              {/* فاز ۱۲٫۴۵/۱۲٫۴۶: سهم کیف پول فقط با انتخاب صریح مشتری؛ پیش‌فرض صفر. */}
               <label className="pad-dialog__label" htmlFor="pad-wallet">
                 برداشت از کیف پول (تومان) — اختیاری
               </label>
@@ -385,6 +413,25 @@ export function ProjectActionDialog({
                 onChange={setWalletAmount}
                 disabled={busy}
               />
+              <button
+                type="button"
+                className="pad-dialog__wallet-fill"
+                onClick={() => {
+                  if (settlementWalletCap <= 0) return;
+                  setWalletAmount(String(settlementWalletCap));
+                  setAmount(String(Math.max(0, settlementCashRemainder - settlementWalletCap)));
+                }}
+                disabled={busy || settlementWalletCap <= 0}
+              >
+                <Icon name="wallet" size={16} />
+                <span>پرداخت کل مانده از کیف پول</span>
+              </button>
+              {settlementWalletCap > 0 && settlementWalletCap < settlementCashRemainder ? (
+                <p className="pad-dialog__field-hint">
+                  موجودی کیف پول برای پوشش کل مانده کافی نیست؛ باقی‌مانده به‌صورت نقدی می‌ماند.
+                </p>
+              ) : null}
+
               <div className="pad-dialog__breakdown">
                 <div className="pad-dialog__breakdown-row">
                   <span>سقف قابل انتخاب از کیف پول</span>
@@ -393,29 +440,22 @@ export function ProjectActionDialog({
                   </strong>
                 </div>
                 <div className="pad-dialog__breakdown-row">
-                  <span>سهم کیف پول</span>
+                  <span>جمع اعلام‌شده (نقد + کیف پول)</span>
                   <strong>
-                    <Money value={settlementWalletShare} />
+                    <Money value={settlement.ok ? settlement.total : 0} />
                   </strong>
                 </div>
-                <div className="pad-dialog__breakdown-row">
-                  <span>مبلغ نقدی قابل پرداخت</span>
-                  <strong>
-                    <Money value={settlementCash} />
-                  </strong>
-                </div>
+                {settlement.ok && settlement.surplus > 0 ? (
+                  <p className="pad-dialog__field-hint">
+                    این مبلغ از ماندهٔ سفارش بیشتر است؛ مازاد آن پس از تسویه به کیف پول شما برمی‌گردد.
+                  </p>
+                ) : null}
+                {settlement.ok && settlement.shortfall > 0 ? (
+                  <p className="pad-dialog__field-hint">
+                    این مبلغ کمتر از مانده است؛ پس از تأیید مدیر، اعلام تسویهٔ باقی‌مانده لازم می‌شود.
+                  </p>
+                ) : null}
               </div>
-              {settlementWalletCap > 0 ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => setWalletAmount(String(settlementWalletCap))}
-                >
-                  استفاده از حداکثر موجودی کیف پول
-                </Button>
-              ) : null}
               {!settlement.ok ? (
                 <p className="pad-dialog__error" role="alert">
                   {settlement.reason}

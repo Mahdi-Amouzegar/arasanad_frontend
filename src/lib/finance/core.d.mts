@@ -37,6 +37,22 @@ export declare function settlementFunding(input: {
   walletAvailable?: number;
   requestedWallet?: number;
 }): SettlementFunding;
+export interface SettlementDeclaration {
+  ok: boolean;
+  walletSpend: number;
+  cashAmount: number;
+  remaining: number;
+  total: number;
+  surplus: number;
+  shortfall: number;
+  reason: string | null;
+}
+export declare function settlementDeclaration(input: {
+  remaining?: number;
+  walletAvailable?: number;
+  requestedWallet?: number;
+  declaredCash?: number | null;
+}): SettlementDeclaration;
 export declare function settlementSplit(input: {
   escrowBalance?: number;
   finalTarget?: number;

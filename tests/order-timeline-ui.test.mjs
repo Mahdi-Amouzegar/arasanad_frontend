@@ -46,7 +46,7 @@ test('OT02: title and marker are separate controls; no shared parent click handl
 });
 
 test('OT03: order timeline keeps marker navigation and absorbs admin dialog action', () => {
-  assert.match(orderTimeline, /onStepAction\?\.\(step, index\) === true\) return/);
+  assert.match(orderTimeline, /onStepAction\?\.\(step, index, target\) === true\) return/);
   assert.match(orderTimeline, /activity=\$\{encodeURIComponent\(target\.activityId\)\}/);
   assert.match(
     orderTimeline,
@@ -70,11 +70,9 @@ test('OT04: admin step-2 action resolves only the server-provided set_quote acti
   );
   // Existing button path stays intact.
   assert.match(detail, /onClick=\{\(\) => setActiveAction\(item\)\}/);
-  // فاز ۱۲٫۴۵: نشانگر جاری «بررسی و تأیید تسویه» همان اقدام واقعی approve_payment.
-  assert.match(
-    detail,
-    /if \(step\.id === 'settlement_confirmation' && step\.status === 'current'\)/,
-  );
+  // فاز ۱۲٫۴۶: هر مرحله که مقصدش پنجرهٔ تأیید است (بیعانه و تسویه) همان
+  // اقدام واقعی approve_payment را باز می‌کند؛ قاعده عمومی، نه شرط یک مرحله.
+  assert.match(detail, /if \(target\?\.kind === 'approve'\)/);
   assert.match(detail, /item\.kind === 'button' && item\.intent === 'approve_payment'/);
   assert.match(detail, /setActiveAction\(approveAction\)/);
 });
@@ -151,8 +149,8 @@ test('OT08: phase 12.42 approval and in-progress markers keep one accessible con
   assert.match(timeline, /onClick=\{\(\) => onStepClick\?\.\(step, index\)\}/);
   assert.doesNotMatch(timeline, /<li[^>]*onClick/);
   // تنها یک‌بار ناوبری: هندلر Marker به‌صورت مستقیم activate را صدا می‌زند.
-  assert.match(orderTimeline, /const target = workflow\.targets\[step\.id\]/);
-  assert.match(orderTimeline, /if \(target\) activate\(target\)/);
+  assert.match(orderTimeline, /const target = workflow\.targets\[step\.id\] \?\? \{ kind: 'none' as const \}/);
+  assert.match(orderTimeline, /activate\(target\)/);
   assert.match(orderTimeline, /window\.location\.assign\(/);
   assert.doesNotMatch(orderTimeline, /addEventListener\('click'/);
 });

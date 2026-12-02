@@ -125,7 +125,7 @@ test('P1245-F04: پنجرهٔ تسویه هر دو وضعیت را پوشش می
     'تشخیص تسویه باید awaiting_final_payment را هم بگیرد',
   );
   // مبلغ نقدی از قانون خالص می‌آید، نه از ورودی آزاد.
-  assert.match(dialog, /settlementFunding\(\{/);
+  assert.match(dialog, /settlementDeclaration\(\{/);
   assert.match(dialog, /const settlementCash = settlement\.ok \? settlement\.cashAmount : 0/);
   // صفر بودن مبلغ نقدی مانع ثبت نیست.
   assert.doesNotMatch(dialog, /disabled=\{busy \|\| !amount\}/);
@@ -135,9 +135,10 @@ test('P1245-F04: پنجرهٔ تسویه هر دو وضعیت را پوشش می
   // سهم کیف پول همیشه صریح به سرور می‌رود.
   assert.match(dialog, /walletAmount: settlementWalletShare/);
   assert.doesNotMatch(dialog, /useWallet/);
-  // هیچ محاسبهٔ خودکار «کل موجودی» بدون اقدام کاربر وجود ندارد.
-  assert.match(dialog, /استفاده از حداکثر موجودی کیف پول/);
-  assert.match(dialog, /onClick=\{\(\) => setWalletAmount\(String\(settlementWalletCap\)\)\}/);
+  // هیچ محاسبهٔ خودکار «کل موجودی» بدون اقدام کاربر وجود ندارد؛ دکمهٔ صریح
+  // «پرداخت کل مانده از کیف پول» (فاز ۱۲٫۴۶) همین کار را با کلیک کاربر می‌کند.
+  assert.match(dialog, /پرداخت کل مانده از کیف پول/);
+  assert.match(dialog, /setWalletAmount\(String\(settlementWalletCap\)\)/);
 });
 
 test('P1245-F05: اعتبارسنجی مبلغ فقط عدد صحیح مثبت است و در تسویه اعمال نمی‌شود', () => {
@@ -231,10 +232,7 @@ test('P1245-F10: نشانگر جاری «تأیید تسویه» مدیر به �
 
 test('P1245-F11: مقصد approve همان اقدام واقعی approve_payment صفحه را باز می‌کند', () => {
   const detail = component('ProjectDetail.tsx');
-  assert.match(
-    detail,
-    /if \(step\.id === 'settlement_confirmation' && step\.status === 'current'\)/,
-  );
+  assert.match(detail, /if \(target\?\.kind === 'approve'\)/);
   assert.match(detail, /item\.kind === 'button' && item\.intent === 'approve_payment'/);
   assert.match(detail, /setActiveAction\(approveAction\)/);
   // هیچ پنجره یا اعتبارسنجی تازه‌ای در تایم‌لاین ساخته نشده است.

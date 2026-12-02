@@ -30,6 +30,11 @@ interface StageDef {
   description: Record<WorkflowRole, string>;
   responsible: 'admin' | 'customer' | 'system';
   target: StepTarget;
+  /**
+   * پنجرهٔ سرورمحورِ موجود که مرحلهٔ جاری مدیر باید باز کند.
+   * ⚠️ فقط نام اقدام واقعی است؛ هیچ فرم/اعتبارسنجی تازه‌ای در Timeline ساخته نمی‌شود.
+   */
+  dialog?: 'approve_payment';
 }
 
 const STAGES: StageDef[] = [
@@ -55,7 +60,9 @@ const STAGES: StageDef[] = [
   {
     id: 'deposit',
     path: 'cash',
-    title: { admin: 'انتظار پرداخت بیعانه', customer: 'پرداخت بیعانه' },
+    // فاز ۱۲٫۴۶: عنوان مرحله از «انتظار پرداخت بیعانه» به «پرداخت بیعانه» تغییر
+    // کرد تا در هر دو پنل و در همهٔ حالت‌های current/completed/upcoming یکسان باشد.
+    title: { admin: 'پرداخت بیعانه', customer: 'پرداخت بیعانه' },
     description: {
       admin: 'منتظر اعلام واریز یا پرداخت آنلاین مشتری هستیم.',
       customer: 'برای آغاز کار، بیعانه را پرداخت یا اعلام واریز کنید.',
@@ -73,6 +80,8 @@ const STAGES: StageDef[] = [
     },
     responsible: 'admin',
     target: { kind: 'none' },
+    // فاز ۱۲٫۴۶: کلیک نشانگر جاری مدیر همان پنجرهٔ «تأیید واریز بیعانه» را باز می‌کند.
+    dialog: 'approve_payment',
   },
   {
     id: 'execution',
@@ -121,25 +130,20 @@ const STAGES: StageDef[] = [
   {
     id: 'settlement_confirmation',
     path: 'both',
-    title: { admin: 'بررسی و تأیید تسویه', customer: 'تأیید تسویه' },
+    // فاز ۱۲٫۴۶: عنوان از «بررسی و تأیید تسویه» به «تأیید تسویه» ساده شد.
+    title: { admin: 'تأیید تسویه', customer: 'تأیید تسویه' },
     description: {
       admin: 'رسید تسویه را بررسی و تأیید کنید.',
       customer: 'تسویه اعلام‌شده در انتظار تأیید مدیر است.',
     },
     responsible: 'admin',
     target: { kind: 'none' },
+    dialog: 'approve_payment',
   },
-  {
-    id: 'delivery',
-    path: 'both',
-    title: { admin: 'ارسال فایل نهایی', customer: 'آماده دریافت فایل' },
-    description: {
-      admin: 'دسترسی مشتری به فایل نهایی را فعال کنید.',
-      customer: 'فایل نهایی برای دریافت آماده است.',
-    },
-    responsible: 'admin',
-    target: { kind: 'anchor', id: 'final-files' },
-  },
+  // فاز ۱۲٫۴۶: مرحلهٔ میانی «ارسال فایل / آماده دریافت فایل» از تایم‌لاین حذف شد.
+  // پس از تأیید تسویه، فایل همان لحظه باز می‌شود و مرحلهٔ پایانی مستقیماً
+  // نمایش داده می‌شود. وضعیت‌های داخلی `ready_for_delivery`/`delivered` و
+  // منطق تحویل و دسترسی بدون تغییر مانده است؛ فقط نگاشت نمایشی عوض شده.
   {
     id: 'completed',
     path: 'both',
@@ -174,8 +178,8 @@ const STATUS_TO_STAGE: Record<ProjectStatus, string> = {
   awaiting_final_payment: 'final_payment',
   awaiting_settlement: 'final_payment',
   awaiting_settlement_confirmation: 'settlement_confirmation',
-  ready_for_delivery: 'delivery',
-  delivered: 'delivery',
+  ready_for_delivery: 'completed',
+  delivered: 'completed',
   revision_requested: 'final_file',
   completed: 'completed',
   cancel_requested: 'cancellation',
@@ -297,6 +301,32 @@ function stageIndex(stages: StageDef[], input: OrderWorkflowInput): number {
   return index < 0 ? 0 : index;
 }
 
+/**
+ * فاز ۱۲٫۴۶: مسئول واقعی اقدام همان مرحلهٔ جاری است، نه فقط وضعیت سفارش.
+ * `ready_for_delivery`/`delivered` در تایم‌لاین روی مرحلهٔ پایانی نگاشت
+ * می‌شوند؛ تا وقتی مدیر سفارش را تکمیل نکرده، اقدام واقعی با اوست.
+ */
+function responsibleFor(
+  stage: StageDef | undefined,
+  status: string,
+): 'admin' | 'customer' | 'system' {
+  if (!stage) return 'system';
+  if (stage.id === 'completed' && (status === 'ready_for_delivery' || status === 'delivered')) {
+    return 'admin';
+  }
+  return stage.responsible;
+}
+
+/** توضیح مرحلهٔ پایانی بسته به اینکه سفارش تکمیل شده یا فقط آمادهٔ تحویل است. */
+function descriptionFor(stage: StageDef, role: WorkflowRole, status: string): string {
+  if (stage.id === 'completed' && (status === 'ready_for_delivery' || status === 'delivered')) {
+    return role === 'admin'
+      ? 'تسویه انجام شد و فایل برای سفارش‌دهنده باز است؛ پس از بررسی، سفارش را تکمیل کنید.'
+      : 'تسویه انجام شد و فایل نهایی برای دریافت شما باز است.';
+  }
+  return stage.description[role];
+}
+
 function titleFor(stage: StageDef, role: WorkflowRole, status: string): string {
   if (status === 'revision_requested' && stage.id === 'final_file') {
     return role === 'admin' ? 'بازبینی درخواست اصلاح' : 'درخواست اصلاح ثبت شد';
@@ -398,14 +428,11 @@ function targetFor(
   if (stage.id === 'final_payment' && stepStatus === 'current' && role === 'customer') {
     return { kind: 'payment', stage: 'final' };
   }
-  // فاز ۱۲٫۴۵: مرحلهٔ جاری «تأیید تسویه» برای مدیر → همان پنجرهٔ تأیید بالای
-  // صفحه با اقدام واقعی `approve_payment`؛ بدون درخواست در انتظار، مقصدی
-  // ساخته نمی‌شود تا پنجرهٔ خالی باز نشود.
-  if (
-    stage.id === 'settlement_confirmation' &&
-    stepStatus === 'current' &&
-    role === 'admin'
-  ) {
+  // فاز ۱۲٫۴۶: هر مرحله که پنجرهٔ سرورمحور `approve_payment` را اعلام کرده
+  // باشد (تأیید بیعانه و تأیید تسویه)، در حالت جاریِ مدیر همان پنجرهٔ موجود را
+  // باز می‌کند. بدون درخواست در انتظار هیچ مقصدی ساخته نمی‌شود تا پنجرهٔ خالی
+  // باز نشود. این قاعده عمومی است، نه یک شرط مخصوص یک مرحله.
+  if (stage.dialog === 'approve_payment' && stepStatus === 'current' && role === 'admin') {
     return input.pendingPaymentId
       ? { kind: 'approve', paymentRequestId: input.pendingPaymentId }
       : { kind: 'none' };
@@ -518,7 +545,7 @@ export function buildOrderWorkflow(
     steps.push({
       id: stage.id,
       title: titleFor(stage, role, input.status),
-      description: stage.description[role],
+      description: descriptionFor(stage, role, input.status),
       status,
       disabled: status === 'upcoming' || status === 'disabled' || target.kind === 'none',
     });
@@ -527,6 +554,7 @@ export function buildOrderWorkflow(
   const currentStep = steps.find((step) => step.status === 'current') ?? null;
   const currentStage = stages.find((stage) => stage.id === currentStep?.id) ?? stages[index] ?? stages[0];
   const meta = isProjectStatus(input.status) ? PROJECT_STATUS[input.status] : undefined;
+  const responsible = responsibleFor(currentStage, input.status);
 
   return {
     path,
@@ -539,12 +567,16 @@ export function buildOrderWorkflow(
         currentStep?.description ??
         meta?.description ??
         'برای نمایش جزئیات وضعیت، سفارش را بارگذاری مجدد کنید.',
-      responsible: currentStage?.responsible ?? 'system',
-      action: meta?.needsCustomerAction
-        ? 'اقدام سفارش‌دهنده لازم است'
-        : currentStage?.responsible === 'admin'
+      responsible,
+      // فاز ۱۲٫۴۶: مسئولیت مرحلهٔ واقعی بر وضعیت کلی اولویت دارد. در نسخهٔ قبل
+      // `needsCustomerAction` وضعیت `awaiting_deposit` باعث می‌شد مرحلهٔ
+      // «بررسی رسید بیعانه» (که کار مدیر است) «اقدام سفارش‌دهنده» نشان دهد.
+      action:
+        responsible === 'admin'
           ? 'اقدام مدیر لازم است'
-          : 'نیاز به اقدام فوری نیست',
+          : meta?.needsCustomerAction
+            ? 'اقدام سفارش‌دهنده لازم است'
+            : 'نیاز به اقدام فوری نیست',
       lastChange: input.updatedAt ?? null,
       deadline: input.deadlineAt ?? null,
       target: currentStep ? targets[currentStep.id] ?? { kind: 'none' } : { kind: 'none' },

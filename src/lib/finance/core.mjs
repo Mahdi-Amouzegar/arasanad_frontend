@@ -86,6 +86,89 @@ export function settlementFunding({ remaining = 0, walletAvailable = 0, requeste
   return { ok: true, walletSpend: requested, cashAmount: need - requested, reason: null };
 }
 
+/**
+ * Phase 12.46 — settlement declaration with an independent cash amount.
+ *
+ * `declaredCash == null` keeps the previous behaviour (remaining minus the
+ * wallet share). A declared cash amount is used exactly as entered: less than
+ * the remaining balance (shortfall stays in the settlement cycle) or more
+ * (the surplus is returned to the wallet by the server's settlement split).
+ * Zero cash is only valid when the wallet covers the whole remaining balance.
+ */
+export function settlementDeclaration({
+  remaining = 0,
+  walletAvailable = 0,
+  requestedWallet = 0,
+  declaredCash = null,
+} = {}) {
+  const need = Number.isFinite(remaining) ? Math.max(0, Math.floor(remaining)) : 0;
+  const funding = settlementFunding({ remaining: need, walletAvailable, requestedWallet });
+  if (!funding.ok) {
+    return {
+      ok: false,
+      walletSpend: 0,
+      cashAmount: 0,
+      remaining: need,
+      total: 0,
+      surplus: 0,
+      shortfall: 0,
+      reason: funding.reason,
+    };
+  }
+  let cash = funding.cashAmount;
+  if (declaredCash !== null && declaredCash !== undefined) {
+    const value = Number(declaredCash);
+    if (!Number.isFinite(value) || !Number.isInteger(value) || value < 0) {
+      return {
+        ok: false,
+        walletSpend: 0,
+        cashAmount: 0,
+        remaining: need,
+        total: 0,
+        surplus: 0,
+        shortfall: 0,
+        reason: 'مبلغ پرداخت نقدی باید عددی صحیح و غیرمنفی باشد',
+      };
+    }
+    if (value > MAX_PAYMENT_AMOUNT) {
+      return {
+        ok: false,
+        walletSpend: 0,
+        cashAmount: 0,
+        remaining: need,
+        total: 0,
+        surplus: 0,
+        shortfall: 0,
+        reason: 'مبلغ پرداخت نقدی بیش از سقف مجاز است',
+      };
+    }
+    cash = value;
+  }
+  if (cash === 0 && funding.walletSpend < need) {
+    return {
+      ok: false,
+      walletSpend: 0,
+      cashAmount: 0,
+      remaining: need,
+      total: 0,
+      surplus: 0,
+      shortfall: 0,
+      reason: 'مبلغ پرداخت نقدی صفر تنها وقتی مجاز است که کیف پول تمام مانده را بپوشاند',
+    };
+  }
+  const total = cash + funding.walletSpend;
+  return {
+    ok: true,
+    walletSpend: funding.walletSpend,
+    cashAmount: cash,
+    remaining: need,
+    total,
+    surplus: Math.max(0, total - need),
+    shortfall: Math.max(0, need - total),
+    reason: null,
+  };
+}
+
 export function settlementSplit({ escrowBalance = 0, finalTarget = 0, alreadySettled = 0 } = {}) {
   const balance = Number.isFinite(escrowBalance) ? Math.max(0, Math.floor(escrowBalance)) : 0;
   const target = Number.isFinite(finalTarget) ? Math.max(0, Math.floor(finalTarget)) : 0;

@@ -48,9 +48,10 @@ test('P1223-F4: پنجرهٔ تسویه سه خط دارد و کیف پول اخ
   assert.match(dialog, /مبلغ کل سفارش/);
   assert.match(dialog, /جمع پرداختی‌های پیشین این سفارش/);
   assert.match(dialog, /موجودی کیف پول/);
-  // فاز ۱۲٫۴۵: جای رادیوی «کیف پول» با سهم صریح کیف پول (پیش‌فرض صفر) عوض شد؛
+  // فاز ۱۲٫۴۵/۱۲٫۴۶: جای رادیوی «کیف پول» با فیلدهای مستقل نقد و کیف پول عوض شد؛
   // هیچ مبلغی به‌طور خودکار از موجودی کسر نمی‌شود.
-  assert.match(dialog, /settlementFunding\(/);
+  assert.match(dialog, /settlementDeclaration\(/);
+  assert.match(dialog, /مبلغ پرداخت نقدی \(تومان\)/);
   assert.match(dialog, /برداشت از کیف پول \(تومان\) — اختیاری/);
   assert.match(dialog, /walletAmount: settlementWalletShare/);
   const approve = read('components/projects/ApprovePaymentDialog.tsx');

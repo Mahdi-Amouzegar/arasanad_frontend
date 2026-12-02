@@ -790,6 +790,53 @@
   padding-top: var(--sp-2);
 }
 
+/* فاز ۱۲٫۴۶: توضیح کوتاه زیر فیلدها (مبلغ نقدی/کیف پول) */
+.pad-dialog__field-hint {
+  margin: var(--sp-1) 0 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+
+/* فاز ۱۲٫۴۶: کنترل «پرداخت کل مانده از کیف پول» — مانند یک دکمهٔ واقعی، نه متن ساده.
+   تمام‌عرض و با ارتفاع لمس‌پذیر تا در موبایل هم واضح و قابل‌استفاده باشد. */
+.pad-dialog__wallet-fill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: 44px;
+  margin-top: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px dashed var(--c-primary);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--c-primary) 8%, transparent);
+  color: var(--c-primary);
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: background var(--t-fast), border-color var(--t-fast);
+}
+
+.pad-dialog__wallet-fill:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--c-primary) 16%, transparent);
+  border-style: solid;
+}
+
+.pad-dialog__wallet-fill:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+.pad-dialog__wallet-fill:disabled {
+  border-color: var(--c-border);
+  background: var(--c-surface-sunken);
+  color: var(--c-text-muted);
+  cursor: not-allowed;
+}
+
 .pad-dialog__wallet-option span {
   display: inline-flex;
   align-items: center;

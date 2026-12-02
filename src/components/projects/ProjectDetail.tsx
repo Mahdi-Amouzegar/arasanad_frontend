@@ -14,6 +14,7 @@ import {
 import { DisputeFlag } from '@/components/activities/DisputeFlag';
 import { OrderTimeline } from './OrderTimeline';
 import type { TimelineStep } from '@/components/ui/Timeline';
+import type { StepTarget } from '@/lib/order-workflow';
 import { CancelSettlementDialog } from './CancelSettlementDialog';
 import { ManualTransitionDialog } from './ManualTransitionDialog';
 import { CopyableCode } from './CopyableCode';
@@ -532,13 +533,17 @@ export function ProjectDetail() {
    * کلیک نشانگر مرحلهٔ «تعیین نرخ بیعانه» برای مدیر دقیقاً همان پنجرهٔ سرورمحور
    * دکمهٔ صفحهٔ جزئیات را باز می‌کند؛ هیچ فرم یا اعتبارسنجی دیگری در Timeline تعریف نشده است.
    */
-  const handleTimelineStepAction = (step: TimelineStep): boolean => {
+  const handleTimelineStepAction = (
+    step: TimelineStep,
+    _index: number,
+    target?: StepTarget,
+  ): boolean => {
     if (role !== 'admin') return false;
-    // فاز ۱۲٫۴۵: نشانگر جاری «بررسی و تأیید تسویه» دقیقاً همان پنجرهٔ تأییدی را
-    // باز می‌کند که دکمهٔ بالای صفحه باز می‌کند؛ همان اقدام واقعی سرور
-    // (`approve_payment` با paymentRequestId و مبلغ پیش‌فرض) و همان callbackها.
-    // هیچ اعتبارسنجی یا محاسبهٔ تازه‌ای در Timeline تعریف نشده است.
-    if (step.id === 'settlement_confirmation' && step.status === 'current') {
+    // فاز ۱۲٫۴۶: هر مرحله که مقصدش پنجرهٔ تأیید سرورمحور است (تأیید بیعانه و
+    // تأیید تسویه) دقیقاً همان پنجره و همان اقدام واقعی (`approve_payment` با
+    // paymentRequestId و مبلغ پیش‌فرض) را باز می‌کند که دکمهٔ صفحه باز می‌کند.
+    // قاعده عمومی است: هیچ شرط مخصوص یک مرحله و هیچ اعتبارسنجی تازه‌ای در این لایه نیست.
+    if (target?.kind === 'approve') {
       const approveAction = detailCellActions.find(
         (item) => item.kind === 'button' && item.intent === 'approve_payment',
       );
@@ -546,7 +551,7 @@ export function ProjectDetail() {
         showToast({
           type: 'error',
           title: 'اقدام در دسترس نیست',
-          message: 'درخواست تسویهٔ در انتظار تأیید وجود ندارد',
+          message: 'درخواست در انتظار تأیید وجود ندارد',
         });
         return true;
       }

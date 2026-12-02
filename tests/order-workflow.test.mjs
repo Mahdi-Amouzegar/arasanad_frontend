@@ -58,12 +58,23 @@ test('credit path removes every deposit stage and starts from execution', () => 
 });
 
 test('declared-but-unapproved payment advances to confirmation stage', () => {
-  const wf = buildOrderWorkflow(project('awaiting_deposit', {
-    pendingPaymentStage: 'deposit', pendingActivityId: 'act-1',
-  }), 'admin');
-  assert.equal(byId(wf.steps, 'deposit').status, 'completed');
-  assert.equal(byId(wf.steps, 'deposit_confirmation').status, 'current');
-  assert.deepEqual(wf.targets.deposit_confirmation, { kind: 'operations', activityId: 'act-1' });
+  const fixture = {
+    pendingPaymentStage: 'deposit', pendingActivityId: 'act-1', pendingPaymentId: 'pr-1',
+  };
+  const admin = buildOrderWorkflow(project('awaiting_deposit', fixture), 'admin');
+  assert.equal(byId(admin.steps, 'deposit').status, 'completed');
+  assert.equal(byId(admin.steps, 'deposit_confirmation').status, 'current');
+  // فاز ۱۲٫۴۶: مدیر با کلیک همین نشانگر پنجرهٔ «تأیید واریز بیعانه» را باز می‌کند.
+  assert.deepEqual(admin.targets.deposit_confirmation, {
+    kind: 'approve', paymentRequestId: 'pr-1',
+  });
+
+  // پنل سفارش‌دهنده دست‌نخورده: همان کارت اعلام واریز.
+  const customer = buildOrderWorkflow(project('awaiting_deposit', fixture), 'customer');
+  assert.equal(byId(customer.steps, 'deposit_confirmation').status, 'current');
+  assert.deepEqual(customer.targets.deposit_confirmation, {
+    kind: 'operations', activityId: 'act-1',
+  });
 });
 
 test('skipped stages are distinct from completed stages', () => {
@@ -299,7 +310,9 @@ test('P1240-F02: other marker targets stay unchanged while the quote target is f
       kind: 'operations', activityId: 'act-payment-card',
     });
     assert.deepEqual(wf.targets.execution, { kind: 'anchor', id: 'final-files' });
-    assert.deepEqual(wf.targets.delivery, { kind: 'anchor', id: 'final-files' });
+    // فاز ۱۲٫۴۶: مرحلهٔ میانی «ارسال فایل» از تایم‌لاین حذف شده است.
+    assert.equal(wf.targets.delivery, undefined);
+    assert.equal(byId(wf.steps, 'delivery'), undefined);
   }
 });
 
@@ -590,7 +603,7 @@ test('P1242-F10: the new ids never leak into unrelated markers', () => {
     const wf = buildOrderWorkflow(project('in_progress', phase1242Ids), role);
     assert.deepEqual(wf.targets.final_payment, { kind: 'anchor', id: 'prj-actions' });
     assert.deepEqual(wf.targets.final_file, { kind: 'anchor', id: 'final-files' });
-    assert.deepEqual(wf.targets.delivery, { kind: 'anchor', id: 'final-files' });
+    assert.equal(wf.targets.delivery, undefined);
     assert.deepEqual(wf.targets.completed, { kind: 'anchor', id: 'final-files' });
 
     const noPending = buildOrderWorkflow(project('in_progress', {
@@ -724,7 +737,7 @@ test('P1244-F07: new ids never leak into unrelated markers', () => {
     assert.deepEqual(wf.targets.deposit_confirmation, {
       kind: 'operations', activityId: APPROVED,
     }, role);
-    assert.deepEqual(wf.targets.delivery, { kind: 'anchor', id: 'final-files' }, role);
+    assert.equal(wf.targets.delivery, undefined, role);
     assert.deepEqual(wf.targets.completed, { kind: 'anchor', id: 'final-files' }, role);
     // کارت اعلام واریز مرحلهٔ بیعانه دست‌نخورده می‌ماند و شناسهٔ تسویه جای آن نمی‌نشیند.
     assert.deepEqual(wf.targets.settlement_confirmation, {

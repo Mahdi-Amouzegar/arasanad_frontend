@@ -23,7 +23,7 @@ interface OrderTimelineProps {
    * اقدام اختصاصی مرحله، پیش از مسیر پیش‌فرض (Anchor/Operations).
    * `true` یعنی مصرف‌کننده رویداد را گرفته و نباید اسکرول/هدایت پیش‌فرض اجرا شود.
    */
-  onStepAction?: (step: TimelineStep, index: number) => boolean | void;
+  onStepAction?: (step: TimelineStep, index: number, target: StepTarget) => boolean | void;
 }
 
 const RESPONSIBLE_LABEL: Record<'admin' | 'customer' | 'system', string> = {
@@ -82,9 +82,11 @@ export function OrderTimeline({ project, role, primaryAction, onStepAction }: Or
             ariaLabel="مراحل گردش کار سفارش"
             onStepClick={(step, index) => {
               if (!isStageInteractive(step)) return;
-              if (onStepAction?.(step, index) === true) return;
-              const target = workflow.targets[step.id];
-              if (target) activate(target);
+              const target = workflow.targets[step.id] ?? { kind: 'none' as const };
+              // مصرف‌کننده می‌تواند با دیدن نوع مقصد، پنجرهٔ سرورمحور را باز
+              // کند (مثلاً `approve`); در آن حالت هدایت پیش‌فرض اجرا نمی‌شود.
+              if (onStepAction?.(step, index, target) === true) return;
+              activate(target);
             }}
           />
 
