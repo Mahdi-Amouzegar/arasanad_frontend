@@ -261,12 +261,12 @@ test('P1246-F10: پنجرهٔ تسویه فیلد نقدی مستقل و دکم�
   assert.match(dialog, /مبلغ پرداخت نقدی \(تومان\)/);
   assert.match(dialog, /id="pad-cash"/);
   // پیش‌فرض ورودی نقدی همان ماندهٔ قابل تسویه است.
-  assert.match(dialog, /String\(action\.amount \?\? settlementCashRemainder \?\? ''\)/);
+  assert.match(dialog, /String\(action\.amount \?\? stageRemaining \?\? ''\)/);
   // دکمهٔ «پرداخت کل مانده از کیف پول» یک کنترل واقعی با کلاس اختصاصی است.
   assert.match(dialog, /className="pad-dialog__wallet-fill"/);
   assert.match(dialog, /پرداخت کل مانده از کیف پول/);
   // مبلغ نقدی و کیف پول جداگانه به سرور می‌روند.
-  assert.match(dialog, /walletAmount: settlementWalletShare/);
+  assert.match(dialog, /walletAmount: walletShare/);
   const css = read('styles/activities.css');
   assert.match(css, /\.pad-dialog__wallet-fill \{/);
   assert.match(css, /min-height: 44px/);

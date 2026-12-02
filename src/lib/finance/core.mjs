@@ -169,6 +169,15 @@ export function settlementDeclaration({
   };
 }
 
+/**
+ * Phase 12.49 — the same law for both payment stages.
+ *
+ * `settlementDeclaration` is stage-agnostic: it only needs the remaining
+ * balance. The deposit stage uses this alias so there is exactly one financial
+ * calculation for deposit and settlement in the frontend too.
+ */
+export const paymentDeclaration = settlementDeclaration;
+
 export function settlementSplit({ escrowBalance = 0, finalTarget = 0, alreadySettled = 0 } = {}) {
   const balance = Number.isFinite(escrowBalance) ? Math.max(0, Math.floor(escrowBalance)) : 0;
   const target = Number.isFinite(finalTarget) ? Math.max(0, Math.floor(finalTarget)) : 0;

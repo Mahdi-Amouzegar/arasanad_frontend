@@ -53,6 +53,7 @@ export declare function settlementDeclaration(input: {
   requestedWallet?: number;
   declaredCash?: number | null;
 }): SettlementDeclaration;
+export declare const paymentDeclaration: typeof settlementDeclaration;
 export declare function settlementSplit(input: {
   escrowBalance?: number;
   finalTarget?: number;

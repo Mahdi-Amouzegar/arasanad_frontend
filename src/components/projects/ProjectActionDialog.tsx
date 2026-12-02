@@ -1,15 +1,19 @@
 'use client';
 
 /**
- * فاز ۱۰ (§10.0.11 «بیشینه دو کلیک / مقادیر پیشپر») — مودال واحد اقدامهای
- * مالی سرورمحور. همان `availableActions[]` که ستون «اقدام» فهرست می‌گیرد،
- * در صفحه جزئیات هم استفاده می‌شود؛ بنابراین هیچ قانون مالی در فرانت‌اند
- * تکرار نمی‌شود. مقادیر (مبلغ، شناسه درخواست) همگی از سرور می‌آیند.
+ * فاز ۱۲٫۱۵: پنجرهٔ اقدام سفارش (نرخ، بیعانه، تسویه، برگشت وجه).
+ *
+ * فاز ۱۲٫۴۹:
+ *  - چیدمان از پوستهٔ مشترک `FinancialDialog` می‌آید؛ سربرگ ثابت، بدنهٔ
+ *    اسکرول‌شو و دکمه‌های ثابت پایین.
+ *  - مرحلهٔ بیعانه هم مثل تسویه از کیف پول و پرداخت ترکیبی پشتیبانی می‌کند؛
+ *    هر دو مرحله از همان قانون خالص `paymentDeclaration` و همان هستهٔ سرور
+ *    استفاده می‌کنند و فقط «مانده» و متن‌ها تفاوت دارند.
  */
 
 import { useMemo, useState, type FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/account';
 import { useAlert } from '@/components/ui/AlertProvider';
 import { Button } from '@/components/ui/Button';
@@ -17,14 +21,15 @@ import { Icon } from '@/components/ui/Icon';
 import { Money } from '@/components/ui/Money';
 import { Input, Select, Textarea } from '@/components/ui/Field';
 import { AmountInput } from '@/components/ui/AmountInput';
-import type { Project, ProjectAction } from '@/lib/projects/api';
 import {
   FileManagerModal,
   type FileManagerResult,
 } from '@/components/files/FileManagerModal';
+import { FinancialDialog, DialogDetails } from './FinancialDialog';
+import type { ProjectAction, Project } from '@/lib/projects/api';
 import {
   maxWalletSpend,
-  settlementDeclaration,
+  paymentDeclaration,
   validateAmount,
 } from '@/lib/finance/core.mjs';
 import { createProjectsApi } from '@/lib/projects/api';
@@ -42,23 +47,23 @@ export interface ProjectActionDialogProps {
 }
 
 const TITLES: Record<string, string> = {
+  set_quote: 'تعیین نرخ و بیعانه',
+  set_final_amount: 'ثبت مبلغ نهایی',
   declare_payment: 'اعلام واریز',
   approve_payment: 'تأیید واریز',
-  pay_from_wallet: 'واریز از کیف پول',
-  set_final_amount: 'ثبت مبلغ نهایی',
-  pay_online: 'پرداخت آنلاین',
   request_refund: 'درخواست برگشت وجه',
-  set_quote: 'تعیین نرخ بیعانه',
+  pay_from_wallet: 'واریز از کیف پول',
+  pay_online: 'پرداخت آنلاین',
 };
 
-function needsReceipt(intent: string): boolean {
-  return intent === 'declare_payment' || intent === 'approve_payment';
+/** اقدام‌هایی که توضیح متنی می‌گیرند. */
+function needsNote(intent: string): boolean {
+  return intent === 'declare_payment' || intent === 'request_refund';
 }
 
-function needsNote(intent: string): boolean {
-  return (
-    intent === 'declare_payment' || intent === 'request_refund' || intent === 'set_quote'
-  );
+/** اقدام‌هایی که پیوست رسید می‌گیرند. */
+function needsReceipt(intent: string): boolean {
+  return intent === 'declare_payment' || intent === 'request_refund';
 }
 
 export function ProjectActionDialog({
@@ -77,18 +82,29 @@ export function ProjectActionDialog({
     project.quoteMode ?? 'per_page',
   );
   const [pages, setPages] = useState(String(project.finalPages ?? 1));
-  // فاز ۱۲٫۴۶: محاسبهٔ مانده پیش از مقدار اولیهٔ فرم لازم است، چون مبلغ نقدی
-  // به‌صورت پیش‌فرض همان ماندهٔ قابل تسویه است و کاربر می‌تواند تغییرش دهد.
-  const settlementTotal = Number(project.finance?.finalTarget ?? 0);
-  const settlementPaid = Number(project.finance?.approvedTotal ?? 0);
-  const settlementWallet = Math.max(0, Number(project.walletAvailable ?? 0));
-  const settlementCashRemainder = Math.max(0, settlementTotal - settlementPaid);
-  // فاز ۱۲٫۴۵: تشخیص تسویهٔ نهایی هر دو وضعیت را پوشش می‌دهد؛ در نسخهٔ قبل فقط
-  // `awaiting_settlement` بود و در `awaiting_final_payment` پنجرهٔ تسویه
-  // ساخته نمی‌شد (ریشهٔ خطای «فرم تسویه باز نمی‌شود»).
-  const isSettlement =
-    intent === 'declare_payment' &&
-    (project.status === 'awaiting_settlement' || project.status === 'awaiting_final_payment');
+
+  // فاز ۱۲٫۴۹: مرحلهٔ پرداخت از وضعیت سفارش خوانده می‌شود؛ بیعانه و تسویه
+  // هر دو از یک قانون و یک رابط کاربری استفاده می‌کنند.
+  const paymentStage: 'deposit' | 'final' | null = intent === 'declare_payment'
+    ? project.status === 'awaiting_deposit'
+      ? 'deposit'
+      : project.status === 'awaiting_settlement' || project.status === 'awaiting_final_payment'
+        ? 'final'
+        : null
+    : null;
+  const isWalletStage = paymentStage !== null;
+
+  const orderTotal = Number(
+    paymentStage === 'deposit'
+      ? (project.finance?.depositTarget ?? project.depositAmount ?? 0)
+      : (project.finance?.finalTarget ?? 0),
+  );
+  // در مرحلهٔ بیعانه هیچ پرداخت نهایی وجود ندارد، پس `approvedTotal` همان
+  // جمع تأییدشدهٔ بیعانه است و یک عدد برای هر دو مرحله کافی است.
+  const orderPaid = Number(project.finance?.approvedTotal ?? 0);
+  const stageRemaining = Math.max(0, orderTotal - orderPaid);
+  const walletAvailable = Math.max(0, Number(project.walletAvailable ?? 0));
+
   const [amount, setAmount] = useState(
     intent === 'set_quote'
       ? String(
@@ -105,8 +121,8 @@ export function ProjectActionDialog({
                   action.amount ??
                   ''),
           )
-        : isSettlement
-          ? String(action.amount ?? settlementCashRemainder ?? '')
+        : isWalletStage
+          ? String(action.amount ?? stageRemaining ?? '')
           : String(action.amount ?? ''),
   );
   const [depositAmount, setDepositAmount] = useState(
@@ -115,15 +131,14 @@ export function ProjectActionDialog({
     ),
   );
   const [note, setNote] = useState('');
-  // فاز ۱۲٫۴۵: سهم کیف پول یک انتخاب صریح است، پیش‌فرض صفر؛ هیچ مبلغی
-  // صرفاً به‌دلیل کافی‌بودن موجودی به‌طور خودکار کسر نمی‌شود.
+  // سهم کیف پول یک انتخاب صریح است، پیش‌فرض صفر؛ هیچ مبلغی صرفاً به‌دلیل
+  // کافی‌بودن موجودی به‌طور خودکار کسر نمی‌شود.
   const [walletAmount, setWalletAmount] = useState('0');
   const [fileIds, setFileIds] = useState<string[]>([]);
   const [fmOpen, setFmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // فاز ۱۲٫۲۲: در تسویه نهایی عنوان پنجره «تأیید واریز تسویه» است.
   const title = useMemo(
     () =>
       intent === 'approve_payment'
@@ -132,22 +147,26 @@ export function ProjectActionDialog({
           : project.status === 'awaiting_final_payment'
             ? 'تأیید واریز نهایی'
             : 'تأیید واریز بیعانه'
-        : (action.label ?? TITLES[intent] ?? 'اقدام مالی'),
-    [intent, action.label, project.status],
+        : intent === 'declare_payment'
+          ? paymentStage === 'deposit'
+            ? 'اعلام واریز بیعانه'
+            : 'اعلام تسویه'
+          : (action.label ?? TITLES[intent] ?? 'اقدام مالی'),
+    [intent, action.label, project.status, paymentStage],
   );
   const isFinalAmount = intent === 'set_final_amount';
-  // سقف انتخاب کیف پول = کمینهٔ موجودی آزاد و ماندهٔ سفارش.
-  const settlementWalletCap = maxWalletSpend(settlementWallet, settlementCashRemainder);
+  // سقف انتخاب کیف پول = کمینهٔ موجودی آزاد و ماندهٔ همان مرحله.
+  const walletCap = maxWalletSpend(walletAvailable, stageRemaining);
   // همان قانون خالص سرور، در فرانت‌اند فقط برای نمایش/اعتبارسنجی: مبلغ نقدی
   // ورودی مستقل است و کیف پول فقط با انتخاب صریح برداشت می‌شود.
-  const settlement = settlementDeclaration({
-    remaining: settlementCashRemainder,
-    walletAvailable: settlementWallet,
+  const declaration = paymentDeclaration({
+    remaining: stageRemaining,
+    walletAvailable,
     requestedWallet: walletAmount.trim() === '' ? 0 : Number(walletAmount),
     declaredCash: amount.trim() === '' ? null : Number(amount),
   });
-  const settlementCash = settlement.ok ? settlement.cashAmount : 0;
-  const settlementWalletShare = settlement.ok ? settlement.walletSpend : 0;
+  const cashAmount = declaration.ok ? declaration.cashAmount : 0;
+  const walletShare = declaration.ok ? declaration.walletSpend : 0;
 
   // فاز ۱۲٫۱۵-ج: تأیید مبلغ از هر محل همان پنجره‌ی مشترک را باز می‌کند.
   if (intent === 'approve_payment') {
@@ -231,16 +250,15 @@ export function ProjectActionDialog({
       router.push(`/panel/pay/?${query.toString()}`);
       return;
     }
-    // فاز ۱۲٫۴۵: در تسویه، مبلغ نقدی «مانده منهای سهم کیف پول» است و صفر
-    // بودنش (پوشش کامل با کیف پول) خطا نیست؛ پس اعتبارسنجی مثبت‌بودن مبلغ
-    // در این مسیر اعمال نمی‌شود و فقط سهم کیف پول در محدودهٔ مجاز بررسی می‌گردد.
-    // فاز ۱۲٫۴۶: فیلد نقدی خالی نباید بی‌صدا به «کل مانده» تبدیل شود.
-    const checked = isSettlement
+    // در هر دو مرحله، مبلغ نقدی «مانده منهای سهم کیف پول» است و صفر بودنش
+    // (پوشش کامل با کیف پول) خطا نیست؛ فقط سهم کیف پول در محدودهٔ مجاز
+    // بررسی می‌گردد. فیلد نقدی خالی نباید بی‌صدا به «کل مانده» تبدیل شود.
+    const checked = isWalletStage
       ? (amount.trim() === ''
           ? { ok: false as const, value: 0, reason: 'مبلغ پرداخت نقدی را وارد کنید' }
-          : settlement.ok
-            ? { ok: true as const, value: settlementCash, reason: null as string | null }
-            : { ok: false as const, value: 0, reason: settlement.reason })
+          : declaration.ok
+            ? { ok: true as const, value: cashAmount, reason: null as string | null }
+            : { ok: false as const, value: 0, reason: declaration.reason })
       : validateAmount(amount);
     if (!checked.ok) {
       setError(checked.reason);
@@ -260,9 +278,9 @@ export function ProjectActionDialog({
           note,
           fileIds,
           clientNonce: createNonce(),
-          // فاز ۱۲٫۴۵: سهم کیف پول همیشه صریح فرستاده می‌شود (حتی صفر) تا
-          // سرور آن را «انتخاب مشتری» بداند و دوباره محاسبه/اعتبارسنجی کند.
-          ...(isSettlement ? { walletAmount: settlementWalletShare } : {}),
+          // سهم کیف پول همیشه صریح فرستاده می‌شود (حتی صفر) تا سرور آن را
+          // «انتخاب مشتری» بداند و دوباره محاسبه/اعتبارسنجی کند.
+          ...(isWalletStage ? { walletAmount: walletShare } : {}),
         };
       } else if (intent === 'approve_payment') {
         if (!action.paymentRequestId) throw new Error('شناسه درخواست پرداخت یافت نشد');
@@ -302,64 +320,40 @@ export function ProjectActionDialog({
     }
   }
 
-  return (
-    <div
-      className="pad-backdrop"
-      role="presentation"
-      onMouseDown={() => {
-        if (!fmOpen) onClose();
-      }}
-    >
-      <div
-        className="pad-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="pad-title"
-        onMouseDown={(event) => event.stopPropagation()}
+  const footer = (
+    <div className="pad-dialog__actions">
+      <Button type="button" variant="ghost" size="sm" onClick={onClose} disabled={busy}>
+        انصراف
+      </Button>
+      {/* صفر بودن مبلغ نقدی هنگام پوشش کامل با کیف پول مانع ثبت نیست؛ فقط
+          مبلغ نامعتبر یا سهم کیف پول خارج از سقف. */}
+      <Button
+        type="submit"
+        form="project-action-form"
+        variant="primary"
+        size="sm"
+        disabled={busy || (isWalletStage ? !declaration.ok : !amount)}
       >
-        <div className="pad-dialog__head">
-          <h2 id="pad-title">{title}</h2>
-          <button
-            type="button"
-            className="pad-dialog__close"
-            onClick={onClose}
-            aria-label="بستن"
-          >
-            <Icon name="x" size={18} />
-          </button>
-        </div>
-        <p className="pad-dialog__hint">
-          {project.code} — {project.name}
-        </p>
-        <form onSubmit={(event) => void submit(event)}>
-          {isSettlement ? (
-            <div className="pad-dialog__breakdown">
-              <div className="pad-dialog__breakdown-row">
-                <span>مبلغ کل سفارش</span>
-                <strong>
-                  <Money value={settlementTotal} />
-                </strong>
-              </div>
-              <div className="pad-dialog__breakdown-row">
-                <span>جمع پرداختی‌های پیشین این سفارش</span>
-                <strong>
-                  <Money value={settlementPaid} />
-                </strong>
-              </div>
-              <div className="pad-dialog__breakdown-row">
-                <span>ماندهٔ قابل تسویه</span>
-                <strong>
-                  <Money value={settlementCashRemainder} />
-                </strong>
-              </div>
-              <div className="pad-dialog__breakdown-row">
-                <span>موجودی کیف پول</span>
-                <strong>
-                  <Money value={settlementWallet} />
-                </strong>
-              </div>
-            </div>
-          ) : null}
+        {busy ? 'در حال ثبت…' : 'ثبت اقدام'}
+      </Button>
+    </div>
+  );
+
+  return (
+    <>
+      <FinancialDialog
+        title={title}
+        subtitle={`${project.code} — ${project.name}`}
+        onClose={onClose}
+        dismissible={!fmOpen}
+        footer={footer}
+        footerLink={(
+          <Link className="fin-dialog__link" href={operationsHref(role, project.id)}>
+            مشاهده سفارش‌گردانی
+          </Link>
+        )}
+      >
+        <form id="project-action-form" onSubmit={(event) => void submit(event)}>
           {intent === 'set_quote' ? (
             <>
               <label className="pad-dialog__label" htmlFor="pad-mode">
@@ -386,11 +380,25 @@ export function ProjectActionDialog({
               </Select>
             </>
           ) : null}
-          {isSettlement ? (
+          {isWalletStage ? (
             <>
-              {/* فاز ۱۲٫۴۶: مبلغ نقدی یک فیلد مستقل و قابل ویرایش است؛ پیش‌فرض
-                  برابر ماندهٔ قابل تسویه، اما کاربر می‌تواند مبلغی که واقعاً
-                  واریز کرده (کمتر یا بیشتر) را وارد کند. */}
+              <div className="pad-dialog__breakdown">
+                <div className="pad-dialog__breakdown-row pad-dialog__breakdown-row--total">
+                  <span>
+                    {paymentStage === 'deposit' ? 'ماندهٔ بیعانه' : 'ماندهٔ قابل تسویه'}
+                  </span>
+                  <strong>
+                    <Money value={stageRemaining} />
+                  </strong>
+                </div>
+                <div className="pad-dialog__breakdown-row">
+                  <span>موجودی آزاد کیف پول</span>
+                  <strong>
+                    <Money value={walletAvailable} />
+                  </strong>
+                </div>
+              </div>
+
               <label className="pad-dialog__label" htmlFor="pad-cash">
                 مبلغ پرداخت نقدی (تومان)
               </label>
@@ -401,10 +409,9 @@ export function ProjectActionDialog({
                 disabled={busy}
               />
               <p className="pad-dialog__field-hint">
-                پیش‌فرض برابر ماندهٔ قابل تسویه است؛ اگر مبلغ دیگری واریز کرده‌اید همان را وارد کنید.
+                پیش‌فرض برابر ماندهٔ همین مرحله است؛ اگر مبلغ دیگری واریز کرده‌اید همان را وارد کنید.
               </p>
 
-              {/* فاز ۱۲٫۴۵/۱۲٫۴۶: سهم کیف پول فقط با انتخاب صریح مشتری؛ پیش‌فرض صفر. */}
               <label className="pad-dialog__label" htmlFor="pad-wallet">
                 برداشت از کیف پول (تومان) — اختیاری
               </label>
@@ -418,16 +425,16 @@ export function ProjectActionDialog({
                 type="button"
                 className="pad-dialog__wallet-fill"
                 onClick={() => {
-                  if (settlementWalletCap <= 0) return;
-                  setWalletAmount(String(settlementWalletCap));
-                  setAmount(String(Math.max(0, settlementCashRemainder - settlementWalletCap)));
+                  if (walletCap <= 0) return;
+                  setWalletAmount(String(walletCap));
+                  setAmount(String(Math.max(0, stageRemaining - walletCap)));
                 }}
-                disabled={busy || settlementWalletCap <= 0}
+                disabled={busy || walletCap <= 0}
               >
                 <Icon name="wallet" size={16} />
                 <span>پرداخت کل مانده از کیف پول</span>
               </button>
-              {settlementWalletCap > 0 && settlementWalletCap < settlementCashRemainder ? (
+              {walletCap > 0 && walletCap < stageRemaining ? (
                 <p className="pad-dialog__field-hint">
                   موجودی کیف پول برای پوشش کل مانده کافی نیست؛ باقی‌مانده به‌صورت نقدی می‌ماند.
                 </p>
@@ -437,31 +444,68 @@ export function ProjectActionDialog({
                 <div className="pad-dialog__breakdown-row">
                   <span>سقف قابل انتخاب از کیف پول</span>
                   <strong>
-                    <Money value={settlementWalletCap} />
+                    <Money value={walletCap} />
                   </strong>
                 </div>
                 <div className="pad-dialog__breakdown-row">
                   <span>جمع اعلام‌شده (نقد + کیف پول)</span>
                   <strong>
-                    <Money value={settlement.ok ? settlement.total : 0} />
+                    <Money value={declaration.ok ? declaration.total : 0} />
                   </strong>
                 </div>
-                {settlement.ok && settlement.surplus > 0 ? (
+                {declaration.ok && declaration.surplus > 0 ? (
                   <p className="pad-dialog__field-hint">
-                    این مبلغ از ماندهٔ سفارش بیشتر است؛ مازاد آن پس از تسویه به کیف پول شما برمی‌گردد.
+                    این مبلغ از ماندهٔ سفارش بیشتر است؛ مازاد آن پس از تأیید مدیر به کیف پول شما برمی‌گردد.
                   </p>
                 ) : null}
-                {settlement.ok && settlement.shortfall > 0 ? (
+                {declaration.ok && declaration.shortfall > 0 ? (
                   <p className="pad-dialog__field-hint">
-                    این مبلغ کمتر از مانده است؛ پس از تأیید مدیر، اعلام تسویهٔ باقی‌مانده لازم می‌شود.
+                    این مبلغ کمتر از مانده است؛ پس از تأیید مدیر، اعلام پرداخت باقی‌مانده لازم می‌شود.
                   </p>
                 ) : null}
               </div>
-              {!settlement.ok ? (
+              {!declaration.ok ? (
                 <p className="pad-dialog__error" role="alert">
-                  {settlement.reason}
+                  {declaration.reason}
                 </p>
               ) : null}
+
+              <DialogDetails summary="جزئیات مالی سفارش">
+                <div className="pad-dialog__breakdown">
+                  <div className="pad-dialog__breakdown-row">
+                    <span>
+                      {paymentStage === 'deposit' ? 'مبلغ موردنیاز بیعانه' : 'مبلغ کل سفارش'}
+                    </span>
+                    <strong>
+                      <Money value={orderTotal} />
+                    </strong>
+                  </div>
+                  <div className="pad-dialog__breakdown-row">
+                    <span>جمع پرداختی‌های پیشین این سفارش</span>
+                    <strong>
+                      <Money value={orderPaid} />
+                    </strong>
+                  </div>
+                  <div className="pad-dialog__breakdown-row">
+                    <span>ماندهٔ قابل پرداخت</span>
+                    <strong>
+                      <Money value={stageRemaining} />
+                    </strong>
+                  </div>
+                  <div className="pad-dialog__breakdown-row">
+                    <span>سهم کیف پول در این اعلام</span>
+                    <strong>
+                      <Money value={walletShare} />
+                    </strong>
+                  </div>
+                  <div className="pad-dialog__breakdown-row">
+                    <span>مبلغ نقدی در این اعلام</span>
+                    <strong>
+                      <Money value={cashAmount} />
+                    </strong>
+                  </div>
+                </div>
+              </DialogDetails>
             </>
           ) : (
             <>
@@ -556,38 +600,14 @@ export function ProjectActionDialog({
               {error}
             </p>
           ) : null}
-          <div className="pad-dialog__actions">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              disabled={busy}
-            >
-              انصراف
-            </Button>
-            {/* فاز ۱۲٫۴۵: صفر بودن مبلغ نقدی در تسویه (پوشش کامل با کیف پول)
-                مانع ثبت نیست؛ فقط مبلغ نامعتبر یا سهم کیف پول خارج از سقف. */}
-            <Button
-              type="submit"
-              variant="primary"
-              size="sm"
-              disabled={busy || (isSettlement ? !settlement.ok : !amount)}
-            >
-              {busy ? 'در حال ثبت…' : 'ثبت اقدام'}
-            </Button>
-          </div>
         </form>
-        <Link className="pad-dialog__link" href={operationsHref(role, project.id)}>
-          مشاهده سفارش‌گردانی
-        </Link>
-      </div>
+      </FinancialDialog>
       <FileManagerModal
         open={fmOpen}
         onClose={() => setFmOpen(false)}
         config={{ role, title: 'مدیریت فایل‌ها' }}
         onSelect={onFilesSelected}
       />
-    </div>
+    </>
   );
 }

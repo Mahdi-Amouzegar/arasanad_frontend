@@ -1107,3 +1107,158 @@
   outline-offset: 3px;
   scroll-margin-block: 90px;
 }
+
+/* ───────────────────────────────────────────────────────────────
+   فاز ۱۲٫۴۹ — پوستهٔ مشترک پنجرههای مالی
+   ریشهٔ مشکل: `.pad-dialog` سقف ارتفاع و چیدمان انعطاف‌پذیر نداشت، پس محتوای
+   بلند از کادر بیرون می‌زد و دکمه‌های پایین از دید خارج می‌شدند. این پوسته
+   سه ناحیهٔ مستقل دارد: سربرگ ثابت، بدنهٔ اسکرول‌شو، فوتر ثابت.
+   ─────────────────────────────────────────────────────────────── */
+.fin-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-3);
+  height: 100dvh;
+  background: rgb(0 0 0 / 45%);
+}
+
+.fin-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  /* `dvh` با نوار آدرس موبایل و کیبورد مجازی سازگار است. */
+  max-height: min(92dvh, 760px);
+  overflow: hidden;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg, 16px);
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 25%);
+}
+
+.fin-dialog__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-4) var(--sp-5);
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-surface);
+}
+
+.fin-dialog__titles {
+  min-width: 0;
+}
+
+.fin-dialog__titles h2 {
+  margin: 0;
+  font-size: var(--fs-section);
+  line-height: 1.5;
+}
+
+.fin-dialog__subtitle {
+  margin: 2px 0 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+}
+
+.fin-dialog__close {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-text-muted);
+  cursor: pointer;
+}
+
+.fin-dialog__close:hover {
+  background: var(--c-surface-sunken);
+  color: var(--c-text);
+}
+
+.fin-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--sp-4) var(--sp-5);
+}
+
+.fin-dialog__footer {
+  flex: 0 0 auto;
+  padding: var(--sp-3) var(--sp-5) calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--c-border);
+  background: var(--c-surface-raised);
+  box-shadow: 0 -6px 18px rgb(0 0 0 / 6%);
+}
+
+.fin-dialog__footer .pad-dialog__actions {
+  margin-top: 0;
+}
+
+/* بخش جزئیات اختیاری: محتوا همیشه رندر می‌ماند تا مقادیر واردشده حفظ شوند. */
+.fin-details {
+  margin: var(--sp-3) 0;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: var(--c-surface-sunken);
+}
+
+.fin-details__summary {
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.fin-details__summary::marker {
+  color: var(--c-primary);
+}
+
+.fin-details__body {
+  padding: 0 var(--sp-3) var(--sp-3);
+}
+
+@media (max-width: 480px) {
+  .fin-backdrop {
+    padding: 0;
+  }
+
+  .fin-dialog {
+    width: 100%;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .fin-dialog__head,
+  .fin-dialog__footer {
+    padding-inline: var(--sp-4);
+  }
+
+  .fin-dialog__body {
+    padding: var(--sp-3) var(--sp-4);
+  }
+}
+
+.fin-dialog__link {
+  display: inline-block;
+  margin-top: var(--sp-2);
+  color: var(--c-primary);
+  font-size: var(--fs-xs);
+  text-decoration: none;
+}
+
+.fin-dialog__link:hover {
+  text-decoration: underline;
+}

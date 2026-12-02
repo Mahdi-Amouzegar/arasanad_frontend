@@ -125,20 +125,20 @@ test('P1245-F04: پنجرهٔ تسویه هر دو وضعیت را پوشش می
     'تشخیص تسویه باید awaiting_final_payment را هم بگیرد',
   );
   // مبلغ نقدی از قانون خالص می‌آید، نه از ورودی آزاد.
-  assert.match(dialog, /settlementDeclaration\(\{/);
-  assert.match(dialog, /const settlementCash = settlement\.ok \? settlement\.cashAmount : 0/);
+  assert.match(dialog, /paymentDeclaration\(\{/);
+  assert.match(dialog, /const cashAmount = declaration\.ok \? declaration\.cashAmount : 0/);
   // صفر بودن مبلغ نقدی مانع ثبت نیست.
   assert.doesNotMatch(dialog, /disabled=\{busy \|\| !amount\}/);
-  assert.match(dialog, /disabled=\{busy \|\| \(isSettlement \? !settlement\.ok : !amount\)\}/);
+  assert.match(dialog, /disabled=\{busy \|\| \(isWalletStage \? !declaration\.ok : !amount\)\}/);
   // اعتبارسنجی مثبت‌بودن مبلغ فقط برای مسیرهای غیرتسویه.
-  assert.match(dialog, /const checked = isSettlement/);
+  assert.match(dialog, /const checked = isWalletStage/);
   // سهم کیف پول همیشه صریح به سرور می‌رود.
-  assert.match(dialog, /walletAmount: settlementWalletShare/);
+  assert.match(dialog, /walletAmount: walletShare/);
   assert.doesNotMatch(dialog, /useWallet/);
   // هیچ محاسبهٔ خودکار «کل موجودی» بدون اقدام کاربر وجود ندارد؛ دکمهٔ صریح
   // «پرداخت کل مانده از کیف پول» (فاز ۱۲٫۴۶) همین کار را با کلیک کاربر می‌کند.
   assert.match(dialog, /پرداخت کل مانده از کیف پول/);
-  assert.match(dialog, /setWalletAmount\(String\(settlementWalletCap\)\)/);
+  assert.match(dialog, /setWalletAmount\(String\(walletCap\)\)/);
 });
 
 test('P1245-F05: اعتبارسنجی مبلغ فقط عدد صحیح مثبت است و در تسویه اعمال نمی‌شود', () => {
