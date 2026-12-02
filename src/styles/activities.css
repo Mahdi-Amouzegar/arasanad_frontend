@@ -783,6 +783,27 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* فاز ۱۲٫۴۸: تفکیک «کل اعلام» به «نقد» و «کیف پول» باید در یک نگاه دیده شود. */
+.pad-dialog__breakdown-row--total {
+  border-bottom: 1px dashed var(--c-border);
+  padding-bottom: var(--sp-2);
+  margin-bottom: var(--sp-1);
+  font-weight: 600;
+}
+
+.pad-dialog__breakdown-row--cash strong {
+  color: var(--c-primary);
+}
+
+.pad-dialog__field-hint--cash {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-2);
+  margin-top: var(--sp-2);
+  color: var(--c-text);
+}
+
 .pad-dialog__wallet-option {
   cursor: pointer;
   border-top: 1px dashed var(--c-border);

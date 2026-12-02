@@ -13,7 +13,13 @@
  *  - «عدم تأیید» اعلام را رد می‌کند و اختیاراً مبلغ واقعیِ دریافت‌شده را
  *    به‌عنوان یک دریافت جزئی مستقل ثبت می‌کند؛ مبلغ تأییدنشده هرگز اعتبار
  *    نمی‌سازد.
- * هیچ محاسبهٔ مالی تازه‌ای در این مسیر ساخته نمی‌شود؛ فقط قانون خالص
+ *
+ * فاز ۱۲٫۴۸: تفکیک صریح «مبلغ کل اعلام‌شده» به دو جزء مستقل:
+ *  - مبلغ واریز نقدی ادعاشده (`payment_requests.declared_amount`)، همان
+ *    مبلغی که مدیر باید در حساب بانکی جست‌وجو کند؛
+ *  - سهم کیف پول سفارش‌دهنده (`payment_requests.metadata_json.walletReserved`).
+ * هر دو عدد از سرور می‌آیند و کل اعلام از جمع همان دو ساخته می‌شود؛ هیچ
+ * محاسبهٔ مالی تازه‌ای در این مسیر ساخته نمی‌شود و فقط قانون خالص
  * `decisionAmount` برای پیش‌اعتبارسنجی و نمایش به کار می‌رود.
  */
 
@@ -48,7 +54,7 @@ export interface PaymentDecisionContext {
 
 export interface ApprovePaymentDialogProps {
   paymentRequestId: string;
-  /** مبلغ اعلام‌شده توسط سفارش‌دهنده — پیش‌فرض قابل ویرایش است. */
+  /** مبلغ نقدی اعلام‌شده توسط سفارش‌دهنده (`declared_amount`) — پیش‌فرض قابل ویرایش. */
   defaultAmount: number;
   projectId: string;
   role: 'admin' | 'customer';
@@ -72,7 +78,10 @@ export function ApprovePaymentDialog({
 }: ApprovePaymentDialogProps) {
   const { authedRequest } = useAuth();
   const { showToast } = useAlert();
-  const declared = Math.max(0, Math.floor(Number(defaultAmount ?? 0)));
+  // `defaultAmount` همان «مبلغ نقدی اعلام‌شده» است (`payment_requests.declared_amount`)؛
+  // سهم کیف پول جداگانه در `context.walletShare` می‌آید. کل اعلام = نقد + کیف پول،
+  // دقیقاً همان تعریفی که بک‌اند در `settlementDeclaration.total` به کار می‌برد.
+  const declaredCash = Math.max(0, Math.floor(Number(defaultAmount ?? 0)));
   const [decision, setDecision] = useState<Decision>('approve');
   const [amount, setAmount] = useState(String(defaultAmount || ''));
   // فاز ۱۲٫۴۷: مبلغی که مدیر واقعاً دریافت کرده، در حالت «عدم تأیید».
@@ -87,6 +96,8 @@ export function ApprovePaymentDialog({
   const required = Math.max(0, Math.floor(Number(context?.requiredAmount ?? 0)));
   const approvedSoFar = Math.max(0, Math.floor(Number(context?.approvedSoFar ?? 0)));
   const walletShare = Math.max(0, Math.floor(Number(context?.walletShare ?? 0)));
+  // کل اعلام‌شده از جمع دو مقدار سروری ساخته می‌شود، نه از یک عدد ورودی کاربر.
+  const declaredTotal = declaredCash + walletShare;
   const remainingBefore = Math.max(
     0,
     Math.floor(Number(context?.remaining ?? Math.max(0, required - approvedSoFar))),
@@ -94,11 +105,12 @@ export function ApprovePaymentDialog({
   const hasContext = Boolean(
     context && (context.requiredAmount !== undefined || context.remaining !== undefined),
   );
+  const hasBreakdown = hasContext || declaredCash > 0 || walletShare > 0;
 
   const approvedNow = amount.trim() === '' ? 0 : Number(amount);
   const coveredNow = (Number.isFinite(approvedNow) ? approvedNow : 0) + walletShare;
   const remainingAfterApprove = Math.max(0, remainingBefore - coveredNow);
-  const receiptCheck = decisionAmount({ declared, value: received, allowZero: true });
+  const receiptCheck = decisionAmount({ declared: declaredCash, value: received, allowZero: true });
   const remainingAfterReceipt = receiptCheck.ok
     ? Math.max(0, remainingBefore - receiptCheck.amount)
     : remainingBefore;
@@ -179,6 +191,9 @@ export function ApprovePaymentDialog({
     }
   }
 
+  const walletNote = walletShare > 0
+    ? ' سهم کیف پول سفارش‌دهنده آزاد می‌شود و هیچ مبلغی از کیف پول قطعی کسر نمی‌شود.'
+    : '';
   const outcome = decision === 'approve'
     ? (hasContext && remainingBefore > 0
         ? (remainingAfterApprove === 0
@@ -186,8 +201,8 @@ export function ApprovePaymentDialog({
             : 'پس از این تأیید، سفارش در انتظار اعلام واریز مانده می‌ماند.')
         : null)
     : (receiptCheck.ok && receiptCheck.amount > 0
-        ? 'اعلام فعلی رد می‌شود و مبلغ دریافت‌شده به‌عنوان دریافت جزئی مستقل در حساب واسط ثبت می‌شود.'
-        : 'اعلام فعلی رد می‌شود، هیچ مبلغی ثبت نمی‌شود و سفارش برای اعلام دوباره باز می‌شود.');
+        ? `اعلام فعلی رد می‌شود و مبلغ دریافت‌شده به‌عنوان دریافت جزئی مستقل در حساب واسط ثبت می‌شود.${walletNote}`
+        : `اعلام فعلی رد می‌شود، هیچ مبلغی ثبت نمی‌شود و سفارش برای اعلام دوباره باز می‌شود.${walletNote}`);
 
   return (
     <div
@@ -217,39 +232,54 @@ export function ApprovePaymentDialog({
         </div>
         <p className="pad-dialog__hint">
           {decision === 'approve'
-            ? 'فقط مبلغی را تأیید کنید که واقعاً دریافت شده است؛ پیش‌فرض همان مبلغ اعلامی سفارش‌دهنده است.'
-            : 'اعلام فعلی تأیید نمی‌شود. اگر بخشی از وجه را واقعاً دریافت کرده‌اید، همان مبلغ را وارد کنید تا به‌عنوان دریافت جزئی مستقل ثبت شود.'}
+            ? 'فقط مبلغی را تأیید کنید که واقعاً دریافت شده است؛ پیش‌فرض همان مبلغ نقدی اعلام‌شده است و سهم کیف پول جدا از آن تسویه می‌شود.'
+            : 'اعلام فعلی تأیید نمی‌شود. اگر بخشی از وجه نقد را واقعاً دریافت کرده‌اید، همان مبلغ را وارد کنید تا به‌عنوان دریافت جزئی مستقل ثبت شود.'}
         </p>
 
-        {hasContext ? (
+        {hasBreakdown ? (
           <div className="pad-dialog__breakdown">
-            <div className="pad-dialog__breakdown-row">
-              <span>مبلغ موردنیاز این مرحله</span>
-              <strong><Money value={required} /></strong>
+            {hasContext ? (
+              <>
+                <div className="pad-dialog__breakdown-row">
+                  <span>مبلغ موردنیاز این مرحله</span>
+                  <strong><Money value={required} /></strong>
+                </div>
+                <div className="pad-dialog__breakdown-row">
+                  <span>جمع تأییدشده تا این لحظه</span>
+                  <strong><Money value={approvedSoFar} /></strong>
+                </div>
+              </>
+            ) : null}
+            <div className="pad-dialog__breakdown-row pad-dialog__breakdown-row--total">
+              <span>مبلغ کل اعلام‌شده</span>
+              <strong><Money value={declaredTotal} /></strong>
             </div>
             <div className="pad-dialog__breakdown-row">
-              <span>جمع تأییدشده تا این لحظه</span>
-              <strong><Money value={approvedSoFar} /></strong>
-            </div>
-            <div className="pad-dialog__breakdown-row">
-              <span>مبلغ اعلامی سفارش‌دهنده</span>
-              <strong><Money value={declared} /></strong>
-            </div>
-            <div className="pad-dialog__breakdown-row">
-              <span>سهم کیف پول رزروشده</span>
+              <span>سهم کیف پول سفارش‌دهنده</span>
               <strong><Money value={walletShare} /></strong>
             </div>
-            <div className="pad-dialog__breakdown-row">
-              <span>ماندهٔ قابل پرداخت</span>
-              <strong><Money value={remainingBefore} /></strong>
+            <div className="pad-dialog__breakdown-row pad-dialog__breakdown-row--cash">
+              <span>مبلغ واریز نقدی ادعاشده</span>
+              <strong><Money value={declaredCash} /></strong>
             </div>
+            <p className="pad-dialog__field-hint pad-dialog__field-hint--cash">
+              در حساب بانکی، مبلغ <Money value={declaredCash} /> را جست‌وجو کنید؛ نه مبلغ کل
+              اعلام‌شده (<Money value={declaredTotal} />). سهم کیف پول جداگانه و بدون واریز
+              بانکی تسویه می‌شود.
+            </p>
+            {hasContext ? (
+              <div className="pad-dialog__breakdown-row">
+                <span>ماندهٔ قابل پرداخت</span>
+                <strong><Money value={remainingBefore} /></strong>
+              </div>
+            ) : null}
           </div>
         ) : null}
 
         {decision === 'approve' ? (
           <form onSubmit={(event) => void submit(event)}>
             <label className="pad-dialog__label" htmlFor="approve-amount">
-              مبلغ تأییدشده (تومان)
+              مبلغ نقدی تأییدشده (تومان)
             </label>
             <AmountInput
               id="approve-amount"
@@ -258,14 +288,14 @@ export function ApprovePaymentDialog({
               disabled={busy}
               required
             />
-            {declared > 0 ? (
+            {declaredCash > 0 ? (
               <p className="pad-dialog__field-hint">
-                {approvedNow > declared
-                  ? 'این مبلغ از اعلام سفارش‌دهنده بیشتر است؛ مازاد تأییدشده در تسویه به کیف پول برمی‌گردد.'
+                {approvedNow > declaredCash
+                  ? 'این مبلغ از مبلغ نقدی اعلام‌شده بیشتر است؛ مازاد تأییدشده در تسویه به کیف پول برمی‌گردد.'
                   : (
                     <>
-                      مبلغ اعلامی سفارش‌دهنده <Money value={declared} /> است؛ اگر رسید بانکی
-                      مبلغ بیشتری نشان می‌دهد، همان مبلغ واقعی را ثبت کنید.
+                      این فیلد فقط وجه نقد است؛ مبلغ نقدی اعلامی <Money value={declaredCash} /> است.
+                      اگر رسید بانکی مبلغ بیشتری نشان می‌دهد، همان مبلغ واقعی را ثبت کنید.
                     </>
                   )}
               </p>
@@ -349,9 +379,16 @@ export function ApprovePaymentDialog({
               disabled={busy}
             />
             <p className="pad-dialog__field-hint">
-              اگر هیچ مبلغی دریافت نشده، صفر را بگذارید. این مبلغ حداکثر تا مبلغ اعلامی است و
-              به‌صورت دریافت جزئی مستقل ثبت می‌شود.
+              اگر هیچ مبلغی دریافت نشده، صفر را بگذارید. این مبلغ حداکثر تا مبلغ نقدی اعلامی
+              (<Money value={declaredCash} />) است و به‌صورت دریافت جزئی مستقل ثبت می‌شود.
             </p>
+            {walletShare > 0 ? (
+              <p className="pad-dialog__field-hint pad-dialog__field-hint--cash">
+                سهم کیف پول سفارش‌دهنده (<Money value={walletShare} />) فقط رزرو شده است؛ با ثبت
+                این عدم تأیید آزاد می‌شود و به موجودی قابل‌استفادهٔ کیف پول برمی‌گردد. هیچ مبلغی
+                از کیف پول قطعی کسر نمی‌شود.
+              </p>
+            ) : null}
             {hasContext ? (
               <div className="pad-dialog__breakdown">
                 <div className="pad-dialog__breakdown-row">
