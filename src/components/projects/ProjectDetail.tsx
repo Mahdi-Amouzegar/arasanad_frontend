@@ -1236,19 +1236,25 @@ export function ProjectDetail() {
         <CardHeader title="یادداشت‌ها" />
         <CardBody>
           {!isCancelled ? (
-            <form className="prj-note-form" onSubmit={submitNote}>
-              <FormField label="یادداشت تازه" htmlFor="prj-note">
-                <Textarea
-                  id="prj-note"
-                  rows={2}
-                  value={note}
-                  onChange={(event) => setNote(event.target.value)}
-                />
-              </FormField>
-              <Button type="submit" variant="outline" size="sm" loading={busy}>
-                افزودن یادداشت
-              </Button>
-            </form>
+            // فاز ۱۲٫۵۳: فرم یادداشت کم‌تکرار است و همیشه باز بودنش صفحه را شلوغ
+            // می‌کرد. با `<details>` جمع می‌شود؛ محتوا همیشه رندر می‌ماند تا متن
+            // نوشته‌شده با باز/بسته کردن از بین نرود.
+            <details className="prj-note-composer">
+              <summary>افزودن یادداشت</summary>
+              <form className="prj-note-form" onSubmit={submitNote}>
+                <FormField label="یادداشت تازه" htmlFor="prj-note">
+                  <Textarea
+                    id="prj-note"
+                    rows={2}
+                    value={note}
+                    onChange={(event) => setNote(event.target.value)}
+                  />
+                </FormField>
+                <Button type="submit" variant="outline" size="sm" loading={busy}>
+                  افزودن یادداشت
+                </Button>
+              </form>
+            </details>
           ) : null}
 
           {notes.length === 0 ? (
