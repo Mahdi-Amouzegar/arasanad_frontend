@@ -11,6 +11,8 @@ interface ManualTransitionDialogProps {
   projectId: string;
   currentStatus: string;
   reason: string;
+  /** پیش‌تنظیم «انتقال به اجرا بدون دریافت بیعانه». */
+  presetSkipDeposit?: boolean;
   api: ProjectsApi;
   onClose: () => void;
   onDone: () => void;
@@ -26,7 +28,7 @@ const SKIPPABLE_STAGES: ReadonlyArray<{ id: string; label: string }> = [
  * تمام قواعد مجازبودن مقصد و پیششرطها در بک‌اند دوباره بررسی می‌شود.
  */
 export function ManualTransitionDialog({
-  open, projectId, currentStatus, reason, api, onClose, onDone,
+  open, projectId, currentStatus, reason, presetSkipDeposit = false, api, onClose, onDone,
 }: ManualTransitionDialogProps) {
   const [view, setView] = useState<ProjectWorkflowView | null>(null);
   const [target, setTarget] = useState('');
@@ -41,8 +43,8 @@ export function ManualTransitionDialog({
     let alive = true;
     setError(null);
     setView(null);
-    setTarget('');
-    setSkipped([]);
+    setTarget(presetSkipDeposit ? 'in_progress' : '');
+    setSkipped(presetSkipDeposit ? ['deposit', 'deposit_confirmation'] : []);
     setNote('');
     setConfirm(false);
     api.getWorkflow(projectId)

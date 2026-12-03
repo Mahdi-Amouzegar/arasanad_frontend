@@ -17,6 +17,7 @@ import type { TimelineStep } from '@/components/ui/Timeline';
 import type { StepTarget } from '@/lib/order-workflow';
 import { CancelSettlementDialog } from './CancelSettlementDialog';
 import { ManualTransitionDialog } from './ManualTransitionDialog';
+import { ProjectStatusManager } from './ProjectStatusManager';
 import { CopyableCode } from './CopyableCode';
 import { ProjectActionDialog } from './ProjectActionDialog';
 import {
@@ -123,6 +124,8 @@ export function ProjectDetail() {
   /** فاز ۱۳: پنجرههای تقسیم وجه لغو و انتقال دستی مدیر. */
   const [cancelSplitOpen, setCancelSplitOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
+  /** پیش‌تنظیم «انتقال به اجرا بدون بیعانه» برای پنجرهٔ انتقال دستی. */
+  const [skipDepositPreset, setSkipDepositPreset] = useState(false);
 
   /* ── فاز ۸: فایل‌های اولیه، لینک‌ها و تحویل‌ها ── */
   const [initialFiles, setInitialFiles] = useState<FileItem[]>([]);
@@ -1161,17 +1164,21 @@ export function ProjectDetail() {
                 </form>
               )}
 
-              {/* فاز ۱۳: انتقال دستی با پیششرط، مراحل ردشده و تأیید ثانویه. */}
-              <div className="prj-actions">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => setManualOpen(true)}
-                >
-                  انتقال دستی مراحل
-                </Button>
-              </div>
+              {/* فاز ۱۲٫۵۳: کارت یکپارچهٔ مدیریت وضعیت (تغییر وضعیت، عبور از بیعانه، لغو). */}
+              <ProjectStatusManager
+                project={project}
+                allowedTransitions={allowedTransitions}
+                busy={busy}
+                onManualTransition={() => {
+                  setSkipDepositPreset(false);
+                  setManualOpen(true);
+                }}
+                onSkipDeposit={() => {
+                  setSkipDepositPreset(true);
+                  setManualOpen(true);
+                }}
+                onCancel={() => setCancelSplitOpen(true)}
+              />
 
               <form className="prj-actions" onSubmit={submitStatus}>
                 <FormField label="تغییر وضعیت" htmlFor="prj-next-status">
@@ -1342,8 +1349,12 @@ export function ProjectDetail() {
             projectId={id}
             currentStatus={project.status}
             reason={reason.trim()}
+            presetSkipDeposit={skipDepositPreset}
             api={api}
-            onClose={() => setManualOpen(false)}
+            onClose={() => {
+              setManualOpen(false);
+              setSkipDepositPreset(false);
+            }}
             onDone={() => {
               setManualOpen(false);
               void load();

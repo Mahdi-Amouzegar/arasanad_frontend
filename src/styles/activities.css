@@ -1299,3 +1299,28 @@
   .fin-verdict--warn { color: #e5c07b; }
   .fin-verdict--bad { color: #f2a6a1; }
 }
+
+/* فاز ۱۲٫۵۳ — کارت مدیریت وضعیت سفارش (مدیر) */
+.prj-status-manager {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.prj-status-manager__current {
+  margin: 0;
+  font-size: var(--fs-body);
+}
+
+.prj-status-manager__current strong {
+  color: var(--c-primary);
+}
+
+.prj-status-manager__allowed {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-md);
+  background: var(--c-surface-sunken);
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
