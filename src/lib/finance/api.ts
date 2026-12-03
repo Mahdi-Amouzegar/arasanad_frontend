@@ -119,9 +119,23 @@ export interface RefundRequestView {
   decidedAt: string | null;
 }
 
+/** فاز ۱۲٫۵۱: خلاصهٔ ممیزی دفتر تخصیص که همراه تطبیق برمی‌گردد. */
+export interface ReconciliationAuditSummary {
+  projects: number;
+  balancedProjects: number;
+  legacyProjects: number;
+  imbalancedProjects: number;
+  unverifiedProjects: number;
+  findings: number;
+  bySeverity: Record<string, number>;
+}
+
 export interface ReconciliationView {
   totals: Record<string, number>;
   equation: Record<string, unknown>;
+  /** فاز ۱۲٫۵۱: «balanced» فقط وقتی صادر می‌شود که دفتر تخصیص هم اثبات‌پذیر باشد. */
+  verdict?: 'balanced' | 'imbalanced' | 'unverified';
+  audit?: ReconciliationAuditSummary;
   projects: ReconciliationProject[];
   serverTime: string;
 }

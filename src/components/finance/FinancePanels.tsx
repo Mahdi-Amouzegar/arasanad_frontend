@@ -384,6 +384,20 @@ export function AdminReconciliationPanel() {
   );
 }
 
+/** فاز ۱۲٫۵۱: برچسب و رنگ وضعیت اثبات‌شدهٔ تراز. */
+function verdictLabel(verdict: ReconciliationView['verdict']): string {
+  if (verdict === 'balanced') return 'تراز اثبات‌شده';
+  if (verdict === 'imbalanced') return 'ناسازگاری مالی — نیازمند بررسی';
+  if (verdict === 'unverified') return 'اثبات‌نشده — دادهٔ تاریخی یا ناقص';
+  return 'وضعیت نامشخص';
+}
+
+function verdictTone(verdict: ReconciliationView['verdict']): 'ok' | 'warn' | 'bad' {
+  if (verdict === 'balanced') return 'ok';
+  if (verdict === 'imbalanced') return 'bad';
+  return 'warn';
+}
+
 function ReconciliationCard() {
   const api = useFinanceApi();
   const [view, setView] = useState<ReconciliationView | null>(null);
@@ -409,6 +423,19 @@ function ReconciliationCard() {
               {Object.entries(view.totals).map(([key, value]) => (
                 <div key={key}><span>{financeStatLabel(key)}</span><strong><Money value={Number(value)} /></strong></div>
               ))}
+            </div>
+            {/* فاز ۱۲٫۵۱: «تراز» تنها وقتی سبز است که دفتر تخصیص هم اثبات‌پذیر باشد. */}
+            <div className={`fin-verdict fin-verdict--${verdictTone(view.verdict)}`}>
+              <strong>{verdictLabel(view.verdict)}</strong>
+              {view.audit ? (
+                <span>
+                  {`سفارش‌ها: ${view.audit.projects} — سالم: ${view.audit.balancedProjects}`
+                    + ` — تاریخی: ${view.audit.legacyProjects}`
+                    + ` — ناسازگار: ${view.audit.imbalancedProjects}`
+                    + ` — اثبات‌نشده: ${view.audit.unverifiedProjects}`
+                    + ` — یافته‌ها: ${view.audit.findings}`}
+                </span>
+              ) : null}
             </div>
             <p className="prj-note">
               معادله بنیادی: {view.equation.balanced === true ? 'تراز' : 'نیازمند بررسی'}

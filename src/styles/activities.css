@@ -1262,3 +1262,40 @@
 .fin-dialog__link:hover {
   text-decoration: underline;
 }
+
+/* فاز ۱۲٫۵۱ — نشانگر وضعیت اثبات‌شدهٔ تراز مالی */
+.fin-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin: var(--sp-2) 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--c-border);
+  font-size: var(--fs-sm);
+}
+
+.fin-verdict--ok {
+  border-color: #1a7f4b;
+  background: rgb(26 127 75 / 10%);
+  color: #14663c;
+}
+
+.fin-verdict--warn {
+  border-color: #b07d18;
+  background: rgb(176 125 24 / 12%);
+  color: #7a5610;
+}
+
+.fin-verdict--bad {
+  border-color: #b3261e;
+  background: rgb(179 38 30 / 12%);
+  color: #8c1d18;
+}
+
+@media (prefers-color-scheme: dark) {
+  .fin-verdict--ok { color: #7fd1a3; }
+  .fin-verdict--warn { color: #e5c07b; }
+  .fin-verdict--bad { color: #f2a6a1; }
+}
