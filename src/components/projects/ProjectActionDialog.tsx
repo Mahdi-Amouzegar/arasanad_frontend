@@ -11,7 +11,7 @@
  *    استفاده می‌کنند و فقط «مانده» و متن‌ها تفاوت دارند.
  */
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/account';
@@ -138,6 +138,10 @@ export function ProjectActionDialog({
   const [fmOpen, setFmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // فاز ۱۲٫۵۱ (تکمیلی): یک کلید idempotency برای هر تلاشِ همین پنجره. اگر
+  // پاسخ شبکه گم شود و کاربر دوباره بزند، همان کلید می‌رود و سرور همان
+  // پرداخت قبلی را برمی‌گرداند؛ پرداخت دوم ساخته نمی‌شود.
+  const submitNonce = useRef<string | null>(null);
 
   const title = useMemo(
     () =>
@@ -270,14 +274,16 @@ export function ProjectActionDialog({
     setError(null);
     try {
       let path = '';
-      let body: Record<string, unknown> = { amount: checked.value };
+      if (!submitNonce.current) submitNonce.current = createNonce();
+      const clientNonce = submitNonce.current;
+      let body: Record<string, unknown> = { amount: checked.value, clientNonce };
       if (intent === 'declare_payment') {
         path = `/projects/${encodeURIComponent(project.id)}/payment-requests`;
         body = {
           amount: checked.value,
           note,
           fileIds,
-          clientNonce: createNonce(),
+          clientNonce,
           // سهم کیف پول همیشه صریح فرستاده می‌شود (حتی صفر) تا سرور آن را
           // «انتخاب مشتری» بداند و دوباره محاسبه/اعتبارسنجی کند.
           ...(isWalletStage ? { walletAmount: walletShare } : {}),
@@ -304,6 +310,8 @@ export function ProjectActionDialog({
         throw new Error('اقدام ناشناخته است');
       }
       await authedRequest(path, { method: 'POST', body });
+      // تلاش موفق پایان یافت؛ تلاش بعدی (پنجرهٔ تازه) کلید تازه می‌گیرد.
+      submitNonce.current = null;
       showToast({
         type: 'success',
         title,
