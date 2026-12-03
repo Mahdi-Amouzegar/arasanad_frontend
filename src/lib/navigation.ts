@@ -59,6 +59,7 @@ export const ADMIN_NAV: NavGroup[] = [
       { href: '/admin/wallets', label: 'کیف پول‌ها', icon: 'wallet' },
       { href: '/admin/refunds', label: 'برگشت وجه', icon: 'bank' },
       { href: '/admin/reconciliation', label: 'گزارش مغایرت', icon: 'receipt' },
+      { href: '/admin/reports', label: 'گزارش‌های مالی', icon: 'receipt' },
     ],
   },
   {

@@ -130,6 +130,62 @@ export interface ReconciliationAuditSummary {
   bySeverity: Record<string, number>;
 }
 
+/* فاز ۱۲٫۵۳ — انواع گزارش‌های مالی سرور (منبع حقیقت: /admin/reports/*) */
+export interface ReportOrderSummary {
+  projectId: string;
+  code: string;
+  name: string;
+  status: string;
+  customerId: string;
+  createdAt: string;
+  orderValue: number;
+  escrowIn: number;
+  walletReturned: number;
+  revenueSettled: number;
+  effectivePaid: number;
+  openBalance: number;
+  pendingDeclared: number;
+  pendingWallet: number;
+  pendingTotal: number;
+  rejectedDeclared: number;
+  deliveryCount: number;
+  dataQuality: 'verified' | 'legacy' | 'inconsistent';
+}
+
+export interface ReportCustomerSummary {
+  customerId: string;
+  displayName: string;
+  orders: number;
+  activeOrders: number;
+  completedOrders: number;
+  cancelledOrders: number;
+  orderValue: number;
+  effectivePaid: number;
+  openBalance: number;
+  pendingDeclared: number;
+  walletAvailable: number;
+  walletReserved: number;
+  lastActivityAt: string | null;
+}
+
+export interface ReportLedgerRow {
+  at: string;
+  kind: string;
+  stage: string | null;
+  declared: number;
+  approved: number;
+  escrowAllocated: number;
+  walletReturned: number;
+  status: string;
+  referenceId: string | null;
+  remainingAfter: number;
+}
+
+export interface ReportLedger {
+  summary: ReportOrderSummary;
+  rows: ReportLedgerRow[];
+}
+
 export interface ReconciliationView {
   totals: Record<string, number>;
   equation: Record<string, unknown>;
@@ -155,6 +211,9 @@ export interface FinanceApi {
   adminWallets(): Promise<{ wallets: WalletRow[]; serverTime: string }>;
   adminRefunds(): Promise<{ refunds: RefundRequestView[]; serverTime: string }>;
   reconciliation(): Promise<ReconciliationView>;
+  reportCustomers(): Promise<ReportCustomerSummary[]>;
+  reportCustomer(id: string): Promise<{ summary: ReportCustomerSummary; orders: ReportOrderSummary[] }>;
+  reportLedger(projectId: string): Promise<ReportLedger>;
   adminFinanceOverview(): Promise<FinanceOverview>;
   paymentConfig(): Promise<PaymentConfig>;
   createPaymentIntent(input: {
@@ -262,6 +321,20 @@ export function createFinanceApi(request: AuthedRequest): FinanceApi {
         refunds: Array.isArray(data.refunds) ? data.refunds : [],
         serverTime: data.serverTime,
       };
+    },
+    async reportCustomers() {
+      const data = await request<{ customers: ReportCustomerSummary[] }>('/admin/reports/customers');
+      return Array.isArray(data.customers) ? data.customers : [];
+    },
+    async reportCustomer(id) {
+      const data = await request<{ summary: ReportCustomerSummary; orders: ReportOrderSummary[] }>(
+        `/admin/reports/customers/${encodeURIComponent(id)}`,
+      );
+      return { summary: data.summary, orders: Array.isArray(data.orders) ? data.orders : [] };
+    },
+    async reportLedger(projectId) {
+      const data = await request<ReportLedger>(`/admin/reports/projects/${encodeURIComponent(projectId)}/ledger`);
+      return { summary: data.summary, rows: Array.isArray(data.rows) ? data.rows : [] };
     },
     async reconciliation() {
       const data = await request<ReconciliationView>('/admin/reconciliation');

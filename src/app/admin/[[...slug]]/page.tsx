@@ -9,6 +9,7 @@ import { AdminChat } from '@/components/admin/AdminChat';
 import { AdminFiles } from '@/components/admin/AdminFiles';
 import { ProjectOperations } from '@/components/activities/ProjectOperations';
 import { AdminPaymentsPanel, AdminWalletsPanel, AdminRefundsPanel, AdminReconciliationPanel } from '@/components/finance/FinancePanels';
+import { AdminReportsPanel } from '@/components/finance/AdminReportsPanel';
 import { RevisionPolicySettings } from '@/components/delivery/RevisionPolicySettings';
 import { PricingSettings } from '@/components/admin/PricingSettings';
 import { DangerZone } from '@/components/admin/DangerZone';
@@ -115,6 +116,9 @@ export default async function AdminPage({ params }: { params: Promise<{ slug?: s
   }
   if (href === '/admin/reconciliation') {
     return shell(info.title, null, <AdminReconciliationPanel />);
+  }
+  if (href === '/admin/reports') {
+    return shell(info.title, null, <AdminReportsPanel />);
   }
 
   if (href === '/admin/orders' || href === '/admin/projects') {
