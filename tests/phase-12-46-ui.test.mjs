@@ -14,7 +14,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => readFileSync(path.join(root, 'src', relative), 'utf8');
 const component = (name) => read(`components/projects/${name}`);
 
-const outDir = path.join(root, '.test-build', 'workflow');
+// فاز ۱۲٫۵۳: مسیر خروجی مستقل برای هر فایل تست؛ پیشتر هر دو فایل روی
+// `.test-build/workflow` مشترک کامپایل و بازنویسی می‌کردند و در اجرای موازی
+// خروجی نیمه‌کاره/ناهمزمان باعث `buildOrderWorkflow is not a function` می‌شد.
+const outDir = path.join(root, '.test-build', 'workflow-1246');
 mkdirSync(outDir, { recursive: true });
 writeFileSync(path.join(outDir, 'package.json'), JSON.stringify({ type: 'module' }));
 execFileSync(
@@ -25,7 +28,7 @@ execFileSync(
     '--jsx', 'react-jsx',
     '--module', 'esnext', '--moduleResolution', 'bundler',
     '--target', 'ES2022', '--strict', '--skipLibCheck',
-    '--rootDir', 'src', '--outDir', '.test-build/workflow',
+    '--rootDir', 'src', '--outDir', '.test-build/workflow-1246',
   ],
   { cwd: root, stdio: 'pipe' },
 );
