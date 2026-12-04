@@ -157,7 +157,7 @@ test('U-03-F8: جدول جامع سفارشات با مرتب‌سازی، فی�
   for (const key of ['customer', 'name', 'service', 'pages', 'status', 'created', 'delivery', 'finance']) {
     assert.ok(orders.includes(`key: '${key}'`), `ستون ${key} وجود ندارد`);
   }
-  assert.ok(orders.includes('sortValue:'), 'مرتب‌سازی ستونها نیست');
+  assert.ok(orders.includes('sortValue:'), 'مرتب‌سازی ستون‌ها نیست');
   assert.ok(orders.includes('filter: {'), 'فیلتر وضعیت نیست');
   assert.ok(orders.includes('/projects/${encodeURIComponent(project.id)}/finance'), 'پنجرهٔ مالی به API وصل نیست');
   assert.ok(orders.includes('openChat('), 'منوی گفتگو وجود ندارد');
