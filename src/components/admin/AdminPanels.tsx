@@ -14,6 +14,7 @@ import { useAlert } from '@/components/ui/AlertProvider';
 import { Button } from '@/components/ui/Button';
 import { ShowMoreButton, useVisibleSlice } from '@/components/ui/ShowMore';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { CurrencySettingsPanel } from './CurrencySettingsPanel';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
 import { Input, Select, Textarea } from '@/components/ui/Field';
@@ -680,6 +681,7 @@ export function AdminSettings() {
   return (
     <div className="prj-stack">
       {error ? <ErrorBar message={error} retry={() => window.location.reload()} /> : null}
+      <CurrencySettingsPanel />
       <form onSubmit={(event) => void save(event)} className="prj-stack">
         <Card>
           <CardHeader title="اطلاعات سایت و تماس" />
