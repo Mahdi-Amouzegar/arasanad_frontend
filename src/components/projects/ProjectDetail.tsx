@@ -37,7 +37,7 @@ import {
 import { serverNow } from '@/lib/connectivity/index.mjs';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
-import { FormField, Input, Select, Textarea } from '@/components/ui/Field';
+import { FormField, Input, Textarea } from '@/components/ui/Field';
 import { AmountInput } from '@/components/ui/AmountInput';
 import { Icon } from '@/components/ui/Icon';
 import { JalaliDate, RelativeTime } from '@/components/ui/JalaliDate';
@@ -120,7 +120,6 @@ export function ProjectDetail() {
   const [quoteRate, setQuoteRate] = useState('');
   const [quoteDeposit, setQuoteDeposit] = useState('');
   const [reason, setReason] = useState('');
-  const [nextStatus, setNextStatus] = useState('');
   /** فاز ۱۳: پنجرههای تقسیم وجه لغو و انتقال دستی مدیر. */
   const [cancelSplitOpen, setCancelSplitOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
@@ -241,7 +240,6 @@ export function ProjectDetail() {
           ? '1'
           : String(data.project.finalPages ?? data.project.sourcePageCount ?? 1),
       );
-      setNextStatus('');
       await loadFiles();
     } catch (caught) {
       setError(errorText(caught, 'سفارش یافت نشد یا دسترسی به آن ندارید'));
@@ -322,16 +320,6 @@ export function ProjectDetail() {
       'تعیین نرخ',
       () => api.submitQuote(id, rate, reason.trim(), deposit),
       'نرخ و مبلغ بیعانه ثبت شد',
-    );
-  }
-
-  function submitStatus(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!nextStatus) return;
-    void run(
-      'تغییر وضعیت',
-      () => api.changeStatus(id, nextStatus, reason.trim()),
-      'وضعیت به‌روز شد',
     );
   }
 
@@ -772,6 +760,26 @@ export function ProjectDetail() {
         onStepAction={handleTimelineStepAction}
       />
 
+      {/* فاز ۱۲٫۵۳: کارت مستقل «مدیریت وضعیت سفارش» بلافاصله پس از Timeline.
+          قبلاً داخل کارت «اقدامات» تو‌در‌تو رندر می‌شد و در کنارش یک فرم تکراری
+          «تغییر وضعیت» هم وجود داشت؛ هر دو اصلاح شدند. */}
+      {isAdmin && !isCancelled ? (
+        <ProjectStatusManager
+          project={project}
+          allowedTransitions={allowedTransitions}
+          busy={busy}
+          onManualTransition={() => {
+            setSkipDepositPreset(false);
+            setManualOpen(true);
+          }}
+          onSkipDeposit={() => {
+            setSkipDepositPreset(true);
+            setManualOpen(true);
+          }}
+          onCancel={() => setCancelSplitOpen(true)}
+        />
+      ) : null}
+
       <Card>
         <CardHeader title="نمای مالی ثبت‌شده" />
         <CardBody>
@@ -1164,46 +1172,9 @@ export function ProjectDetail() {
                 </form>
               )}
 
-              {/* فاز ۱۲٫۵۳: کارت یکپارچهٔ مدیریت وضعیت (تغییر وضعیت، عبور از بیعانه، لغو). */}
-              <ProjectStatusManager
-                project={project}
-                allowedTransitions={allowedTransitions}
-                busy={busy}
-                onManualTransition={() => {
-                  setSkipDepositPreset(false);
-                  setManualOpen(true);
-                }}
-                onSkipDeposit={() => {
-                  setSkipDepositPreset(true);
-                  setManualOpen(true);
-                }}
-                onCancel={() => setCancelSplitOpen(true)}
-              />
-
-              <form className="prj-actions" onSubmit={submitStatus}>
-                <FormField label="تغییر وضعیت" htmlFor="prj-next-status">
-                  <Select
-                    id="prj-next-status"
-                    value={nextStatus}
-                    onChange={(event) => setNextStatus(event.target.value)}
-                  >
-                    <option value="">انتخاب کنید</option>
-                    {allowedTransitions.map((status) => (
-                      <option key={status} value={status}>
-                        {statusText(status)}
-                      </option>
-                    ))}
-                  </Select>
-                </FormField>
-                <Button
-                  type="submit"
-                  variant="outline"
-                  loading={busy}
-                  disabled={!nextStatus}
-                >
-                  اعمال وضعیت
-                </Button>
-              </form>
+              {/* فاز ۱۲٫۵۳: مسیر تکراری «تغییر وضعیت» حذف شد؛ تنها نقطهٔ ورود
+                  تغییر وضعیت، کارت مدیریت وضعیت در بالای صفحه است که از
+                  `ManualTransitionDialog` و اعتبارسنجی سرور استفاده می‌کند. */}
 
               {project.status === 'cancel_requested' ? (
                 <div id="prj-cancel-decision" className="prj-actions">
