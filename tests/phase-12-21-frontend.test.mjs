@@ -61,7 +61,7 @@ test('P1221-F4: لغو انتخابگر فایل مودال را نمิบند�
   assert.match(modal, /if \(!pickerOpenRef\.current\) return/);
 });
 
-test('P1221-F5: املای فارسی تکمیل و نیمفاصله\u200cها واقعی\u200cاند', () => {
+test('P1221-F5: املای فارسی تکمیل و نیم‌فاصله\u200cها واقعی\u200cاند', () => {
   assert.match(read('components/chat/PanelMessages.tsx'), /تازه\u200cسازی/);
   assert.match(read('components/files/FileManagerModal.tsx'), /تازه\u200cآپلودشده/);
   assert.match(read('components/projects/ProjectSpecsDialog.tsx'), /ویژه\u200cای/);

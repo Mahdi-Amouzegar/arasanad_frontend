@@ -16,7 +16,7 @@ export function ContactContent() {
         <SectionHeading
           eyebrow="ارتباط با ما"
           title="در دسترس هستیم"
-          description="برای برآورد قیمت، ارسال فایل یا هر پرسشی، از هر کدام از این راه\u200cها که راحت\u200cتر است پیام بدهید."
+          description="برای برآورد قیمت، ارسال فایل یا هر پرسشی، از هر کدام از این راه‌ها که راحت‌تر است پیام بدهید."
         />
 
         <div className="channels-grid">
@@ -46,7 +46,7 @@ export function ContactContent() {
             <SectionHeading
               eyebrow="ساعات پاسخگویی"
               title={contact.hours}
-              description="پیام\u200cهای تلگرام معمولاً سریع\u200cترین راه پاسخ هستند. برای سفارش\u200cهای فوری، تماس تلفنی را انتخاب کنید."
+              description="پیام‌های تلگرام معمولاً سریع‌ترین راه پاسخ هستند. برای سفارش‌های فوری، تماس تلفنی را انتخاب کنید."
             />
             <ul className="benefits">
               <li className="benefit">
@@ -54,8 +54,8 @@ export function ContactContent() {
                   <Icon name="message" size={16} />
                 </span>
                 <p className="benefit__desc">
-                  پس از فعال\u200cشدن حساب کاربری، امکان گفتگوی مستقیم با مدیر داخل پنل هر سفارش فراهم
-                  می\u200cشود.
+                  پس از فعال‌شدن حساب کاربری، امکان گفتگوی مستقیم با مدیر داخل پنل هر سفارش فراهم
+                  می‌شود.
                 </p>
               </li>
               <li className="benefit">
@@ -63,7 +63,7 @@ export function ContactContent() {
                   <Icon name="wallet" size={16} />
                 </span>
                 <p className="benefit__desc">
-                  محتوای همه\u200cی اسناد محرمانه است و فقط در حساب خود شما قابل مشاهده خواهد بود.
+                  محتوای همه‌ی اسناد محرمانه است و فقط در حساب خود شما قابل مشاهده خواهد بود.
                 </p>
               </li>
             </ul>

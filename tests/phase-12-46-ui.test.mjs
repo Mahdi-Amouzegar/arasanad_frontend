@@ -14,7 +14,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relative) => readFileSync(path.join(root, 'src', relative), 'utf8');
 const component = (name) => read(`components/projects/${name}`);
 
-// فاز ۱۲٫۵۳: مسیر خروجی مستقل برای هر فایل تست؛ پیشتر هر دو فایل روی
+// فاز ۱۲٫۵۳: مسیر خروجی مستقل برای هر فایل تست؛ پیش‌تر هر دو فایل روی
 // `.test-build/workflow` مشترک کامپایل و بازنویسی می‌کردند و در اجرای موازی
 // خروجی نیمه‌کاره/ناهمزمان باعث `buildOrderWorkflow is not a function` می‌شد.
 const outDir = path.join(root, '.test-build', 'workflow-1246');

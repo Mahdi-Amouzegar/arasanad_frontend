@@ -6,6 +6,7 @@ import {
   formatDateOnly,
   formatDateShort,
   formatRelative,
+  UI_RELATIVE_WINDOW_DAYS,
 } from '@/lib/datetime';
 import { Tooltip } from './Tooltip';
 import { serverNow } from '@/lib/connectivity/index.mjs';
@@ -89,10 +90,13 @@ export function RelativeTime({
 
   const iso = new Date(value).toISOString();
 
+  // فاز ۱۲٫۵۴: پیش‌فرض رابط کاربری پنجرهٔ بلند است تا «۲ ماه پیش» و
+  // «۳ سال پیش» هم نسبی نمایش داده شوند؛ Tooltip همیشه تاریخ دقیق شمسی با
+  // ساعت را می‌دهد و با کلیک/لمس پین می‌شود.
   return (
     <Tooltip label={formatDateFull(value)} pinnable>
       <time dateTime={iso} className={className} suppressHydrationWarning>
-        {formatRelative(value, now, { windowDays })}
+        {formatRelative(value, now, { windowDays: windowDays ?? UI_RELATIVE_WINDOW_DAYS })}
       </time>
     </Tooltip>
   );

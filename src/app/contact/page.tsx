@@ -3,7 +3,7 @@ import { ContactContent } from '@/components/public/ContactContent';
 
 export const metadata: Metadata = {
   title: 'تماس با ما',
-  description: 'راه\u200cهای ارتباط با آراسند: تلگرام، بله، تلفن و ایمیل.',
+  description: 'راه‌های ارتباط با آراسند: تلگرام، بله، تلفن و ایمیل.',
   alternates: { canonical: '/contact/' },
 };
 

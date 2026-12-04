@@ -11,7 +11,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const src = join(here, '..', 'src');
 const read = (relative) => readFileSync(join(src, relative), 'utf8');
 
-test('P1224-F1: غلطهای املایی اعلام‌شده با نیمفاصله نوشته شده‌اند', () => {
+test('P1224-F1: غلطهای املایی اعلام‌شده با نیم‌فاصله نوشته شده‌اند', () => {
   const sources = [
     'components/projects/ProjectActionDialog.tsx',
     'components/projects/ProjectNewForm.tsx',

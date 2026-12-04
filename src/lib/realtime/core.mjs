@@ -90,6 +90,36 @@ export function applyProjectStatus(rows, event) {
   return changed ? next : rows;
 }
 
+/**
+ * فاز ۱۲٫۵۴ — ادغام فهرست تازهٔ سرور با نسخهٔ فعلی، با حفظ هویت اشیای
+ * بدون تغییر. بدون این کار، هر بازخوانی همهٔ ردیف‌ها را شیء تازه می‌کرد و
+ * کامپوننت‌های memo‌شده هم دوباره رندر می‌شدند.
+ */
+function stableStringify(value) {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return '';
+  }
+}
+
+export function mergeProjectRows(previous, next) {
+  if (!Array.isArray(previous) || !Array.isArray(next)) return next;
+  if (previous.length === 0) return next;
+  const byId = new Map(previous.map((row) => [row?.id, row]));
+  let changed = previous.length !== next.length;
+  const merged = next.map((row, index) => {
+    const old = byId.get(row?.id);
+    if (old && stableStringify(old) === stableStringify(row)) {
+      if (previous[index] !== old) changed = true;
+      return old;
+    }
+    changed = true;
+    return row;
+  });
+  return changed ? merged : previous;
+}
+
 /** تک اثر جانبی (مثل Toast) تنها یک‌بار برای هر id رویداد. */
 export function claimRealtimeEventId(seen, id) {
   if (typeof id !== 'string' || id.length === 0) return false;

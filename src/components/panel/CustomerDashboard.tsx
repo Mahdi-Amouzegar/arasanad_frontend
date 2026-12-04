@@ -36,6 +36,8 @@ export function CustomerDashboard() {
   const api = useMemo(() => createPanelApi(authedRequest), [authedRequest]);
   const [view, setView] = useState<CustomerDashboardView | null>(null);
   const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState(false);
+  const loadedRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
   const reload = useCallback(() => setReloadKey((value) => value + 1), []);
@@ -63,7 +65,10 @@ export function CustomerDashboard() {
     let alive = true;
     const requestId = ++requestSeqRef.current;
     const versionWhenRequested = versionAtRequest();
-    setLoading(true);
+    // فاز ۱۲٫۵۴: بارگذاری نخست Skeleton دارد؛ بازخوانی بعدی کارت‌ها را
+    // پنهان نمی‌کند و فقط نشانگر به‌روزرسانی نشان می‌دهد.
+    if (loadedRef.current) setUpdating(true);
+    else setLoading(true);
     void api.dashboard()
       .then((data) => {
         if (!alive || requestId !== requestSeqRef.current) return;
@@ -72,11 +77,16 @@ export function CustomerDashboard() {
         setError(null);
       })
       .catch((caught) => { if (alive && requestId === requestSeqRef.current) setError(errorText(caught)); })
-      .finally(() => { if (alive && requestId === requestSeqRef.current) setLoading(false); });
+      .finally(() => {
+        if (!alive || requestId !== requestSeqRef.current) return;
+        loadedRef.current = true;
+        setLoading(false);
+        setUpdating(false);
+      });
     return () => { alive = false; };
   }, [api, isStaleResponse, reloadKey, versionAtRequest]);
 
-  if (loading) {
+  if (loading && !view) {
     return (
       <div className="prj-stack" aria-busy="true">
         <Skeleton height={72} />
@@ -100,6 +110,9 @@ export function CustomerDashboard() {
 
   return (
     <div className="prj-stack">
+      {updating ? (
+        <p className="prj-updating" role="status" aria-live="polite">در حال به‌روزرسانی…</p>
+      ) : null}
       {/* ۱. چهار کارت خلاصه */}
       <div className="adm-stats-grid">
         {view.cards.map((card) => (

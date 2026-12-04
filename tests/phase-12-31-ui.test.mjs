@@ -144,7 +144,7 @@ test('P1231FE-10: عبارت «متن‌ها» در منابع پروژه باق
     'tests/phase-12-16.test.mjs',
     'tests/phase-12-22-ui.test.mjs',
   ];
-  // عبارت قدیمی را بدون نیمفاصله میسازیم تا خود تست موجب خطای نگارش نشود.
+  // عبارت قدیمی را بدون نیم‌فاصله میسازیم تا خود تست موجب خطای نگارش نشود.
   const stale = ['متن', 'ها'].join('');
   for (const file of files) assert.equal(read(file).includes(stale), false);
 });

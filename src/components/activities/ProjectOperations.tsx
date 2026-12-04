@@ -66,6 +66,8 @@ export function ProjectOperations({ admin = false }: { admin?: boolean }) {
   const [project, setProject] = useState<ActivityProjectSummary | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState(false);
+  const loadedRef = useRef(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [replyTo, setReplyTo] = useState<ActivityItem | null>(null);
@@ -85,15 +87,18 @@ export function ProjectOperations({ admin = false }: { admin?: boolean }) {
     async (offset: number, more: boolean) => {
       if (!id || !user) return;
       if (more) setLoadingMore(true);
+      // فاز ۱۲٫۵۴: بارگذاری نخست Skeleton دارد؛ بازخوانی بعدی فهرست را
+      // پنهان نمی‌کند و فقط نشانگر به‌روزرسانی نشان می‌دهد.
+      else if (loadedRef.current) setUpdating(true);
       else setLoading(true);
       try {
         const page = await api.list(id, ACTIVITY_PAGE_SIZE, offset);
         setProject(page.project);
         setOpenDispute(page.openDispute);
         setPendingPayment(page.pendingPayment ?? null);
-        setActivities((prev) =>
-          newestFirst(mergeActivities(more ? prev : [], page.activities)),
-        );
+        // فاز ۱۲٫۵۴: بازخوانی صفحهٔ اول، صفحات بیشتری که کاربر بارگذاری کرده
+        // را دور نمی‌ریزد؛ فقط موارد تازه اضافه/به‌روز می‌شوند.
+        setActivities((prev) => newestFirst(mergeActivities(prev, page.activities)));
         setHasMore(page.hasMore);
         setError(null);
 
@@ -130,7 +135,9 @@ export function ProjectOperations({ admin = false }: { admin?: boolean }) {
       } catch (caught) {
         setError(errorText(caught, 'سفارش‌گردانی دریافت نشد'));
       } finally {
+        loadedRef.current = true;
         setLoading(false);
+        setUpdating(false);
         setLoadingMore(false);
       }
     },
@@ -295,6 +302,10 @@ export function ProjectOperations({ admin = false }: { admin?: boolean }) {
             تلاش دوباره
           </Button>
         </div>
+      ) : null}
+
+      {updating ? (
+        <p className="prj-updating" role="status" aria-live="polite">در حال به‌روزرسانی…</p>
       ) : null}
 
       {loading ? (

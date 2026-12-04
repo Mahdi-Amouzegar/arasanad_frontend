@@ -340,7 +340,7 @@ function titleFor(stage: StageDef, role: WorkflowRole, status: string): string {
   return stage.title[role];
 }
 
-/** مقصد Marker تکمیل\u200cشده — مستقل از مرحلهٔ جاری سفارش. */
+/** مقصد Marker تکمیل‌شده — مستقل از مرحلهٔ جاری سفارش. */
 function completedMarkerTarget(
   stageId: string,
   input: OrderWorkflowInput,
@@ -385,7 +385,7 @@ function targetFor(
   if (stage.target.kind === 'operations') return stage.target;
   const completedTarget = completedMarkerTarget(stage.id, input, stepStatus);
   if (completedTarget) return completedTarget;
-  // سفارش\u200cدهندهٔ سفارش نقدی تازه: نشانگر به همان کارت ثبت اولیه می\u200cرود.
+  // سفارش‌دهندهٔ سفارش نقدی تازه: نشانگر به همان کارت ثبت اولیه می‌رود.
   if (
     stage.id === 'quote' &&
     role === 'customer' &&

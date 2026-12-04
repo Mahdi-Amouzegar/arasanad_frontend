@@ -108,6 +108,9 @@ export function ProjectDetail() {
   const seenRealtimeRef = useRef<Set<string>>(new Set());
   const [detail, setDetail] = useState<ProjectDetailData | null>(null);
   const [loading, setLoading] = useState(true);
+  // فاز ۱۲٫۵۴: بازخوانی پس از بارگذاری نخست، صفحه را پنهان نمی‌کند.
+  const [updating, setUpdating] = useState(false);
+  const loadedRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -210,9 +213,15 @@ export function ProjectDetail() {
     }
   }, [filesApi, linksApi, id]);
 
-  const load = useCallback(async () => {
+  /**
+   * فاز ۱۲٫۵۴: `load` دو حالت دارد. بارگذاری نخست Skeleton نشان می‌دهد؛
+   * بازخوانی بعدی صفحه را پنهان نمی‌کند. با `files:false` (مثلاً تغییر وضعیت
+   * از Realtime) فهرست فایل‌ها دوباره خوانده نمی‌شود.
+   */
+  const load = useCallback(async (options: { files?: boolean } = {}) => {
     if (!id) return;
-    setLoading(true);
+    if (loadedRef.current) setUpdating(true);
+    else setLoading(true);
     try {
       const data = await api.getProject(id);
       setDetail(data);
@@ -240,11 +249,13 @@ export function ProjectDetail() {
           ? '1'
           : String(data.project.finalPages ?? data.project.sourcePageCount ?? 1),
       );
-      await loadFiles();
+      if (options.files !== false) await loadFiles();
     } catch (caught) {
       setError(errorText(caught, 'سفارش یافت نشد یا دسترسی به آن ندارید'));
     } finally {
+      loadedRef.current = true;
       setLoading(false);
+      setUpdating(false);
     }
   }, [api, id, loadFiles]);
 
@@ -260,7 +271,8 @@ export function ProjectDetail() {
   useRealtimeEvent(['project.status_changed'], (event) => {
     if (!id || event.payload?.projectId !== id) return;
     if (!claimRealtimeEventId(seenRealtimeRef.current, event.id)) return;
-    void load();
+    // فایل‌ها با تغییر وضعیت عوض نمی‌شوند؛ فقط بخش‌های وابسته بازخوانی می‌شوند.
+    void load({ files: false });
   });
 
   const run = useCallback(
@@ -439,7 +451,7 @@ export function ProjectDetail() {
     }
   }
 
-  if (authLoading || loading) {
+  if (authLoading || (loading && !detail)) {
     return (
       <div className="prj-stack" aria-busy="true">
         <Skeleton height={96} />
@@ -579,7 +591,10 @@ export function ProjectDetail() {
   );
 
   return (
-    <div className="prj-stack">
+    <div className="prj-stack" aria-busy={updating || undefined}>
+      {updating ? (
+        <p className="prj-updating" role="status" aria-live="polite">در حال به‌روزرسانی…</p>
+      ) : null}
       <Card>
         <CardHeader
           title={

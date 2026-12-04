@@ -144,7 +144,12 @@ export function ProjectList({ admin = false }: { admin?: boolean }) {
   const api = useMemo(() => createProjectsApi(authedRequest), [authedRequest]);
 
   const [projects, setProjects] = useState<Project[]>([]);
+  // فاز ۱۲٫۵۴: `loading` فقط بارگذاری نخست است؛ `updating` بازخوانی پس از آن.
+  // پیش‌تر هر بازخوانی (از جمله Refresh ناشی از رویداد Realtime) کل جدول را
+  // با Skeleton جایگزین می‌کرد و کاربر جدول را از دست می‌داد.
   const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState(false);
+  const loadedRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState('');
   const [draftQuery, setDraftQuery] = useState('');
@@ -183,7 +188,8 @@ export function ProjectList({ admin = false }: { admin?: boolean }) {
     let alive = true;
     const requestId = ++requestSeqRef.current;
     const versionWhenRequested = versionAtRequest();
-    setLoading(true);
+    if (loadedRef.current) setUpdating(true);
+    else setLoading(true);
     void api
       .listProjects({
         status: status || undefined,
@@ -202,7 +208,10 @@ export function ProjectList({ admin = false }: { admin?: boolean }) {
         }
       })
       .finally(() => {
-        if (alive && requestId === requestSeqRef.current) setLoading(false);
+        if (!alive || requestId !== requestSeqRef.current) return;
+        loadedRef.current = true;
+        setLoading(false);
+        setUpdating(false);
       });
     return () => {
       alive = false;
@@ -265,6 +274,12 @@ export function ProjectList({ admin = false }: { admin?: boolean }) {
         <Button variant="ghost" size="sm" onClick={refresh} aria-label="بازخوانی">
           <Icon name="refresh" size={16} />
         </Button>
+        {/* فاز ۱۲٫۵۴: نشانگر به‌روزرسانی به‌جای پنهان‌کردن جدول. */}
+        {updating ? (
+          <span className="prj-updating" role="status" aria-live="polite">
+            در حال به‌روزرسانی…
+          </span>
+        ) : null}
       </div>
 
       {error ? (
@@ -301,7 +316,7 @@ export function ProjectList({ admin = false }: { admin?: boolean }) {
           }
         />
       ) : (
-        <div className="prj-table-wrap">
+        <div className="prj-table-wrap" aria-busy={updating || undefined}>
           <table className="prj-table">
             <thead>
               <tr>

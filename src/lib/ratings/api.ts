@@ -86,7 +86,7 @@ export function createRatingsApi(request: AuthedRequest) {
       };
     },
 
-    /** فاز ۱۲٫۳۸ — پنهانکردن یا نمایش مجدد امتیاز توسط مدیر. */
+    /** فاز ۱۲٫۳۸ — پنهان‌کردن یا نمایش مجدد امتیاز توسط مدیر. */
     async setVisibility(id: string, isHidden: boolean): Promise<{ id: string; isHidden: boolean }> {
       return request(`/admin/ratings/${encodeURIComponent(id)}/visibility`, {
         method: 'PATCH',

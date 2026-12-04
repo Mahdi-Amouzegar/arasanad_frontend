@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 
-test('U-01-E1: غلطهای املایی با نیمفاصله اصلاح شدند', () => {
+test('U-01-E1: غلطهای املایی با نیم‌فاصله اصلاح شدند', () => {
   const Z = '\u200C';
   const OLD_PRE = 'پیش' + 'ثبت' + 'نام'; // fa-ignore — متن نادرست عمداً برای جستجو
   for (const file of [
@@ -26,7 +26,7 @@ test('U-01-E1: غلطهای املایی با نیمفاصله اصلاح شدن
     assert.ok(!source.includes(OLD_PRE), `${file}: نوشتهٔ قدیمی هنوز هست`);
   }
   const calculator = read('src/app/pricing/PricingCalculator.tsx');
-  assert.ok(calculator.includes('محاسبه' + Z + 'ی حدودی نرخ'), 'عنوان محاسبه‌گر با نیمفاصله نیست');
+  assert.ok(calculator.includes('محاسبه' + Z + 'ی حدودی نرخ'), 'عنوان محاسبه‌گر با نیم‌فاصله نیست');
   const start = read('src/app/start/page.tsx');
   assert.ok(!start.includes('guestDraft'), '/start هنوز پیش‌نویس مهمان دارد');
 });
@@ -80,7 +80,7 @@ test('U-01-E6: پاورقی موبایل دو ستونه است', () => {
   );
 });
 
-test('U-03-F1: غلط املایی محاسبه‌گر با نیمفاصله اصلاح شد', () => {
+test('U-03-F1: غلط املایی محاسبه‌گر با نیم‌فاصله اصلاح شد', () => {
   const Z = '\u200C';
   const expected = [
     ['src/app/pricing/PricingCalculator.tsx', 'محاسبه' + Z + 'ی حدودی نرخ'],
@@ -89,7 +89,7 @@ test('U-03-F1: غلط املایی محاسبه‌گر با نیمفاصله ا�
     ['src/lib/panel/api.ts', 'دسترسی' + Z + 'ها'],
   ];
   for (const [file, fixed] of expected) {
-    assert.ok(read(file).includes(fixed), `${file}: نیمفاصله اضافه نشد`);
+    assert.ok(read(file).includes(fixed), `${file}: نیم‌فاصله اضافه نشد`);
   }
 });
 

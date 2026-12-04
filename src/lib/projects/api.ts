@@ -107,7 +107,7 @@ export interface ProjectFinanceSummary {
   pendingCount: number;
   escrowStatus: string | null;
   downloadUnlocked: boolean;
-  /** فاز ۱۲٫۱۹/۱۲٫۳۹/۱۲٫۴۱: شناسه\u200cهای واقعی کارت\u200cهای ثبت، نرخ و اعلام واریز. */
+  /** فاز ۱۲٫۱۹/۱۲٫۳۹/۱۲٫۴۱: شناسه‌های واقعی کارت‌های ثبت، نرخ و اعلام واریز. */
   initialActivityId?: string | null;
   quoteActivityId?: string | null;
   depositDeclaredActivityId?: string | null;
@@ -228,7 +228,7 @@ export interface CreateProjectBody {
   specialRequirements: string;
   design: CreateProjectDesign;
   urgent?: boolean;
-  /** فاز ۱۲٫۸-ب: شناسههای فایل/لینک پیوست‌شده هنگام ثبت اولیه (الزامی). */
+  /** فاز ۱۲٫۸-ب: شناسه‌های فایل/لینک پیوست‌شده هنگام ثبت اولیه (الزامی). */
   fileIds?: string[];
   linkIds?: string[];
 }

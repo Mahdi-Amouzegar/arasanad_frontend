@@ -22,7 +22,7 @@ export function notificationOptionsFor(item, { icon = '/icons/icon-192.png' } = 
   return options;
 }
 
-/** فقط اعلان‌هایی که پیشتر نشان داده نشده‌اند نمایش می‌یابند. */
+/** فقط اعلان‌هایی که پیش‌تر نشان داده نشده‌اند نمایش می‌یابند. */
 export function unseenItems(items, seenIds) {
   const seen = seenIds instanceof Set ? seenIds : new Set(seenIds ?? []);
   return (Array.isArray(items) ? items : []).filter((item) => item && item.id && !seen.has(item.id));

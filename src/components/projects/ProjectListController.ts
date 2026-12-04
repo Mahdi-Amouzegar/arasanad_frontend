@@ -15,6 +15,7 @@ import { useRealtimeEvent } from '@/components/system/RealtimeProvider';
 import {
   applyProjectStatus,
   claimRealtimeEventId,
+  mergeProjectRows,
 } from '@/lib/realtime/core.mjs';
 import {
   isStaleProjectListSnapshot,
@@ -56,7 +57,9 @@ export function useProjectListController({
 
   const acceptServerRows = useCallback(
     (rows: Project[]) => {
-      setProjects(rows);
+      // فاز ۱۲٫۵۴: ردیف‌های بدون تغییر همان شیء قبلی می‌مانند تا ردیف‌های
+      // memo‌شده دوباره رندر نشوند.
+      setProjects((previous) => mergeProjectRows(previous, rows));
       if (isLeader && latestVersionRef.current > 0) {
         publish('project-list', {
           resourceKey,

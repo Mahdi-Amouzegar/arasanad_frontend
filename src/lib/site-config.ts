@@ -74,7 +74,8 @@ const FALLBACK_CONTACT: SiteContact = {
     { key: 'phone', label: 'تلفن', value: '۰۹۳۶۴۲۷۲۸۹۹', href: 'tel:+989364272899', icon: 'card' },
     { key: 'email', label: 'ایمیل', value: 'mhdamouz@gmail.com', href: 'mailto:mhdamouz@gmail.com', icon: 'receipt' },
     {
-      key: 'typeiran', label: 'typeiran.com/user/18673', value: 'typeiran.com/user/18673',
+      // فاز ۱۲٫۵۴: برچسب و مقدار یکی نبودند؛ تکرار متن در پاورقی رفع شد.
+      key: 'typeiran', label: 'لینک تایپیران', value: 'https://typeiran.com/user/18673',
       href: 'https://typeiran.com/user/18673', icon: 'user', external: true,
     },
   ],

@@ -66,5 +66,28 @@ export function formatRelativeTime(input, options = {}) {
 
   const days = Math.floor(hours / 24);
   if (!future && days === 1) return 'دیروز';
-  return `${faDigits(days)} ${future ? 'روز آینده' : 'روز پیش'}`;
+  // فاز ۱۲٫۵۴: نردبان بلندمدت — هفته، ماه و سال. آستانهٔ هفته از ۱۴ روز شروع
+  // می‌شود تا رفتار پیشین «۱۰ روز پیش» (پنجرهٔ پیش‌فرض ۱۰ روز) تغییر نکند.
+  if (days < 14) return `${faDigits(days)} ${future ? 'روز آینده' : 'روز پیش'}`;
+
+  if (days < 30) {
+    const weeks = Math.max(2, Math.round(days / 7));
+    return `${faDigits(weeks)} ${future ? 'هفته دیگر' : 'هفته پیش'}`;
+  }
+
+  if (days < 365) {
+    const months = Math.max(2, Math.round(days / 30));
+    return `${faDigits(months)} ${future ? 'ماه دیگر' : 'ماه پیش'}`;
+  }
+
+  const years = Math.max(1, Math.round(days / 365));
+  return `${faDigits(years)} ${future ? 'سال دیگر' : 'سال پیش'}`;
 }
+
+/**
+ * پنجرهٔ نمایش نسبی در رابط کاربری (فاز ۱۲٫۵۴).
+ *
+ * قرارداد کتابخانه دست‌نخورده می‌ماند (پیش‌فرض ۱۰ روز برای سازگاری)؛ رابط
+ * کاربری پنجرهٔ بلند را می‌خواهد تا «۲ ماه پیش» و «۳ سال پیش» نمایش داده شود.
+ */
+export const UI_RELATIVE_WINDOW_DAYS = 3650;

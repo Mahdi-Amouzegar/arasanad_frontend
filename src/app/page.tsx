@@ -55,7 +55,7 @@ export default function HomePage() {
 
           <div className="hero__media">
             <HeroPanelMock />
-            {/* ⚠️ پیشتر این نشان با position:absolute روی ماکت قرار می‌گرفت و
+            {/* ⚠️ پیش‌تر این نشان با position:absolute روی ماکت قرار می‌گرفت و
                 ردیف آخر سفارش‌ها و پاورقی پنل را در موبایل و دسکتاپ می‌پوشاند.
                 اکنون در جریان عادی و زیر ماکت است و هیچ متنی پنهان نمی‌شود. */}
             <div className="hero__media-note">

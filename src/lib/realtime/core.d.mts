@@ -31,4 +31,13 @@ export declare function applyProjectStatus<T extends { id?: string; status?: str
 ): T[];
 export declare function claimRealtimeEventId(seen: Set<string>, id: unknown): boolean;
 
+/**
+ * ادغام فهرست تازه با نسخهٔ فعلی و حفظ هویت اشیای بدون تغییر
+ * (فاز ۱۲٫۵۴ — جلوگیری از رندر دوبارهٔ ردیف‌های دست‌نخورده).
+ */
+export declare function mergeProjectRows<T extends { id?: string }>(
+  previous: readonly T[] | null | undefined,
+  next: readonly T[],
+): T[];
+
 export declare function reconnectDelay(attempt: number, jitter?: number): number;

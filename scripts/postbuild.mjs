@@ -8,7 +8,7 @@
 //   ۴. بررسی اینکه هیچ پیشوند قدیمی /arasanad_frontend/ و هیچ آدرس
 //      قدیمی workers.dev / github.io در خروجی نمانده باشد
 //   ۵. تولید sitemap.xml و robots.txt با مبدأ دامنه‌ی اختصاصی
-//   ۶. پایش نیمفاصله (U+200C) در HTML و JS خروجی (استاندارد ۸٫۶)
+//   ۶. پایش نیم‌فاصله (U+200C) در HTML و JS خروجی (استاندارد ۸٫۶)
 //
 // ⚠️ دامنه‌ی اختصاصی `https://arasanad.ir` از ریشه سرو می‌شود، پس BASE_PATH
 //    خالی است. گارد زیر عمداً سختگیر است تا خطای 404 منابع یا تزریق
@@ -181,7 +181,7 @@ for (const [label, paths] of legacyHits) {
   );
 }
 
-// ─── ۸. پایش نیمفاصله در خروجی بیلد ───
+// ─── ۸. پایش نیم‌فاصله در خروجی بیلد ───
 // استاندارد نگارش فارسی (بخش ۸٫۶): U+200C بخشی از متن است و نباید در
 // HTML یا JS نهایی حذف شود. این گارد صرفاً خواندنی است (read-only).
 const ZWNJ = '\u200C';
@@ -202,11 +202,11 @@ for (const file of outputFiles) {
 }
 if (zwnjHtml === 0) {
   failures.push(
-    'هیچ نیمفاصله (U+200C) در HTML خروجی یافت نشد؛ ابزار بیلد نیمفاصله را حذف کرده است',
+    'هیچ نیم‌فاصله (U+200C) در HTML خروجی یافت نشد؛ ابزار بیلد نیم‌فاصله را حذف کرده است',
   );
 }
 if (zwnjHtml + zwnjJs === 0) {
-  failures.push('نیمفاصله (U+200C) کاملاً از خروجی بیلد حذف شده است');
+  failures.push('نیم‌فاصله (U+200C) کاملاً از خروجی بیلد حذف شده است');
 }
 
 // ─── نتیجه ───
@@ -227,6 +227,6 @@ console.log(`  مسیر پایه     : ${BASE_PATH || '/ (ریشه‌ی دامن
 console.log(`  مبدأ          : ${SITE_URL}`);
 console.log(`  sitemap       : ${ROUTES.length} مسیر`);
 console.log('  .nojekyll     : موجود');
-console.log(`  نیمفاصله    : HTML ${zwnjHtml} / JS ${zwnjJs}`);
+console.log(`  نیم‌فاصله    : HTML ${zwnjHtml} / JS ${zwnjJs}`);
 console.log('  رشته‌ی قدیمی  : هیچ');
 console.log('  فایل داخلی    : هیچ\n');

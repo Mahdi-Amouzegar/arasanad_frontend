@@ -10,6 +10,9 @@ export interface RelativeTimeConfig {
 
 export declare const DEFAULT_RELATIVE_WINDOW_DAYS: number;
 
+/** پنجرهٔ بلند رابط کاربری (فاز ۱۲٫۵۴) تا هفته/ماه/سال هم نسبی نمایش داده شود. */
+export declare const UI_RELATIVE_WINDOW_DAYS: number;
+
 export declare function configureRelativeTime(options?: RelativeTimeConfig): number;
 export declare function resetRelativeTimeConfig(): number;
 export declare function relativeTimeWindowDays(): number;

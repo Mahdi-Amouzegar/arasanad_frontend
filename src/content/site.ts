@@ -46,8 +46,8 @@ export const CHANNELS: Channel[] = [
     icon: 'receipt',
   },
   {
-    label: 'پنل typeiran',
-    value: 'typeiran.com/user/18673',
+    label: 'لینک تایپیران',
+    value: 'https://typeiran.com/user/18673',
     href: 'https://typeiran.com/user/18673',
     icon: 'user',
     external: true,

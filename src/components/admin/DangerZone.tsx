@@ -95,7 +95,7 @@ export function DangerZone() {
         body: { mode, confirmation, idempotencyKey: operationId },
       });
       setNotice(
-        `عملیات ${result.operationId} ${result.repeated ? 'پیشتر تکمیل شده است' : 'تکمیل شد'}؛ `
+        `عملیات ${result.operationId} ${result.repeated ? 'پیش‌تر تکمیل شده است' : 'تکمیل شد'}؛ `
         + `${formatNumberFa(result.deletedTables)} جدول پاک‌سازی شد.`,
       );
       setConfirmation('');

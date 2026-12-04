@@ -123,7 +123,7 @@ export function Timeline({
   emptyLabel = 'مرحلهای برای نمایش وجود ندارد',
   ariaLabel = 'مراحل فرآیند',
 }: TimelineProps) {
-  // استاندارد کامپوننت Tooltip است؛ پراپ قدیمی فقط به\u200cعنوان حالت سازگاری خوانده می\u200cشود.
+  // استاندارد کامپوننت Tooltip است؛ پراپ قدیمی فقط به‌عنوان حالت سازگاری خوانده می‌شود.
   const mode =
     descriptionMode ??
     (showDescriptions === true ? 'inline' : showDescriptions === false ? 'none' : 'tooltip');

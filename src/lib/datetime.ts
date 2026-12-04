@@ -14,6 +14,7 @@ import { formatRelativeTime } from './relative-time.mjs';
 export {
   configureRelativeTime,
   DEFAULT_RELATIVE_WINDOW_DAYS,
+  UI_RELATIVE_WINDOW_DAYS,
   relativeTimeWindowDays,
   resetRelativeTimeConfig,
 } from './relative-time.mjs';

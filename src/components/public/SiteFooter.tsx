@@ -8,9 +8,9 @@ import { ServerClock } from '@/components/ui/ServerClock';
 const PAGE_LINKS = [
   { href: '/calculator/', label: 'محاسبه حدودی نرخ' },
   { href: '/services/', label: 'خدمات' },
-  { href: '/pricing/', label: 'نرخ\u200cنامه' },
-  { href: '/portfolio/', label: 'نمونه\u200cکارها' },
-  { href: '/faq/', label: 'پرسش\u200cهای متداول' },
+  { href: '/pricing/', label: 'نرخ‌نامه' },
+  { href: '/portfolio/', label: 'نمونه‌کارها' },
+  { href: '/faq/', label: 'پرسش‌های متداول' },
   { href: '/about/', label: 'درباره ما' },
   { href: '/contact/', label: 'تماس با ما' },
   { href: '/terms/', label: 'قوانین و مقررات' },
@@ -56,7 +56,12 @@ export function SiteFooter() {
                 >
                   <Icon name={channel.icon as IconName} size={14} />
                   <span>
-                    {channel.label}: <span className="ltr">{channel.value}</span>
+                    {/* فاز ۱۲٫۵۴: اگر دادهٔ تنظیمات برچسب و مقدار را یکی کرده
+                        باشد، متن دوبار چاپ نمی‌شود. */}
+                    {channel.label && channel.label !== channel.value
+                      ? `${channel.label}: `
+                      : null}
+                    <span className="ltr">{channel.value}</span>
                   </span>
                 </a>
               </li>
