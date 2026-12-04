@@ -17,7 +17,7 @@ export interface ServerClockProps {
  *    اسپینر به‌همراه tooltip پیشرفت جستجو نمایش داده می‌شود؛
  *    هیچ‌گاه تاریخ نادرست دستگاه بی‌هشدار نشان داده نمی‌شود.
  * ⚠️ منبع زمان فقط کتابخانه‌ی اتصال است؛ اینجا `new Date()` صدا زده
- *    نمی‌شود تا تاریخ در بخشهای مختلف برنامه دوباره‌کاری نشود.
+ *    نمی‌شود تا تاریخ در بخش‌های مختلف برنامه دوباره‌کاری نشود.
  */
 export function ServerClock({ className }: ServerClockProps) {
   const clock = useServerTime();

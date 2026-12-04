@@ -34,7 +34,7 @@ test('P1232FE-02: وضعیت ردیف تطبیق از سند امانی خوان
   assert.match(labels, /refunded: 'برگشتخورده'/);
 });
 
-test('P1232FE-03: پنل مالی شاخصهای جداگانه و قرارداد API دارد', () => {
+test('P1232FE-03: پنل مالی شاخص‌های جداگانه و قرارداد API دارد', () => {
   const panels = read('src/components/finance/FinancePanels.tsx');
   const api = read('src/lib/finance/api.ts');
   assert.match(panels, /FinanceOverviewCard/);

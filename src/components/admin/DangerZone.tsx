@@ -176,7 +176,7 @@ export function DangerZone() {
           </div>
           <div className="adm-form-inline">
             <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => void loadPreview()}>
-              پیش‌نمایش تعداد ردیفها
+              پیش‌نمایش تعداد ردیف‌ها
             </Button>
           </div>
           {preview ? (

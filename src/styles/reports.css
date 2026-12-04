@@ -1,0 +1,289 @@
+/* ─────────────────────────────────────────────────────────────
+   فاز ۱۲٫۵۳ — گزارش‌های مالی و داشبورد مدیر
+   فقط از توکن‌های Design System استفاده می‌کند؛ هیچ رنگ خامی ندارد.
+   ───────────────────────────────────────────────────────────── */
+
+.rpt-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  background: var(--c-surface-sunken);
+}
+
+.rpt-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--c-text-secondary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+
+.rpt-tab:hover {
+  color: var(--c-text);
+  background: var(--c-surface);
+}
+
+.rpt-tab[aria-selected='true'] {
+  background: var(--c-surface);
+  color: var(--c-primary);
+  font-weight: var(--fw-semibold);
+  box-shadow: var(--sh-sm);
+}
+
+.rpt-tab:focus-visible {
+  outline: none;
+  box-shadow: var(--sh-focus);
+}
+
+/* ── کارت‌های شاخص ─────────────────────────────────────────── */
+
+.rpt-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--sp-3);
+}
+
+.rpt-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-4);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+}
+
+.rpt-kpi__label {
+  color: var(--c-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.rpt-kpi__value {
+  font-size: var(--fs-section);
+  font-weight: var(--fw-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-text);
+}
+
+.rpt-kpi__hint {
+  color: var(--c-text-muted);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-relaxed);
+}
+
+.rpt-kpi--accent {
+  border-color: var(--c-primary-light);
+  background: var(--c-primary-subtle);
+}
+
+/* ── نمودار ترکیب مبالغ (بدون کتابخانه) ────────────────────── */
+
+.rpt-chart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.rpt-chart__bar {
+  display: flex;
+  width: 100%;
+  height: 18px;
+  border-radius: var(--r-full);
+  overflow: hidden;
+  background: var(--c-surface-sunken);
+  border: 1px solid var(--c-border);
+}
+
+.rpt-chart__seg {
+  height: 100%;
+  transition: width var(--t-slow);
+}
+
+.rpt-chart__seg--paid {
+  background: var(--c-success);
+}
+
+.rpt-chart__seg--open {
+  background: var(--c-warning);
+}
+
+.rpt-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  font-size: var(--fs-xs);
+  color: var(--c-text-secondary);
+}
+
+.rpt-chart__legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.rpt-chart__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--r-full);
+  display: inline-block;
+}
+
+.rpt-chart__dot--paid {
+  background: var(--c-success);
+}
+
+.rpt-chart__dot--open {
+  background: var(--c-warning);
+}
+
+/* ── نوار فیلتر ────────────────────────────────────────────── */
+
+.rpt-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+}
+
+.rpt-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--c-text-secondary);
+}
+
+.rpt-filters select,
+.rpt-filters input {
+  min-width: 130px;
+  min-height: var(--control-h-sm);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+
+.rpt-filters input[type='search'] {
+  min-width: 200px;
+}
+
+.rpt-filters select:focus-visible,
+.rpt-filters input:focus-visible {
+  outline: none;
+  box-shadow: var(--sh-focus);
+}
+
+.rpt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-inline-start: auto;
+}
+
+/* ── جدول گزارش ────────────────────────────────────────────── */
+
+.rpt-table th,
+.rpt-table td {
+  white-space: nowrap;
+}
+
+.rpt-table td.rpt-cell-name {
+  white-space: normal;
+  min-width: 180px;
+}
+
+.rpt-table tbody tr[data-clickable='true'] {
+  cursor: pointer;
+}
+
+.rpt-table tbody tr[data-clickable='true']:hover {
+  background: var(--c-surface-sunken);
+}
+
+.rpt-table tbody tr[data-clickable='true']:focus-visible {
+  outline: none;
+  box-shadow: var(--sh-focus);
+}
+
+.rpt-num {
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.rpt-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-top: var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--c-text-secondary);
+}
+
+.rpt-pager {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.rpt-quality {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.rpt-note {
+  margin: 0;
+  padding: var(--sp-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface-sunken);
+  color: var(--c-text-secondary);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+}
+
+@media (max-width: 640px) {
+  .rpt-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rpt-kpi__value {
+    font-size: var(--fs-card-title);
+  }
+
+  .rpt-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rpt-filters select,
+  .rpt-filters input {
+    width: 100%;
+  }
+
+  .rpt-actions {
+    margin-inline-start: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rpt-chart__seg {
+    transition: none;
+  }
+}

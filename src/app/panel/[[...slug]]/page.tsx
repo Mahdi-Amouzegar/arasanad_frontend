@@ -10,6 +10,7 @@ import { PanelNotifications } from '@/components/chat/PanelNotifications';
 import { ProjectOperations } from '@/components/activities/ProjectOperations';
 import { WalletPanel } from '@/components/finance/FinancePanels';
 import { PaymentCenter, PaymentResult } from '@/components/finance/PaymentCenter';
+import { CustomerFinanceReport } from '@/components/finance/CustomerFinanceReport';
 import { DeliveryWorkspace } from '@/components/delivery/DeliveryWorkspace';
 import { CustomerDashboard } from '@/components/panel/CustomerDashboard';
 import { CustomerFiles } from '@/components/panel/CustomerFiles';
@@ -68,7 +69,7 @@ export function generateStaticParams() {
 }
 
 /** سفارش‌ها در فاز ۷ و گفتگو/اعلان در فاز ۹ واقعی‌اند؛ بقیه پوسته‌ی صادقانه دارند. */
-const REAL_VIEWS: Record<string, 'dashboard' | 'files' | 'profile-alias' | 'list' | 'detail' | 'new' | 'messages' | 'notifications' | 'operations' | 'delivery' | 'wallet' | 'pay' | 'pay-result'> = {
+const REAL_VIEWS: Record<string, 'dashboard' | 'files' | 'profile-alias' | 'list' | 'detail' | 'new' | 'messages' | 'notifications' | 'operations' | 'delivery' | 'wallet' | 'pay' | 'pay-result' | 'reports'> = {
   '/panel': 'dashboard',
   '/panel/files': 'files',
   '/panel/profile': 'profile-alias',
@@ -81,6 +82,7 @@ const REAL_VIEWS: Record<string, 'dashboard' | 'files' | 'profile-alias' | 'list
   '/panel/messages': 'messages',
   '/panel/notifications': 'notifications',
   '/panel/wallet': 'wallet',
+  '/panel/reports': 'reports',
   '/panel/pay': 'pay',
   '/panel/pay/result': 'pay-result',
 };
@@ -174,6 +176,8 @@ export default async function PanelPage({ params }: { params: Promise<{ slug?: s
           <PaymentCenter />
         ) : view === 'pay-result' ? (
           <PaymentResult />
+        ) : view === 'reports' ? (
+          <CustomerFinanceReport />
         ) : (
           <ProjectList />
         )}

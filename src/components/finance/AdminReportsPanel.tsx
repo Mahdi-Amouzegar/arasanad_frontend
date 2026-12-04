@@ -3,26 +3,44 @@
 /**
  * فاز ۱۲٫۵۳ — گزارش‌های مالی مدیر.
  *
- * سه نمای پشت‌سرهم با Drill-down واقعی:
- *   فهرست مشتریان ← سفارش‌های مشتری ← گردش مالی سفارش
+ * چهار نما با Drill-down واقعی:
+ *   داشبورد ← مشتریان ← سفارش‌های مشتری ← گردش مالی سفارش
+ *   داشبورد ← سفارش‌ها (فیلترپذیر) ← گردش مالی سفارش
  *
  * ⚠️ هیچ محاسبهٔ مالی در این کامپوننت انجام نمی‌شود؛ همهٔ اعداد از
  * `/api/v1/admin/reports/*` می‌آیند (منبع حقیقت: دفتر تخصیص).
+ * ⚠️ فیلتر، مرتب‌سازی و صفحه‌بندی هم در سرور اعمال می‌شوند؛ فرانت فقط
+ *    پارامتر می‌فرستد و نتیجه را نمایش می‌دهد.
  */
 
-import { useEffect, useMemo, useState } from 'react';
-import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { JalaliDate } from '@/components/ui/JalaliDate';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { projectStatusMeta } from '@/lib/status';
 import { useAuth } from '@/lib/account';
 import { createFinanceApi } from '@/lib/finance/api';
-import type { ReportCustomerSummary, ReportLedger, ReportOrderSummary } from '@/lib/finance/api';
+import type {
+  ReportCustomerSummary,
+  ReportLedger,
+  ReportOrderSummary,
+  ReportOrdersPage,
+  ReportOverview,
+} from '@/lib/finance/api';
+import { csvDate, downloadCsv, toCsv } from '@/lib/csv';
+
+type OrderSort = 'createdAt' | 'orderValue' | 'effectivePaid' | 'openBalance' | 'pendingTotal';
+
+type Tab = 'dashboard' | 'customers' | 'orders';
 
 type View =
-  | { name: 'customers' }
+  | { name: 'root' }
   | { name: 'customer'; id: string; title: string }
-  | { name: 'ledger'; id: string; title: string };
+  | { name: 'ledger'; id: string; code: string; from: Tab };
 
 const QUALITY_LABEL: Record<string, string> = {
   verified: 'تأییدشده',
@@ -30,11 +48,78 @@ const QUALITY_LABEL: Record<string, string> = {
   inconsistent: 'ناسازگار',
 };
 
-function Stat({ label, value }: { label: string; value: number }) {
+const QUALITY_TONE: Record<string, 'success' | 'warning' | 'danger'> = {
+  verified: 'success',
+  legacy: 'warning',
+  inconsistent: 'danger',
+};
+
+const RANGE_OPTIONS = [
+  { value: 'all', label: 'همهٔ زمان‌ها', days: 0 },
+  { value: '7', label: '۷ روز گذشته', days: 7 },
+  { value: '30', label: '۳۰ روز گذشته', days: 30 },
+  { value: '90', label: '۹۰ روز گذشته', days: 90 },
+] as const;
+
+function statusLabel(status: string): string {
+  const meta = projectStatusMeta(status as Parameters<typeof projectStatusMeta>[0]);
+  return meta?.label ?? status;
+}
+
+function qualityBadge(quality: string) {
   return (
-    <div>
-      <span>{label}</span>
-      <strong><Money value={value} /></strong>
+    <Badge tone={QUALITY_TONE[quality] ?? 'neutral'}>
+      {QUALITY_LABEL[quality] ?? quality}
+    </Badge>
+  );
+}
+
+/** بازهٔ ISO برای پارامتر `from` بر اساس گزینهٔ انتخاب‌شده. */
+function rangeFrom(value: string): string | undefined {
+  const option = RANGE_OPTIONS.find((item) => item.value === value);
+  if (!option || option.days === 0) return undefined;
+  const date = new Date(Date.now() - option.days * 24 * 60 * 60 * 1000);
+  return date.toISOString();
+}
+
+function Kpi({ label, value, hint, accent }: { label: string; value: number; hint?: string; accent?: boolean }) {
+  return (
+    <div className={accent ? 'rpt-kpi rpt-kpi--accent' : 'rpt-kpi'}>
+      <span className="rpt-kpi__label">{label}</span>
+      <span className="rpt-kpi__value"><Money value={value} /></span>
+      {hint ? <span className="rpt-kpi__hint">{hint}</span> : null}
+    </div>
+  );
+}
+
+/**
+ * نوار ترکیب «پرداخت‌شده / ماندهٔ باز». فقط نسبت برای عرض نوار محاسبه
+ * می‌شود؛ عدد نمایش‌داده‌شده همان مقدار سرور است.
+ */
+function CompositionChart({ paid, open }: { paid: number; open: number }) {
+  const total = paid + open;
+  const paidPercent = total > 0 ? Math.round((paid / total) * 100) : 0;
+  const openPercent = total > 0 ? 100 - paidPercent : 0;
+  return (
+    <div className="rpt-chart">
+      <div
+        className="rpt-chart__bar"
+        role="img"
+        aria-label={`پرداخت‌شده ${paidPercent} درصد، ماندهٔ باز ${openPercent} درصد`}
+      >
+        <span className="rpt-chart__seg rpt-chart__seg--paid" style={{ width: `${paidPercent}%` }} />
+        <span className="rpt-chart__seg rpt-chart__seg--open" style={{ width: `${openPercent}%` }} />
+      </div>
+      <div className="rpt-chart__legend">
+        <span>
+          <span className="rpt-chart__dot rpt-chart__dot--paid" aria-hidden="true" />
+          پرداخت مؤثر <Money value={paid} /> ({paidPercent.toLocaleString('fa-IR')}٪)
+        </span>
+        <span>
+          <span className="rpt-chart__dot rpt-chart__dot--open" aria-hidden="true" />
+          ماندهٔ باز <Money value={open} /> ({openPercent.toLocaleString('fa-IR')}٪)
+        </span>
+      </div>
     </div>
   );
 }
@@ -42,185 +127,638 @@ function Stat({ label, value }: { label: string; value: number }) {
 export function AdminReportsPanel() {
   const { authedRequest } = useAuth();
   const api = useMemo(() => createFinanceApi(authedRequest), [authedRequest]);
-  const [view, setView] = useState<View>({ name: 'customers' });
+
+  const [tab, setTab] = useState<Tab>('dashboard');
+  const [view, setView] = useState<View>({ name: 'root' });
+
+  const [overview, setOverview] = useState<ReportOverview | null>(null);
   const [customers, setCustomers] = useState<ReportCustomerSummary[] | null>(null);
   const [customer, setCustomer] = useState<{ summary: ReportCustomerSummary; orders: ReportOrderSummary[] } | null>(null);
   const [ledger, setLedger] = useState<ReportLedger | null>(null);
+  const [ordersPage, setOrdersPage] = useState<ReportOrdersPage | null>(null);
+
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  // فیلترهای سمت سرور
+  const [customerSearch, setCustomerSearch] = useState('');
+  const [range, setRange] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [qualityFilter, setQualityFilter] = useState('');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [sort, setSort] = useState<OrderSort>('createdAt');
+  const [dir, setDir] = useState<'asc' | 'desc'>('desc');
+  const [page, setPage] = useState(1);
+
+  const loadRoot = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      if (tab === 'dashboard') {
+        setOverview(await api.reportOverview());
+      } else if (tab === 'customers') {
+        setCustomers(await api.reportCustomers());
+      } else {
+        setOrdersPage(await api.reportOrders({
+          from: rangeFrom(range),
+          status: statusFilter || undefined,
+          quality: qualityFilter || undefined,
+          search: orderSearch || undefined,
+          sort,
+          dir,
+          page,
+          pageSize: 25,
+        }));
+      }
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'دریافت گزارش انجام نشد');
+    } finally {
+      setLoading(false);
+    }
+  }, [api, tab, range, statusFilter, qualityFilter, orderSearch, sort, dir, page]);
 
   useEffect(() => {
-    let alive = true;
+    if (view.name !== 'root') return;
+    void loadRoot();
+  }, [view.name, loadRoot]);
+
+  const loadDetail = useCallback(async () => {
+    setLoading(true);
     setError(null);
-    setCustomer(null);
-    setLedger(null);
-    const run = async () => {
-      try {
-        if (view.name === 'customers') {
-          const rows = await api.reportCustomers();
-          if (alive) setCustomers(rows);
-        } else if (view.name === 'customer') {
-          const data = await api.reportCustomer(view.id);
-          if (alive) setCustomer(data);
-        } else {
-          const data = await api.reportLedger(view.id);
-          if (alive) setLedger(data);
-        }
-      } catch (caught) {
-        if (alive) setError(caught instanceof Error ? caught.message : 'دریافت گزارش انجام نشد');
+    try {
+      if (view.name === 'customer') {
+        setCustomer(await api.reportCustomer(view.id));
+      } else if (view.name === 'ledger') {
+        setLedger(await api.reportLedger(view.id));
       }
-    };
-    void run();
-    return () => { alive = false; };
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'دریافت گزارش انجام نشد');
+    } finally {
+      setLoading(false);
+    }
   }, [api, view]);
 
+  useEffect(() => {
+    if (view.name === 'root') return;
+    setCustomer(null);
+    setLedger(null);
+    void loadDetail();
+  }, [view, loadDetail]);
+
+  const goRoot = (nextTab?: Tab) => {
+    if (nextTab) setTab(nextTab);
+    setView({ name: 'root' });
+  };
+
   const back = view.name === 'ledger'
-    ? () => setView({ name: 'customer', id: ledger?.summary.customerId ?? '', title: 'بازگشت به مشتری' })
+    ? () => {
+      if (view.from === 'customers') {
+        setView({ name: 'customer', id: ledger?.summary.customerId ?? '', title: 'بازگشت به مشتری' });
+      } else {
+        setView({ name: 'root' });
+        setTab('orders');
+      }
+    }
     : view.name === 'customer'
-      ? () => setView({ name: 'customers' })
+      ? () => goRoot('customers')
       : null;
+
+  const title = view.name === 'customer'
+    ? 'گزارش مشتری'
+    : view.name === 'ledger'
+      ? 'گردش مالی سفارش'
+      : tab === 'dashboard'
+        ? 'داشبورد مالی'
+        : tab === 'customers'
+          ? 'گزارش مالی مشتریان'
+          : 'سفارش‌های سامانه';
+
+  /* ── خروجی CSV: فقط ستون‌بندی دادهٔ سرور ───────────────────── */
+  const exportCustomers = () => {
+    if (!customers) return;
+    downloadCsv('customers.csv', toCsv(customers, [
+      { header: 'customer', value: (row) => row.displayName },
+      { header: 'orders', value: (row) => row.orders },
+      { header: 'order_value', value: (row) => row.orderValue },
+      { header: 'effective_paid', value: (row) => row.effectivePaid },
+      { header: 'open_balance', value: (row) => row.openBalance },
+      { header: 'pending_declared', value: (row) => row.pendingDeclared },
+      { header: 'wallet_available', value: (row) => row.walletAvailable },
+      { header: 'wallet_reserved', value: (row) => row.walletReserved },
+      { header: 'last_activity', value: (row) => csvDate(row.lastActivityAt ?? '') },
+    ]));
+  };
+
+  const exportOrders = () => {
+    if (!ordersPage) return;
+    downloadCsv('orders.csv', toCsv(ordersPage.rows, [
+      { header: 'code', value: (row) => row.code },
+      { header: 'name', value: (row) => row.name },
+      { header: 'status', value: (row) => row.status },
+      { header: 'created_at', value: (row) => csvDate(row.createdAt) },
+      { header: 'order_value', value: (row) => row.orderValue },
+      { header: 'escrow_in', value: (row) => row.escrowIn },
+      { header: 'wallet_returned', value: (row) => row.walletReturned },
+      { header: 'revenue_settled', value: (row) => row.revenueSettled },
+      { header: 'effective_paid', value: (row) => row.effectivePaid },
+      { header: 'open_balance', value: (row) => row.openBalance },
+      { header: 'pending_total', value: (row) => row.pendingTotal },
+      { header: 'data_quality', value: (row) => row.dataQuality },
+    ]));
+  };
+
+  const exportLedger = () => {
+    if (!ledger) return;
+    downloadCsv(`ledger-${ledger.summary.code}.csv`, toCsv(ledger.rows, [
+      { header: 'at', value: (row) => csvDate(row.at) },
+      { header: 'kind', value: (row) => row.kind },
+      { header: 'declared', value: (row) => row.declared },
+      { header: 'approved', value: (row) => row.approved },
+      { header: 'escrow_allocated', value: (row) => row.escrowAllocated },
+      { header: 'wallet_returned', value: (row) => row.walletReturned },
+      { header: 'status', value: (row) => row.status },
+      { header: 'remaining_after', value: (row) => (row.remainingAfter < 0 ? '' : row.remainingAfter) },
+    ]));
+  };
+
+  const visibleCustomers = useMemo(() => {
+    if (!customers) return null;
+    const needle = customerSearch.trim().toLowerCase();
+    if (!needle) return customers;
+    return customers.filter((row) => row.displayName.toLowerCase().includes(needle));
+  }, [customers, customerSearch]);
+
+  const busy = loading;
+  const showError = error ? (
+    <div className="rpt-note" role="alert">
+      {error}
+      <div style={{ marginTop: 'var(--sp-2)' }}>
+        <Button size="sm" variant="outline" onClick={() => { void (view.name === 'root' ? loadRoot() : loadDetail()); }}>
+          تلاش دوباره
+        </Button>
+      </div>
+    </div>
+  ) : null;
 
   return (
     <div className="prj-stack">
+      {view.name === 'root' ? (
+        <div className="rpt-tabs" role="tablist" aria-label="بخش‌های گزارش مالی">
+          {([
+            ['dashboard', 'داشبورد'],
+            ['customers', 'مشتریان'],
+            ['orders', 'سفارش‌ها'],
+          ] as Array<[Tab, string]>).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              className="rpt-tab"
+              aria-selected={tab === key}
+              onClick={() => { setTab(key); setPage(1); }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
       <Card>
         <CardHeader
-          title={view.name === 'customers' ? 'گزارش مالی مشتریان' : view.name === 'customer' ? 'گزارش مشتری' : 'گردش مالی سفارش'}
+          title={title}
           actions={back ? <Button variant="ghost" size="sm" onClick={back}>بازگشت</Button> : null}
         />
         <CardBody>
-          {error ? <p className="prj-note" role="alert">{error}</p> : null}
+          {showError}
 
-          {view.name === 'customers' ? (
-            !customers ? <Skeleton height={120} /> : (
-              <div className="prj-table-wrap">
-                <table className="prj-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">مشتری</th>
-                      <th scope="col">سفارش‌ها</th>
-                      <th scope="col">ارزش سفارش‌ها</th>
-                      <th scope="col">پرداخت مؤثر</th>
-                      <th scope="col">ماندهٔ باز</th>
-                      <th scope="col">در انتظار تأیید</th>
-                      <th scope="col">کیف پول</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {customers.map((row) => (
-                      <tr
-                        key={row.customerId}
-                        onClick={() => setView({ name: 'customer', id: row.customerId, title: row.displayName })}
-                        style={{ cursor: 'pointer' }}
-                      >
-                        <td>{row.displayName}</td>
-                        <td>{row.orders}</td>
-                        <td><Money value={row.orderValue} /></td>
-                        <td><Money value={row.effectivePaid} /></td>
-                        <td><Money value={row.openBalance} /></td>
-                        <td><Money value={row.pendingDeclared} /></td>
-                        <td><Money value={row.walletAvailable} /></td>
-                      </tr>
-                    ))}
-                    {customers.length === 0 ? (
-                      <tr><td colSpan={7}>مشتری‌ای با سفارش ثبت نشده است.</td></tr>
-                    ) : null}
-                  </tbody>
-                </table>
+          {/* ── داشبورد مالی ─────────────────────────────────── */}
+          {view.name === 'root' && tab === 'dashboard' ? (
+            !overview ? (busy || !error ? <Skeleton height={140} /> : null) : (
+              <div className="prj-stack">
+                <div className="rpt-kpis">
+                  <Kpi label="ارزش سفارش‌ها" value={overview.money.orderValue} hint="جمع تعهد سفارش‌های ثبت‌شده" />
+                  <Kpi label="پرداخت مؤثر" value={overview.money.effectivePaid} hint="تأییدشده منهای برگشت به کیف پول" accent />
+                  <Kpi label="ماندهٔ باز" value={overview.money.openBalance} hint="ارزش سفارش منهای پرداخت مؤثر" />
+                  <Kpi label="درآمد تسویه‌شده" value={overview.money.revenueSettled} hint="تخصیص‌های revenue پس از تسویه" />
+                  <Kpi label="امانی نزد ما" value={overview.money.escrowHeld} hint="موجودی واقعی حساب امانی" />
+                  <Kpi label="در انتظار تأیید" value={overview.money.pendingDeclared} hint="اعلام‌شدهٔ تأییدنشده (پرداخت نیست)" />
+                  <Kpi label="کیف پول آزاد" value={overview.money.walletAvailable} hint="قابل استفادهٔ مشتریان" />
+                  <Kpi label="کیف پول رزرو" value={overview.money.walletReserved} hint="رزروشده برای اعلام‌های در انتظار" />
+                </div>
+
+                <div className="rpt-note" role="group" aria-label="ترکیب پرداخت و مانده">
+                  <CompositionChart paid={overview.money.effectivePaid} open={overview.money.openBalance} />
+                </div>
+
+                <div className="fin-stats">
+                  <div>
+                    <span>کل سفارش‌ها</span>
+                    <strong>{overview.orders.total.toLocaleString('fa-IR')}</strong>
+                  </div>
+                  <div>
+                    <span>در جریان</span>
+                    <strong>{overview.orders.active.toLocaleString('fa-IR')}</strong>
+                  </div>
+                  <div>
+                    <span>تکمیل‌شده</span>
+                    <strong>{overview.orders.completed.toLocaleString('fa-IR')}</strong>
+                  </div>
+                  <div>
+                    <span>لغوشده</span>
+                    <strong>{overview.orders.cancelled.toLocaleString('fa-IR')}</strong>
+                  </div>
+                </div>
+
+                <div className="rpt-quality">
+                  <Badge tone="success">دادهٔ تأییدشده: {overview.dataQuality.verified.toLocaleString('fa-IR')}</Badge>
+                  <Badge tone="warning">دادهٔ تاریخی: {overview.dataQuality.legacy.toLocaleString('fa-IR')}</Badge>
+                  <Badge tone="danger">ناسازگار: {overview.dataQuality.inconsistent.toLocaleString('fa-IR')}</Badge>
+                </div>
+
+                <p className="rpt-note">
+                  «پرداخت مؤثر» پولی است که واقعاً برای سفارش‌ها دریافت و تأیید شده است؛ مبلغ در انتظار تأیید
+                  و موجودی کیف پول در آن جمع نمی‌شود. «درآمد تسویه‌شده» سهم سایت از سفارش‌های تسویه‌شده است.
+                </p>
               </div>
             )
           ) : null}
 
-          {view.name === 'customer' ? (
-            !customer ? <Skeleton height={120} /> : (
-              <>
-                <div className="fin-stats">
-                  <Stat label="ارزش سفارش‌ها" value={customer.summary.orderValue} />
-                  <Stat label="پرداخت مؤثر" value={customer.summary.effectivePaid} />
-                  <Stat label="ماندهٔ باز" value={customer.summary.openBalance} />
-                  <Stat label="در انتظار تأیید" value={customer.summary.pendingDeclared} />
-                  <Stat label="کیف پول آزاد" value={customer.summary.walletAvailable} />
-                  <Stat label="کیف پول رزرو" value={customer.summary.walletReserved} />
+          {/* ── فهرست مشتریان ─────────────────────────────────── */}
+          {view.name === 'root' && tab === 'customers' ? (
+            !visibleCustomers ? (busy || !error ? <Skeleton height={120} /> : null) : (
+              <div className="prj-stack">
+                <div className="rpt-filters">
+                  <label>
+                    جست‌وجوی مشتری
+                    <input
+                      type="search"
+                      value={customerSearch}
+                      onChange={(event) => setCustomerSearch(event.target.value)}
+                      placeholder="نام مشتری"
+                    />
+                  </label>
+                  <div className="rpt-actions">
+                    <Button variant="outline" size="sm" onClick={exportCustomers} disabled={visibleCustomers.length === 0}>
+                      خروجی CSV
+                    </Button>
+                  </div>
                 </div>
-                <div className="prj-table-wrap">
-                  <table className="prj-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">سفارش</th>
-                        <th scope="col">وضعیت</th>
-                        <th scope="col">ارزش</th>
-                        <th scope="col">پرداخت مؤثر</th>
-                        <th scope="col">مانده</th>
-                        <th scope="col">کیفیت داده</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {customer.orders.map((order) => (
-                        <tr
-                          key={order.projectId}
-                          onClick={() => setView({ name: 'ledger', id: order.projectId, title: order.code })}
-                          style={{ cursor: 'pointer' }}
-                        >
-                          <td>{order.code} — {order.name}</td>
-                          <td>{order.status}</td>
-                          <td><Money value={order.orderValue} /></td>
-                          <td><Money value={order.effectivePaid} /></td>
-                          <td><Money value={order.openBalance} /></td>
-                          <td>{QUALITY_LABEL[order.dataQuality] ?? order.dataQuality}</td>
+
+                {visibleCustomers.length === 0 ? (
+                  <EmptyState
+                    title="مشتری‌ای یافت نشد"
+                    description={customers && customers.length > 0
+                      ? 'عبارت جست‌وجو با هیچ مشتری مطابقت ندارد.'
+                      : 'هنوز سفارشی ثبت نشده است؛ پس از ثبت اولین سفارش، گزارش مشتریان ساخته می‌شود.'}
+                  />
+                ) : (
+                  <div className="prj-table-wrap">
+                    <table className="prj-table rpt-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">مشتری</th>
+                          <th scope="col">سفارش‌ها</th>
+                          <th scope="col">ارزش سفارش‌ها</th>
+                          <th scope="col">پرداخت مؤثر</th>
+                          <th scope="col">ماندهٔ باز</th>
+                          <th scope="col">در انتظار تأیید</th>
+                          <th scope="col">کیف پول آزاد</th>
+                          <th scope="col">کیف پول رزرو</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </>
+                      </thead>
+                      <tbody>
+                        {visibleCustomers.map((row) => (
+                          <tr
+                            key={row.customerId}
+                            data-clickable="true"
+                            tabIndex={0}
+                            onClick={() => setView({ name: 'customer', id: row.customerId, title: row.displayName })}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                setView({ name: 'customer', id: row.customerId, title: row.displayName });
+                              }
+                            }}
+                          >
+                            <td className="rpt-cell-name">{row.displayName}</td>
+                            <td>{row.orders.toLocaleString('fa-IR')}</td>
+                            <td className="rpt-num"><Money value={row.orderValue} /></td>
+                            <td className="rpt-num"><Money value={row.effectivePaid} /></td>
+                            <td className="rpt-num"><Money value={row.openBalance} /></td>
+                            <td className="rpt-num"><Money value={row.pendingDeclared} /></td>
+                            <td className="rpt-num"><Money value={row.walletAvailable} /></td>
+                            <td className="rpt-num"><Money value={row.walletReserved} /></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
             )
           ) : null}
 
-          {view.name === 'ledger' ? (
-            !ledger ? <Skeleton height={120} /> : (
-              <>
-                <div className="fin-stats">
-                  <Stat label="ارزش سفارش" value={ledger.summary.orderValue} />
-                  <Stat label="پرداخت مؤثر" value={ledger.summary.effectivePaid} />
-                  <Stat label="مانده" value={ledger.summary.openBalance} />
-                  <Stat label="برگشت به کیف پول" value={ledger.summary.walletReturned} />
-                  <Stat label="در انتظار تأیید" value={ledger.summary.pendingTotal} />
+          {/* ── فهرست سفارش‌ها (فیلتر سمت سرور) ───────────────── */}
+          {view.name === 'root' && tab === 'orders' ? (
+            <div className="prj-stack">
+              <div className="rpt-filters">
+                <label>
+                  بازهٔ زمانی
+                  <select value={range} onChange={(event) => { setRange(event.target.value); setPage(1); }}>
+                    {RANGE_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  وضعیت
+                  <select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}>
+                    <option value="">همه</option>
+                    <option value="pending_review">در انتظار بررسی</option>
+                    <option value="awaiting_deposit">در انتظار بیعانه</option>
+                    <option value="in_progress">در حال انجام</option>
+                    <option value="awaiting_final_payment">در انتظار تسویه</option>
+                    <option value="completed">تکمیل‌شده</option>
+                    <option value="cancelled">لغوشده</option>
+                  </select>
+                </label>
+                <label>
+                  کیفیت داده
+                  <select value={qualityFilter} onChange={(event) => { setQualityFilter(event.target.value); setPage(1); }}>
+                    <option value="">همه</option>
+                    <option value="verified">تأییدشده</option>
+                    <option value="legacy">تاریخی</option>
+                    <option value="inconsistent">ناسازگار</option>
+                  </select>
+                </label>
+                <label>
+                  مرتب‌سازی
+                  <select
+                    value={`${sort}:${dir}`}
+                    onChange={(event) => {
+                      const [nextSort, nextDir] = event.target.value.split(':');
+                      setSort(nextSort as typeof sort);
+                      setDir(nextDir === 'asc' ? 'asc' : 'desc');
+                      setPage(1);
+                    }}
+                  >
+                    <option value="createdAt:desc">تازه‌ترین</option>
+                    <option value="createdAt:asc">قدیمی‌ترین</option>
+                    <option value="orderValue:desc">بیشترین ارزش</option>
+                    <option value="openBalance:desc">بیشترین مانده</option>
+                    <option value="effectivePaid:desc">بیشترین پرداخت</option>
+                    <option value="pendingTotal:desc">بیشترین در انتظار</option>
+                  </select>
+                </label>
+                <label>
+                  جست‌وجو
+                  <input
+                    type="search"
+                    value={orderSearch}
+                    onChange={(event) => { setOrderSearch(event.target.value); setPage(1); }}
+                    placeholder="کد یا نام سفارش"
+                  />
+                </label>
+                <div className="rpt-actions">
+                  <Button variant="outline" size="sm" onClick={exportOrders} disabled={!ordersPage || ordersPage.rows.length === 0}>
+                    خروجی CSV
+                  </Button>
                 </div>
+              </div>
+
+              {!ordersPage ? (busy || !error ? <Skeleton height={120} /> : null) : ordersPage.rows.length === 0 ? (
+                <EmptyState
+                  title="سفارشی با این فیلترها نیست"
+                  description="بازهٔ زمانی یا وضعیت انتخابی هیچ سفارشی ندارد. فیلترها را تغییر دهید."
+                />
+              ) : (
+                <>
+                  <div className="prj-table-wrap">
+                    <table className="prj-table rpt-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">سفارش</th>
+                          <th scope="col">مشتری</th>
+                          <th scope="col">وضعیت</th>
+                          <th scope="col">تاریخ</th>
+                          <th scope="col">ارزش</th>
+                          <th scope="col">پرداخت مؤثر</th>
+                          <th scope="col">مانده</th>
+                          <th scope="col">در انتظار</th>
+                          <th scope="col">کیفیت داده</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {ordersPage.rows.map((row) => (
+                          <tr
+                            key={row.projectId}
+                            data-clickable="true"
+                            tabIndex={0}
+                            onClick={() => setView({ name: 'ledger', id: row.projectId, code: row.code, from: 'orders' })}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                setView({ name: 'ledger', id: row.projectId, code: row.code, from: 'orders' });
+                              }
+                            }}
+                          >
+                            <td className="rpt-cell-name">
+                              <span className="prj-code">{row.code}</span> — {row.name}
+                            </td>
+                            <td>{row.customerId.slice(0, 8)}</td>
+                            <td>{statusLabel(row.status)}</td>
+                            <td><JalaliDate value={row.createdAt} variant="date" /></td>
+                            <td className="rpt-num"><Money value={row.orderValue} /></td>
+                            <td className="rpt-num"><Money value={row.effectivePaid} /></td>
+                            <td className="rpt-num"><Money value={row.openBalance} /></td>
+                            <td className="rpt-num"><Money value={row.pendingTotal} /></td>
+                            <td>{qualityBadge(row.dataQuality)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="rpt-footer">
+                    <span>
+                      {ordersPage.total.toLocaleString('fa-IR')} سفارش · جمع ارزش{' '}
+                      <Money value={ordersPage.totals.orderValue} /> · جمع مانده{' '}
+                      <Money value={ordersPage.totals.openBalance} />
+                    </span>
+                    <div className="rpt-pager">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={ordersPage.page <= 1 || busy}
+                        onClick={() => setPage((current) => Math.max(1, current - 1))}
+                      >
+                        قبلی
+                      </Button>
+                      <span>
+                        صفحهٔ {ordersPage.page.toLocaleString('fa-IR')} از {ordersPage.pageCount.toLocaleString('fa-IR')}
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={ordersPage.page >= ordersPage.pageCount || busy}
+                        onClick={() => setPage((current) => current + 1)}
+                      >
+                        بعدی
+                      </Button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          ) : null}
+
+          {/* ── جزئیات مشتری ──────────────────────────────────── */}
+          {view.name === 'customer' ? (
+            !customer ? (busy || !error ? <Skeleton height={120} /> : null) : (
+              <div className="prj-stack">
+                <div className="rpt-kpis">
+                  <Kpi label="ارزش سفارش‌ها" value={customer.summary.orderValue} />
+                  <Kpi label="پرداخت مؤثر" value={customer.summary.effectivePaid} accent />
+                  <Kpi label="ماندهٔ باز" value={customer.summary.openBalance} />
+                  <Kpi label="در انتظار تأیید" value={customer.summary.pendingDeclared} />
+                  <Kpi label="کیف پول آزاد" value={customer.summary.walletAvailable} />
+                  <Kpi label="کیف پول رزرو" value={customer.summary.walletReserved} />
+                </div>
+
+                <div className="fin-stats">
+                  <div>
+                    <span>سفارش‌ها</span>
+                    <strong>{customer.summary.orders.toLocaleString('fa-IR')}</strong>
+                  </div>
+                  <div>
+                    <span>در جریان</span>
+                    <strong>{customer.summary.activeOrders.toLocaleString('fa-IR')}</strong>
+                  </div>
+                  <div>
+                    <span>تکمیل‌شده</span>
+                    <strong>{customer.summary.completedOrders.toLocaleString('fa-IR')}</strong>
+                  </div>
+                  <div>
+                    <span>لغوشده</span>
+                    <strong>{customer.summary.cancelledOrders.toLocaleString('fa-IR')}</strong>
+                  </div>
+                </div>
+
+                {customer.orders.length === 0 ? (
+                  <EmptyState title="سفارشی برای این مشتری نیست" />
+                ) : (
+                  <div className="prj-table-wrap">
+                    <table className="prj-table rpt-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">سفارش</th>
+                          <th scope="col">وضعیت</th>
+                          <th scope="col">ارزش</th>
+                          <th scope="col">پرداخت مؤثر</th>
+                          <th scope="col">مانده</th>
+                          <th scope="col">در انتظار</th>
+                          <th scope="col">کیفیت داده</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {customer.orders.map((order) => (
+                          <tr
+                            key={order.projectId}
+                            data-clickable="true"
+                            tabIndex={0}
+                            onClick={() => setView({ name: 'ledger', id: order.projectId, code: order.code, from: 'customers' })}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter' || event.key === ' ') {
+                                event.preventDefault();
+                                setView({ name: 'ledger', id: order.projectId, code: order.code, from: 'customers' });
+                              }
+                            }}
+                          >
+                            <td className="rpt-cell-name">
+                              <span className="prj-code">{order.code}</span> — {order.name}
+                            </td>
+                            <td>{statusLabel(order.status)}</td>
+                            <td className="rpt-num"><Money value={order.orderValue} /></td>
+                            <td className="rpt-num"><Money value={order.effectivePaid} /></td>
+                            <td className="rpt-num"><Money value={order.openBalance} /></td>
+                            <td className="rpt-num"><Money value={order.pendingTotal} /></td>
+                            <td>{qualityBadge(order.dataQuality)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )
+          ) : null}
+
+          {/* ── گردش مالی سفارش ───────────────────────────────── */}
+          {view.name === 'ledger' ? (
+            !ledger ? (busy || !error ? <Skeleton height={120} /> : null) : (
+              <div className="prj-stack">
+                <div className="rpt-kpis">
+                  <Kpi label="ارزش سفارش" value={ledger.summary.orderValue} />
+                  <Kpi label="پرداخت مؤثر" value={ledger.summary.effectivePaid} accent />
+                  <Kpi label="مانده" value={ledger.summary.openBalance} />
+                  <Kpi label="درآمد تسویه‌شده" value={ledger.summary.revenueSettled} />
+                  <Kpi label="برگشت به کیف پول" value={ledger.summary.walletReturned} />
+                  <Kpi label="در انتظار تأیید" value={ledger.summary.pendingTotal} />
+                </div>
+
                 {ledger.summary.dataQuality !== 'verified' ? (
-                  <p className="prj-note" role="status">
+                  <p className="rpt-note" role="status">
                     این سفارش دادهٔ مالی کامل ندارد ({QUALITY_LABEL[ledger.summary.dataQuality]}); ماندهٔ ردیفی
-                    قابل اثبات نیست و با «—» نمایش داده می‌شود.
+                    قابل اثبات نیست و با «—» نمایش داده می‌شود. هیچ عددی برای پر کردن جای خالی ساخته نمی‌شود.
                   </p>
                 ) : null}
-                <div className="prj-table-wrap">
-                  <table className="prj-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">تاریخ</th>
-                        <th scope="col">رخداد</th>
-                        <th scope="col">اعلام‌شده</th>
-                        <th scope="col">تأییدشده</th>
-                        <th scope="col">تخصیص به سفارش</th>
-                        <th scope="col">برگشت به کیف پول</th>
-                        <th scope="col">وضعیت</th>
-                        <th scope="col">مانده پس از رخداد</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {ledger.rows.map((row, index) => (
-                        <tr key={`${row.at}-${index}`}>
-                          <td>{new Date(row.at).toLocaleDateString('fa-IR')}</td>
-                          <td>{row.kind}</td>
-                          <td><Money value={row.declared} /></td>
-                          <td><Money value={row.approved} /></td>
-                          <td><Money value={row.escrowAllocated} /></td>
-                          <td><Money value={row.walletReturned} /></td>
-                          <td>{row.status}</td>
-                          <td>{row.remainingAfter < 0 ? '—' : <Money value={row.remainingAfter} />}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+
+                <div className="rpt-actions">
+                  <Button variant="outline" size="sm" onClick={exportLedger} disabled={ledger.rows.length === 0}>
+                    خروجی CSV
+                  </Button>
                 </div>
-              </>
+
+                {ledger.rows.length === 0 ? (
+                  <EmptyState
+                    title="هنوز رخداد مالی ثبت نشده است"
+                    description="پس از اولین اعلام واریز، گردش مالی این سفارش اینجا ساخته می‌شود."
+                  />
+                ) : (
+                  <div className="prj-table-wrap">
+                    <table className="prj-table rpt-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">تاریخ</th>
+                          <th scope="col">رخداد</th>
+                          <th scope="col">اعلام‌شده</th>
+                          <th scope="col">تأییدشده</th>
+                          <th scope="col">تخصیص به سفارش</th>
+                          <th scope="col">برگشت به کیف پول</th>
+                          <th scope="col">وضعیت</th>
+                          <th scope="col">مانده پس از رخداد</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {ledger.rows.map((row, index) => (
+                          <tr key={`${row.at}-${index}`}>
+                            <td><JalaliDate value={row.at} variant="date" /></td>
+                            <td>{row.kind}</td>
+                            <td className="rpt-num"><Money value={row.declared} /></td>
+                            <td className="rpt-num"><Money value={row.approved} /></td>
+                            <td className="rpt-num"><Money value={row.escrowAllocated} /></td>
+                            <td className="rpt-num"><Money value={row.walletReturned} /></td>
+                            <td>{row.status}</td>
+                            <td className="rpt-num">
+                              {row.remainingAfter < 0 ? '—' : <Money value={row.remainingAfter} />}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
             )
           ) : null}
         </CardBody>

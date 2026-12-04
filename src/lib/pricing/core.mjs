@@ -113,7 +113,7 @@ export function isPastIso(iso, nowMs = Date.now()) {
 
 /**
  * همسایههای تاریخچه بر اساس ترتیب صعودی نسخه‌ها.
- * شاخصهای نامعتبر (= نسخهٔ یافتنشده) هیچ همسایهای ندارند.
+ * شاخص‌های نامعتبر (= نسخهٔ یافتنشده) هیچ همسایهای ندارند.
  */
 export function historyNeighbors(length, index) {
   const size = Math.max(0, Math.trunc(Number(length) || 0));

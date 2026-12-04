@@ -90,7 +90,7 @@ export interface ReconciliationProject {
   status: string;
 }
 
-/** فاز ۱۲٫۳۲-C: شاخصهای جداگانه پنل مالی مدیر. */
+/** فاز ۱۲٫۳۲-C: شاخص‌های جداگانه پنل مالی مدیر. */
 export interface FinanceOverview {
   adminWallet: { available: number; reserved: number };
   businessRevenue: number;
@@ -186,6 +186,56 @@ export interface ReportLedger {
   rows: ReportLedgerRow[];
 }
 
+/**
+ * شاخص‌های داشبورد مالی مدیر (فاز ۱۲٫۵۳ زیرفاز ۶).
+ * همهٔ اعداد از `/admin/reports/overview` می‌آیند و از سطح سفارش تجمیع شده‌اند.
+ */
+export interface ReportOverview {
+  range: { from: string | null; to: string | null };
+  orders: { total: number; active: number; completed: number; cancelled: number };
+  money: {
+    orderValue: number;
+    effectivePaid: number;
+    openBalance: number;
+    revenueSettled: number;
+    escrowHeld: number;
+    pendingDeclared: number;
+    walletAvailable: number;
+    walletReserved: number;
+  };
+  dataQuality: { verified: number; legacy: number; inconsistent: number };
+  serverTime: string;
+}
+
+/** پارامترهای فهرست سفارش‌ها؛ فیلتر و مرتب‌سازی در سرور اعمال می‌شود. */
+export interface ReportOrdersQuery {
+  from?: string;
+  to?: string;
+  customerId?: string;
+  status?: string;
+  quality?: string;
+  search?: string;
+  sort?: 'createdAt' | 'orderValue' | 'effectivePaid' | 'openBalance' | 'pendingTotal';
+  dir?: 'asc' | 'desc';
+  page?: number;
+  pageSize?: number;
+}
+
+export interface ReportOrdersPage {
+  rows: ReportOrderSummary[];
+  page: number;
+  pageSize: number;
+  total: number;
+  pageCount: number;
+  totals: {
+    orderValue: number;
+    effectivePaid: number;
+    openBalance: number;
+    pendingTotal: number;
+  };
+  serverTime: string;
+}
+
 export interface ReconciliationView {
   totals: Record<string, number>;
   equation: Record<string, unknown>;
@@ -214,6 +264,14 @@ export interface FinanceApi {
   reportCustomers(): Promise<ReportCustomerSummary[]>;
   reportCustomer(id: string): Promise<{ summary: ReportCustomerSummary; orders: ReportOrderSummary[] }>;
   reportLedger(projectId: string): Promise<ReportLedger>;
+  /** فاز ۱۲٫۵۳: داشبورد مالی مدیر. */
+  reportOverview(): Promise<ReportOverview>;
+  /** فاز ۱۲٫۵۳: فهرست سفارش‌ها با فیلتر/مرتب‌سازی/صفحه‌بندی سمت سرور. */
+  reportOrders(query?: ReportOrdersQuery): Promise<ReportOrdersPage>;
+  /** فاز ۱۲٫۵۳: گزارش مالی شخصی مشتری (فقط دادهٔ خودش). */
+  reportMine(): Promise<{ summary: ReportCustomerSummary | null; orders: ReportOrderSummary[] }>;
+  /** فاز ۱۲٫۵۳: گردش مالی سفارش برای صاحب همان سفارش (مسیر غیرمدیر). */
+  reportMyLedger(projectId: string): Promise<ReportLedger>;
   adminFinanceOverview(): Promise<FinanceOverview>;
   paymentConfig(): Promise<PaymentConfig>;
   createPaymentIntent(input: {
@@ -334,6 +392,39 @@ export function createFinanceApi(request: AuthedRequest): FinanceApi {
     },
     async reportLedger(projectId) {
       const data = await request<ReportLedger>(`/admin/reports/projects/${encodeURIComponent(projectId)}/ledger`);
+      return { summary: data.summary, rows: Array.isArray(data.rows) ? data.rows : [] };
+    },
+    async reportOverview() {
+      return request<ReportOverview>('/admin/reports/overview');
+    },
+    async reportOrders(query = {}) {
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(query)) {
+        if (value === undefined || value === null || value === '') continue;
+        params.set(key, String(value));
+      }
+      const suffix = params.toString();
+      const data = await request<ReportOrdersPage>(
+        `/admin/reports/orders${suffix ? `?${suffix}` : ''}`,
+      );
+      return {
+        rows: Array.isArray(data.rows) ? data.rows : [],
+        page: Number(data.page ?? 1),
+        pageSize: Number(data.pageSize ?? 25),
+        total: Number(data.total ?? 0),
+        pageCount: Number(data.pageCount ?? 1),
+        totals: data.totals ?? { orderValue: 0, effectivePaid: 0, openBalance: 0, pendingTotal: 0 },
+        serverTime: data.serverTime,
+      };
+    },
+    async reportMine() {
+      const data = await request<{ summary: ReportCustomerSummary | null; orders: ReportOrderSummary[] }>(
+        '/reports/me',
+      );
+      return { summary: data.summary ?? null, orders: Array.isArray(data.orders) ? data.orders : [] };
+    },
+    async reportMyLedger(projectId) {
+      const data = await request<ReportLedger>(`/reports/projects/${encodeURIComponent(projectId)}/ledger`);
       return { summary: data.summary, rows: Array.isArray(data.rows) ? data.rows : [] };
     },
     async reconciliation() {

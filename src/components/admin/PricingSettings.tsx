@@ -276,7 +276,7 @@ export function PricingSettings() {
 
   return (
     <div className="prj-stack">
-      <div className="pricing-tabs" role="tablist" aria-label="بخشهای نرخ‌نامه">
+      <div className="pricing-tabs" role="tablist" aria-label="بخش‌های نرخ‌نامه">
         <button
           type="button"
           role="tab"
