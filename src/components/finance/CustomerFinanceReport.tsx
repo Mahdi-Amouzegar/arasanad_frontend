@@ -22,6 +22,15 @@ import { createFinanceApi } from '@/lib/finance/api';
 import type { ReportCustomerSummary, ReportLedger, ReportOrderSummary } from '@/lib/finance/api';
 import { csvDate, downloadCsv, toCsv } from '@/lib/csv';
 
+const LEDGER_KIND_LABEL: Record<string, string> = {
+  declared: 'اعلام واریز',
+  approved: 'تأیید پرداخت',
+  rejected: 'رد اعلام',
+  wallet_payment: 'پرداخت از کیف پول',
+  wallet_return: 'برگشت به کیف پول',
+  settlement: 'تسویهٔ نهایی',
+};
+
 const QUALITY_LABEL: Record<string, string> = {
   verified: 'تأییدشده',
   legacy: 'دادهٔ تاریخی',
@@ -137,7 +146,7 @@ export function CustomerFinanceReport() {
                         {ledger.rows.map((row, index) => (
                           <tr key={`${row.at}-${index}`}>
                             <td><JalaliDate value={row.at} variant="date" /></td>
-                            <td>{row.kind}</td>
+                            <td>{LEDGER_KIND_LABEL[row.kind] ?? row.kind}</td>
                             <td className="rpt-num"><Money value={row.declared} /></td>
                             <td className="rpt-num"><Money value={row.approved} /></td>
                             <td className="rpt-num"><Money value={row.escrowAllocated} /></td>

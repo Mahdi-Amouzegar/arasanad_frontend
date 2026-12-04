@@ -214,7 +214,24 @@
 }
 
 .rpt-table td.rpt-cell-name {
-  min-width: 160px;
+  min-width: 200px;
+}
+
+.rpt-cell-name__main {
+  display: block;
+}
+
+.rpt-cell-name__sub {
+  display: block;
+  margin-top: var(--sp-1);
+  color: var(--c-text-secondary);
+  font-size: var(--fs-xs);
+}
+
+/* جدول گزارش فشرده‌تر از جدول عمومی است تا ۶ ستون در کارت جا شود. */
+.rpt-table th,
+.rpt-table td {
+  padding: var(--sp-2) var(--sp-3);
 }
 
 .rpt-table tbody tr[data-clickable='true'] {

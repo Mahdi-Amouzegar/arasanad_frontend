@@ -48,6 +48,16 @@ const QUALITY_LABEL: Record<string, string> = {
   inconsistent: 'ناسازگار',
 };
 
+/** برچسب فارسی نوع رخداد دفتر تخصیص (مقدار خام سرور دست‌نخورده می‌ماند). */
+const LEDGER_KIND_LABEL: Record<string, string> = {
+  declared: 'اعلام واریز',
+  approved: 'تأیید پرداخت',
+  rejected: 'رد اعلام',
+  wallet_payment: 'پرداخت از کیف پول',
+  wallet_return: 'برگشت به کیف پول',
+  settlement: 'تسویهٔ نهایی',
+};
+
 const QUALITY_TONE: Record<string, 'success' | 'warning' | 'danger'> = {
   verified: 'success',
   legacy: 'warning',
@@ -558,14 +568,12 @@ export function AdminReportsPanel() {
                     <table className="prj-table rpt-table">
                       <thead>
                         <tr>
-                          <th scope="col">سفارش</th>
-                          <th scope="col">مشتری</th>
+                          <th scope="col">سفارش و سفارش‌دهنده</th>
                           <th scope="col">وضعیت</th>
                           <th scope="col">تاریخ</th>
                           <th scope="col">ارزش</th>
                           <th scope="col">پرداخت مؤثر</th>
                           <th scope="col">مانده</th>
-                          <th scope="col">در انتظار</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -583,20 +591,22 @@ export function AdminReportsPanel() {
                             }}
                           >
                             <td className="rpt-cell-name">
-                              <span className="prj-code">{row.code}</span> — {row.name}
-                              {row.dataQuality !== 'verified' ? (
-                                <span className="rpt-inline-flag">
-                                  {qualityBadge(row.dataQuality)}
-                                </span>
-                              ) : null}
+                              <span className="rpt-cell-name__main">
+                                <span className="prj-code">{row.code}</span> — {row.name}
+                                {row.dataQuality !== 'verified' ? (
+                                  <span className="rpt-inline-flag">{qualityBadge(row.dataQuality)}</span>
+                                ) : null}
+                              </span>
+                              <span className="rpt-cell-name__sub">
+                                {row.customerName ?? row.customerId.slice(0, 8)}
+                                {row.pendingTotal > 0 ? <> · در انتظار <Money value={row.pendingTotal} /></> : null}
+                              </span>
                             </td>
-                            <td className="rpt-cell-name">{row.customerName ?? row.customerId.slice(0, 8)}</td>
                             <td>{statusLabel(row.status)}</td>
                             <td><JalaliDate value={row.createdAt} variant="date" /></td>
                             <td className="rpt-num"><Money value={row.orderValue} /></td>
                             <td className="rpt-num"><Money value={row.effectivePaid} /></td>
                             <td className="rpt-num"><Money value={row.openBalance} /></td>
-                            <td className="rpt-num"><Money value={row.pendingTotal} /></td>
                           </tr>
                         ))}
                       </tbody>
@@ -752,7 +762,6 @@ export function AdminReportsPanel() {
                           <th scope="col">تأییدشده</th>
                           <th scope="col">تخصیص به سفارش</th>
                           <th scope="col">برگشت به کیف پول</th>
-                          <th scope="col">وضعیت</th>
                           <th scope="col">مانده پس از رخداد</th>
                         </tr>
                       </thead>
@@ -760,12 +769,11 @@ export function AdminReportsPanel() {
                         {ledger.rows.map((row, index) => (
                           <tr key={`${row.at}-${index}`}>
                             <td><JalaliDate value={row.at} variant="date" /></td>
-                            <td>{row.kind}</td>
+                            <td>{LEDGER_KIND_LABEL[row.kind] ?? row.kind}</td>
                             <td className="rpt-num"><Money value={row.declared} /></td>
                             <td className="rpt-num"><Money value={row.approved} /></td>
                             <td className="rpt-num"><Money value={row.escrowAllocated} /></td>
                             <td className="rpt-num"><Money value={row.walletReturned} /></td>
-                            <td>{row.status}</td>
                             <td className="rpt-num">
                               {row.remainingAfter < 0 ? '—' : <Money value={row.remainingAfter} />}
                             </td>
