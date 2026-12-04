@@ -145,13 +145,13 @@ export function CustomerFinanceReport() {
                       <tbody>
                         {ledger.rows.map((row, index) => (
                           <tr key={`${row.at}-${index}`}>
-                            <td><JalaliDate value={row.at} variant="date" /></td>
-                            <td>{LEDGER_KIND_LABEL[row.kind] ?? row.kind}</td>
-                            <td className="rpt-num"><Money value={row.declared} /></td>
-                            <td className="rpt-num"><Money value={row.approved} /></td>
-                            <td className="rpt-num"><Money value={row.escrowAllocated} /></td>
-                            <td className="rpt-num"><Money value={row.walletReturned} /></td>
-                            <td className="rpt-num">
+                            <td data-label="تاریخ"><JalaliDate value={row.at} variant="date" /></td>
+                            <td data-label="رخداد">{LEDGER_KIND_LABEL[row.kind] ?? row.kind}</td>
+                            <td className="rpt-num" data-label="اعلام‌شده"><Money value={row.declared} /></td>
+                            <td className="rpt-num" data-label="تأییدشده"><Money value={row.approved} /></td>
+                            <td className="rpt-num" data-label="تخصیص به سفارش"><Money value={row.escrowAllocated} /></td>
+                            <td className="rpt-num" data-label="برگشت به کیف پول"><Money value={row.walletReturned} /></td>
+                            <td className="rpt-num" data-label="مانده پس از رخداد">
                               {row.remainingAfter < 0 ? '—' : <Money value={row.remainingAfter} />}
                             </td>
                           </tr>
@@ -222,14 +222,14 @@ export function CustomerFinanceReport() {
                     <tbody>
                       {orders.map((order) => (
                         <tr key={order.projectId}>
-                          <td className="rpt-cell-name">
+                          <td className="rpt-cell-name" data-label="سفارش">
                             <span className="prj-code">{order.code}</span> — {order.name}
                           </td>
-                          <td>{statusLabel(order.status)}</td>
-                          <td className="rpt-num"><Money value={order.orderValue} /></td>
-                          <td className="rpt-num"><Money value={order.effectivePaid} /></td>
-                          <td className="rpt-num"><Money value={order.openBalance} /></td>
-                          <td className="rpt-num"><Money value={order.pendingTotal} /></td>
+                          <td data-label="وضعیت">{statusLabel(order.status)}</td>
+                          <td className="rpt-num" data-label="ارزش"><Money value={order.orderValue} /></td>
+                          <td className="rpt-num" data-label="پرداخت مؤثر"><Money value={order.effectivePaid} /></td>
+                          <td className="rpt-num" data-label="مانده"><Money value={order.openBalance} /></td>
+                          <td className="rpt-num" data-label="در انتظار"><Money value={order.pendingTotal} /></td>
                           <td>
                             <Button size="sm" variant="ghost" onClick={() => { void openLedger(order.projectId); }}>
                               مشاهده

@@ -457,9 +457,9 @@ export function AdminReportsPanel() {
                           <th scope="col">ارزش سفارش‌ها</th>
                           <th scope="col">پرداخت مؤثر</th>
                           <th scope="col">ماندهٔ باز</th>
-                          <th scope="col" className="rpt-col--secondary">در انتظار تأیید</th>
-                          <th scope="col" className="rpt-col--secondary">کیف پول آزاد</th>
-                          <th scope="col" className="rpt-col--secondary">کیف پول رزرو</th>
+                          <th scope="col">در انتظار تأیید</th>
+                          <th scope="col">کیف پول آزاد</th>
+                          <th scope="col">کیف پول رزرو</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -476,14 +476,14 @@ export function AdminReportsPanel() {
                               }
                             }}
                           >
-                            <td className="rpt-cell-name">{row.displayName}</td>
-                            <td>{row.orders.toLocaleString('fa-IR')}</td>
-                            <td className="rpt-num"><Money value={row.orderValue} /></td>
-                            <td className="rpt-num"><Money value={row.effectivePaid} /></td>
-                            <td className="rpt-num"><Money value={row.openBalance} /></td>
-                            <td className="rpt-num rpt-col--secondary"><Money value={row.pendingDeclared} /></td>
-                            <td className="rpt-num rpt-col--secondary"><Money value={row.walletAvailable} /></td>
-                            <td className="rpt-num rpt-col--secondary"><Money value={row.walletReserved} /></td>
+                            <td className="rpt-cell-name" data-label="مشتری">{row.displayName}</td>
+                            <td data-label="سفارش‌ها">{row.orders.toLocaleString('fa-IR')}</td>
+                            <td className="rpt-num" data-label="ارزش سفارش‌ها"><Money value={row.orderValue} /></td>
+                            <td className="rpt-num" data-label="پرداخت مؤثر"><Money value={row.effectivePaid} /></td>
+                            <td className="rpt-num" data-label="ماندهٔ باز"><Money value={row.openBalance} /></td>
+                            <td className="rpt-num" data-label="در انتظار تأیید"><Money value={row.pendingDeclared} /></td>
+                            <td className="rpt-num" data-label="کیف پول آزاد"><Money value={row.walletAvailable} /></td>
+                            <td className="rpt-num" data-label="کیف پول رزرو"><Money value={row.walletReserved} /></td>
                           </tr>
                         ))}
                       </tbody>
@@ -570,7 +570,7 @@ export function AdminReportsPanel() {
                         <tr>
                           <th scope="col">سفارش و سفارش‌دهنده</th>
                           <th scope="col">وضعیت</th>
-                          <th scope="col" className="rpt-col--secondary">تاریخ</th>
+                          <th scope="col">تاریخ</th>
                           <th scope="col">ارزش</th>
                           <th scope="col">پرداخت مؤثر</th>
                           <th scope="col">مانده</th>
@@ -590,7 +590,7 @@ export function AdminReportsPanel() {
                               }
                             }}
                           >
-                            <td className="rpt-cell-name">
+                            <td className="rpt-cell-name" data-label="سفارش">
                               <span className="rpt-cell-name__main">
                                 <span className="prj-code">{row.code}</span> — {row.name}
                                 {row.dataQuality !== 'verified' ? (
@@ -602,11 +602,11 @@ export function AdminReportsPanel() {
                                 {row.pendingTotal > 0 ? <> · در انتظار <Money value={row.pendingTotal} /></> : null}
                               </span>
                             </td>
-                            <td>{statusLabel(row.status)}</td>
-                            <td className="rpt-col--secondary"><JalaliDate value={row.createdAt} variant="date" /></td>
-                            <td className="rpt-num"><Money value={row.orderValue} /></td>
-                            <td className="rpt-num"><Money value={row.effectivePaid} /></td>
-                            <td className="rpt-num"><Money value={row.openBalance} /></td>
+                            <td data-label="وضعیت">{statusLabel(row.status)}</td>
+                            <td data-label="تاریخ"><JalaliDate value={row.createdAt} variant="date" /></td>
+                            <td className="rpt-num" data-label="ارزش"><Money value={row.orderValue} /></td>
+                            <td className="rpt-num" data-label="پرداخت مؤثر"><Money value={row.effectivePaid} /></td>
+                            <td className="rpt-num" data-label="مانده"><Money value={row.openBalance} /></td>
                           </tr>
                         ))}
                       </tbody>
@@ -707,15 +707,15 @@ export function AdminReportsPanel() {
                               }
                             }}
                           >
-                            <td className="rpt-cell-name">
+                            <td className="rpt-cell-name" data-label="سفارش">
                               <span className="prj-code">{order.code}</span> — {order.name}
                             </td>
-                            <td>{statusLabel(order.status)}</td>
-                            <td className="rpt-num"><Money value={order.orderValue} /></td>
-                            <td className="rpt-num"><Money value={order.effectivePaid} /></td>
-                            <td className="rpt-num"><Money value={order.openBalance} /></td>
-                            <td className="rpt-num"><Money value={order.pendingTotal} /></td>
-                            <td>{qualityBadge(order.dataQuality)}</td>
+                            <td data-label="وضعیت">{statusLabel(order.status)}</td>
+                            <td className="rpt-num" data-label="ارزش"><Money value={order.orderValue} /></td>
+                            <td className="rpt-num" data-label="پرداخت مؤثر"><Money value={order.effectivePaid} /></td>
+                            <td className="rpt-num" data-label="مانده"><Money value={order.openBalance} /></td>
+                            <td className="rpt-num" data-label="در انتظار"><Money value={order.pendingTotal} /></td>
+                            <td data-label="کیفیت داده">{qualityBadge(order.dataQuality)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -756,25 +756,25 @@ export function AdminReportsPanel() {
                     <table className="prj-table rpt-table">
                       <thead>
                         <tr>
-                          <th scope="col" className="rpt-col--secondary">تاریخ</th>
+                          <th scope="col">تاریخ</th>
                           <th scope="col">رخداد</th>
-                          <th scope="col" className="rpt-col--secondary">اعلام‌شده</th>
-                          <th scope="col" className="rpt-col--secondary">تأییدشده</th>
+                          <th scope="col">اعلام‌شده</th>
+                          <th scope="col">تأییدشده</th>
                           <th scope="col">تخصیص به سفارش</th>
-                          <th scope="col" className="rpt-col--secondary">برگشت به کیف پول</th>
+                          <th scope="col">برگشت به کیف پول</th>
                           <th scope="col">مانده پس از رخداد</th>
                         </tr>
                       </thead>
                       <tbody>
                         {ledger.rows.map((row, index) => (
                           <tr key={`${row.at}-${index}`}>
-                            <td><JalaliDate value={row.at} variant="date" /></td>
-                            <td>{LEDGER_KIND_LABEL[row.kind] ?? row.kind}</td>
-                            <td className="rpt-num rpt-col--secondary"><Money value={row.declared} /></td>
-                            <td className="rpt-num rpt-col--secondary"><Money value={row.approved} /></td>
-                            <td className="rpt-num"><Money value={row.escrowAllocated} /></td>
-                            <td className="rpt-num rpt-col--secondary"><Money value={row.walletReturned} /></td>
-                            <td className="rpt-num">
+                            <td data-label="تاریخ"><JalaliDate value={row.at} variant="date" /></td>
+                            <td data-label="رخداد">{LEDGER_KIND_LABEL[row.kind] ?? row.kind}</td>
+                            <td className="rpt-num" data-label="اعلام‌شده"><Money value={row.declared} /></td>
+                            <td className="rpt-num" data-label="تأییدشده"><Money value={row.approved} /></td>
+                            <td className="rpt-num" data-label="تخصیص به سفارش"><Money value={row.escrowAllocated} /></td>
+                            <td className="rpt-num" data-label="برگشت به کیف پول"><Money value={row.walletReturned} /></td>
+                            <td className="rpt-num" data-label="مانده پس از رخداد">
                               {row.remainingAfter < 0 ? '—' : <Money value={row.remainingAfter} />}
                             </td>
                           </tr>
