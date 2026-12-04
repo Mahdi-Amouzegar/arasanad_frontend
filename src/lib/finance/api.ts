@@ -221,8 +221,13 @@ export interface ReportOrdersQuery {
   pageSize?: number;
 }
 
+/** ردیف فهرست سفارش‌ها: خلاصهٔ سفارش + نام نمایشی سفارش‌دهنده. */
+export interface ReportOrderRow extends ReportOrderSummary {
+  customerName?: string;
+}
+
 export interface ReportOrdersPage {
-  rows: ReportOrderSummary[];
+  rows: ReportOrderRow[];
   page: number;
   pageSize: number;
   total: number;

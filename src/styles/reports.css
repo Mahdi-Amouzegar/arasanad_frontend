@@ -7,6 +7,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-1);
+  width: fit-content;
+  max-width: 100%;
   padding: var(--sp-1);
   border: 1px solid var(--c-border);
   border-radius: var(--r-lg);
@@ -192,16 +194,27 @@
   margin-inline-start: auto;
 }
 
+.rpt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
 /* ── جدول گزارش ────────────────────────────────────────────── */
 
-.rpt-table th,
-.rpt-table td {
+/*
+ * ⚠️ فاز ۱۲٫۵۳: قبلاً همهٔ سلول‌ها `nowrap` بودند و جدول ۹ ستونی از کارت
+ *    بیرون می‌زد؛ ستون «مانده» بریده می‌شد. اکنون فقط سرستون‌ها nowrap‌اند،
+ *    سلول‌ها می‌توانند بشکنند و جدول در عرض کارت جا می‌شود.
+ */
+.rpt-table th {
   white-space: nowrap;
 }
 
 .rpt-table td.rpt-cell-name {
-  white-space: normal;
-  min-width: 180px;
+  min-width: 160px;
 }
 
 .rpt-table tbody tr[data-clickable='true'] {
@@ -239,6 +252,18 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
+}
+
+.rpt-footer__sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.rpt-footer__sum > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
 }
 
 .rpt-quality {

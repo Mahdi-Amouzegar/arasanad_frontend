@@ -288,6 +288,33 @@ export function AdminReportsPanel() {
     return customers.filter((row) => row.displayName.toLowerCase().includes(needle));
   }, [customers, customerSearch]);
 
+  /* ── خروجی CSV در هدر کارت (نه داخل نوار فیلتر) ───────────── */
+  const headerActions = (() => {
+    if (view.name === 'ledger' && ledger) {
+      return (
+        <Button variant="outline" size="sm" onClick={exportLedger} disabled={ledger.rows.length === 0}>
+          خروجی CSV
+        </Button>
+      );
+    }
+    if (view.name !== 'root') return null;
+    if (tab === 'customers' && visibleCustomers) {
+      return (
+        <Button variant="outline" size="sm" onClick={exportCustomers} disabled={visibleCustomers.length === 0}>
+          خروجی CSV
+        </Button>
+      );
+    }
+    if (tab === 'orders' && ordersPage) {
+      return (
+        <Button variant="outline" size="sm" onClick={exportOrders} disabled={ordersPage.rows.length === 0}>
+          خروجی CSV
+        </Button>
+      );
+    }
+    return null;
+  })();
+
   const busy = loading;
   const showError = error ? (
     <div className="rpt-note" role="alert">
@@ -326,7 +353,12 @@ export function AdminReportsPanel() {
       <Card>
         <CardHeader
           title={title}
-          actions={back ? <Button variant="ghost" size="sm" onClick={back}>بازگشت</Button> : null}
+          actions={
+            <>
+              {headerActions}
+              {back ? <Button variant="ghost" size="sm" onClick={back}>بازگشت</Button> : null}
+            </>
+          }
         />
         <CardBody>
           {showError}
@@ -397,11 +429,6 @@ export function AdminReportsPanel() {
                       placeholder="نام مشتری"
                     />
                   </label>
-                  <div className="rpt-actions">
-                    <Button variant="outline" size="sm" onClick={exportCustomers} disabled={visibleCustomers.length === 0}>
-                      خروجی CSV
-                    </Button>
-                  </div>
                 </div>
 
                 {visibleCustomers.length === 0 ? (
@@ -519,11 +546,6 @@ export function AdminReportsPanel() {
                     placeholder="کد یا نام سفارش"
                   />
                 </label>
-                <div className="rpt-actions">
-                  <Button variant="outline" size="sm" onClick={exportOrders} disabled={!ordersPage || ordersPage.rows.length === 0}>
-                    خروجی CSV
-                  </Button>
-                </div>
               </div>
 
               {!ordersPage ? (busy || !error ? <Skeleton height={120} /> : null) : ordersPage.rows.length === 0 ? (
@@ -565,7 +587,7 @@ export function AdminReportsPanel() {
                             <td className="rpt-cell-name">
                               <span className="prj-code">{row.code}</span> — {row.name}
                             </td>
-                            <td>{row.customerId.slice(0, 8)}</td>
+                            <td className="rpt-cell-name">{row.customerName ?? row.customerId.slice(0, 8)}</td>
                             <td>{statusLabel(row.status)}</td>
                             <td><JalaliDate value={row.createdAt} variant="date" /></td>
                             <td className="rpt-num"><Money value={row.orderValue} /></td>
@@ -580,10 +602,10 @@ export function AdminReportsPanel() {
                   </div>
 
                   <div className="rpt-footer">
-                    <span>
-                      {ordersPage.total.toLocaleString('fa-IR')} سفارش · جمع ارزش{' '}
-                      <Money value={ordersPage.totals.orderValue} /> · جمع مانده{' '}
-                      <Money value={ordersPage.totals.openBalance} />
+                    <span className="rpt-footer__sum">
+                      <span>{ordersPage.total.toLocaleString('fa-IR')} سفارش</span>
+                      <span>جمع ارزش: <Money value={ordersPage.totals.orderValue} /></span>
+                      <span>جمع مانده: <Money value={ordersPage.totals.openBalance} /></span>
                     </span>
                     <div className="rpt-pager">
                       <Button
@@ -712,12 +734,6 @@ export function AdminReportsPanel() {
                     قابل اثبات نیست و با «—» نمایش داده می‌شود. هیچ عددی برای پر کردن جای خالی ساخته نمی‌شود.
                   </p>
                 ) : null}
-
-                <div className="rpt-actions">
-                  <Button variant="outline" size="sm" onClick={exportLedger} disabled={ledger.rows.length === 0}>
-                    خروجی CSV
-                  </Button>
-                </div>
 
                 {ledger.rows.length === 0 ? (
                   <EmptyState
