@@ -326,6 +326,44 @@
   line-height: var(--lh-relaxed);
 }
 
+/*
+ * در موبایل ستون‌های کم‌اهمیت پنهان می‌شوند تا جدول به‌جای اسکرول افقی
+ * طولانی، همان ستون‌های تصمیم‌ساز را نشان دهد. اطلاعات پنهان‌شده در
+ * Drill-down همان ردیف کامل دیده می‌شود.
+ */
+@media (max-width: 760px) {
+  .rpt-table {
+    min-width: 0;
+  }
+
+  .rpt-col--secondary {
+    display: none;
+  }
+
+  .rpt-table td.rpt-cell-name {
+    min-width: 120px;
+  }
+}
+
+/*
+ * در موبایل ستون‌های کم‌اهمیت پنهان می‌شوند تا جدول به‌جای اسکرول افقی
+ * طولانی، همان ستون‌های تصمیم‌ساز را نشان دهد. اطلاعات پنهان‌شده در
+ * Drill-down همان ردیف کامل دیده می‌شود.
+ */
+@media (max-width: 760px) {
+  .rpt-table {
+    min-width: 0;
+  }
+
+  .rpt-col--secondary {
+    display: none;
+  }
+
+  .rpt-table td.rpt-cell-name {
+    min-width: 120px;
+  }
+}
+
 @media (max-width: 640px) {
   .rpt-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));

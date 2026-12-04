@@ -457,9 +457,9 @@ export function AdminReportsPanel() {
                           <th scope="col">ارزش سفارش‌ها</th>
                           <th scope="col">پرداخت مؤثر</th>
                           <th scope="col">ماندهٔ باز</th>
-                          <th scope="col">در انتظار تأیید</th>
-                          <th scope="col">کیف پول آزاد</th>
-                          <th scope="col">کیف پول رزرو</th>
+                          <th scope="col" className="rpt-col--secondary">در انتظار تأیید</th>
+                          <th scope="col" className="rpt-col--secondary">کیف پول آزاد</th>
+                          <th scope="col" className="rpt-col--secondary">کیف پول رزرو</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -481,9 +481,9 @@ export function AdminReportsPanel() {
                             <td className="rpt-num"><Money value={row.orderValue} /></td>
                             <td className="rpt-num"><Money value={row.effectivePaid} /></td>
                             <td className="rpt-num"><Money value={row.openBalance} /></td>
-                            <td className="rpt-num"><Money value={row.pendingDeclared} /></td>
-                            <td className="rpt-num"><Money value={row.walletAvailable} /></td>
-                            <td className="rpt-num"><Money value={row.walletReserved} /></td>
+                            <td className="rpt-num rpt-col--secondary"><Money value={row.pendingDeclared} /></td>
+                            <td className="rpt-num rpt-col--secondary"><Money value={row.walletAvailable} /></td>
+                            <td className="rpt-num rpt-col--secondary"><Money value={row.walletReserved} /></td>
                           </tr>
                         ))}
                       </tbody>
@@ -570,7 +570,7 @@ export function AdminReportsPanel() {
                         <tr>
                           <th scope="col">سفارش و سفارش‌دهنده</th>
                           <th scope="col">وضعیت</th>
-                          <th scope="col">تاریخ</th>
+                          <th scope="col" className="rpt-col--secondary">تاریخ</th>
                           <th scope="col">ارزش</th>
                           <th scope="col">پرداخت مؤثر</th>
                           <th scope="col">مانده</th>
@@ -603,7 +603,7 @@ export function AdminReportsPanel() {
                               </span>
                             </td>
                             <td>{statusLabel(row.status)}</td>
-                            <td><JalaliDate value={row.createdAt} variant="date" /></td>
+                            <td className="rpt-col--secondary"><JalaliDate value={row.createdAt} variant="date" /></td>
                             <td className="rpt-num"><Money value={row.orderValue} /></td>
                             <td className="rpt-num"><Money value={row.effectivePaid} /></td>
                             <td className="rpt-num"><Money value={row.openBalance} /></td>
@@ -756,12 +756,12 @@ export function AdminReportsPanel() {
                     <table className="prj-table rpt-table">
                       <thead>
                         <tr>
-                          <th scope="col">تاریخ</th>
+                          <th scope="col" className="rpt-col--secondary">تاریخ</th>
                           <th scope="col">رخداد</th>
-                          <th scope="col">اعلام‌شده</th>
-                          <th scope="col">تأییدشده</th>
+                          <th scope="col" className="rpt-col--secondary">اعلام‌شده</th>
+                          <th scope="col" className="rpt-col--secondary">تأییدشده</th>
                           <th scope="col">تخصیص به سفارش</th>
-                          <th scope="col">برگشت به کیف پول</th>
+                          <th scope="col" className="rpt-col--secondary">برگشت به کیف پول</th>
                           <th scope="col">مانده پس از رخداد</th>
                         </tr>
                       </thead>
@@ -770,10 +770,10 @@ export function AdminReportsPanel() {
                           <tr key={`${row.at}-${index}`}>
                             <td><JalaliDate value={row.at} variant="date" /></td>
                             <td>{LEDGER_KIND_LABEL[row.kind] ?? row.kind}</td>
-                            <td className="rpt-num"><Money value={row.declared} /></td>
-                            <td className="rpt-num"><Money value={row.approved} /></td>
+                            <td className="rpt-num rpt-col--secondary"><Money value={row.declared} /></td>
+                            <td className="rpt-num rpt-col--secondary"><Money value={row.approved} /></td>
                             <td className="rpt-num"><Money value={row.escrowAllocated} /></td>
-                            <td className="rpt-num"><Money value={row.walletReturned} /></td>
+                            <td className="rpt-num rpt-col--secondary"><Money value={row.walletReturned} /></td>
                             <td className="rpt-num">
                               {row.remainingAfter < 0 ? '—' : <Money value={row.remainingAfter} />}
                             </td>
