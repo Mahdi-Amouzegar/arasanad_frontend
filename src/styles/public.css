@@ -2551,3 +2551,113 @@
     padding: var(--sp-3);
   }
 }
+
+/* ─────────── فاز ۱۲٫۵۴: ماتریس نرخ‌نامه ─────────── */
+
+.pricing-matrix__caption {
+  caption-side: top;
+  text-align: start;
+  padding: var(--sp-3) var(--sp-4);
+  color: var(--c-text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.pricing-matrix__table th,
+.pricing-matrix__table td {
+  text-align: center;
+}
+
+.pricing-matrix__table th:first-child,
+.pricing-matrix__table td:first-child {
+  text-align: start;
+}
+
+.pricing-matrix__type {
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+
+.pricing-matrix__rate {
+  font-variant-numeric: tabular-nums;
+}
+
+.pricing-matrix__empty {
+  color: var(--c-text-muted);
+}
+
+/* در موبایل جدول ماتریسی جای خود را به انتخاب زبان + فهرست می‌دهد. */
+.pricing-matrix__mobile {
+  display: none;
+}
+
+.pricing-matrix__langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-block-end: var(--sp-3);
+}
+
+.pricing-matrix__lang {
+  appearance: none;
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  color: var(--c-text-secondary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  min-height: var(--control-h-sm);
+  padding: var(--sp-1) var(--sp-4);
+  border-radius: var(--r-full);
+  cursor: pointer;
+}
+
+.pricing-matrix__lang[aria-pressed='true'] {
+  background: var(--c-primary);
+  border-color: var(--c-primary);
+  color: var(--c-text-inverse);
+  font-weight: var(--fw-semibold);
+}
+
+.pricing-matrix__lang:focus-visible {
+  outline: none;
+  box-shadow: var(--sh-focus);
+}
+
+.pricing-matrix__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.pricing-matrix__list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+  font-size: var(--fs-sm);
+}
+
+.pricing-matrix__list li:last-child {
+  border-bottom: 0;
+}
+
+.pricing-matrix__list strong {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .pricing-matrix__table {
+    display: none;
+  }
+
+  .pricing-matrix__mobile {
+    display: block;
+  }
+}

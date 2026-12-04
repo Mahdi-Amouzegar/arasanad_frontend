@@ -18,9 +18,11 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Icon } from '@/components/ui/Icon';
 import { JalaliDate } from '@/components/ui/JalaliDate';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Tooltip } from '@/components/ui/Tooltip';
 import { compactProjectStatusLabel } from '@/lib/status';
 import { useAuth } from '@/lib/account';
 import { createFinanceApi } from '@/lib/finance/api';
@@ -32,6 +34,8 @@ import type {
   ReportOverview,
 } from '@/lib/finance/api';
 import { csvDate, downloadCsv, toCsv } from '@/lib/csv';
+import { FinanceAnalytics } from './FinanceAnalytics';
+import { FinanceGlossary } from './FinanceGlossary';
 
 type OrderSort = 'createdAt' | 'orderValue' | 'effectivePaid' | 'openBalance' | 'pendingTotal';
 
@@ -56,6 +60,19 @@ const LEDGER_KIND_LABEL: Record<string, string> = {
   wallet_payment: 'پرداخت از کیف پول',
   wallet_return: 'برگشت به کیف پول',
   settlement: 'تسویهٔ نهایی',
+};
+
+/**
+ * فاز ۱۲٫۵۴: هر رخداد مالی آیکن مستقل دارد تا ستون باریک جدول با متن
+ * طولانی پر نشود. شکل آیکن خودش معنا دارد و رنگ تنها حامل معنا نیست.
+ */
+const LEDGER_KIND_ICON: Record<string, { icon: 'check' | 'hourglass' | 'x' | 'wallet' | 'refresh' | 'coins' | 'receipt'; tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral' }> = {
+  declared: { icon: 'hourglass', tone: 'warning' },
+  approved: { icon: 'check', tone: 'success' },
+  rejected: { icon: 'x', tone: 'danger' },
+  wallet_payment: { icon: 'wallet', tone: 'info' },
+  wallet_return: { icon: 'refresh', tone: 'info' },
+  settlement: { icon: 'coins', tone: 'success' },
 };
 
 const QUALITY_TONE: Record<string, 'success' | 'warning' | 'danger'> = {
@@ -248,12 +265,12 @@ export function AdminReportsPanel() {
     downloadCsv('customers.csv', toCsv(customers, [
       { header: 'customer', value: (row) => row.displayName },
       { header: 'orders', value: (row) => row.orders },
-      { header: 'order_value', value: (row) => row.orderValue },
-      { header: 'effective_paid', value: (row) => row.effectivePaid },
-      { header: 'open_balance', value: (row) => row.openBalance },
-      { header: 'pending_declared', value: (row) => row.pendingDeclared },
-      { header: 'wallet_available', value: (row) => row.walletAvailable },
-      { header: 'wallet_reserved', value: (row) => row.walletReserved },
+      { header: 'order_value_toman', value: (row) => row.orderValue },
+      { header: 'effective_paid_toman', value: (row) => row.effectivePaid },
+      { header: 'open_balance_toman', value: (row) => row.openBalance },
+      { header: 'pending_declared_toman', value: (row) => row.pendingDeclared },
+      { header: 'wallet_available_toman', value: (row) => row.walletAvailable },
+      { header: 'wallet_reserved_toman', value: (row) => row.walletReserved },
       { header: 'last_activity', value: (row) => csvDate(row.lastActivityAt ?? '') },
     ]));
   };
@@ -265,13 +282,13 @@ export function AdminReportsPanel() {
       { header: 'name', value: (row) => row.name },
       { header: 'status', value: (row) => row.status },
       { header: 'created_at', value: (row) => csvDate(row.createdAt) },
-      { header: 'order_value', value: (row) => row.orderValue },
-      { header: 'escrow_in', value: (row) => row.escrowIn },
-      { header: 'wallet_returned', value: (row) => row.walletReturned },
-      { header: 'revenue_settled', value: (row) => row.revenueSettled },
-      { header: 'effective_paid', value: (row) => row.effectivePaid },
-      { header: 'open_balance', value: (row) => row.openBalance },
-      { header: 'pending_total', value: (row) => row.pendingTotal },
+      { header: 'order_value_toman', value: (row) => row.orderValue },
+      { header: 'escrow_in_toman', value: (row) => row.escrowIn },
+      { header: 'wallet_returned_toman', value: (row) => row.walletReturned },
+      { header: 'revenue_settled_toman', value: (row) => row.revenueSettled },
+      { header: 'effective_paid_toman', value: (row) => row.effectivePaid },
+      { header: 'open_balance_toman', value: (row) => row.openBalance },
+      { header: 'pending_total_toman', value: (row) => row.pendingTotal },
       { header: 'data_quality', value: (row) => row.dataQuality },
     ]));
   };
@@ -280,13 +297,13 @@ export function AdminReportsPanel() {
     if (!ledger) return;
     downloadCsv(`ledger-${ledger.summary.code}.csv`, toCsv(ledger.rows, [
       { header: 'at', value: (row) => csvDate(row.at) },
-      { header: 'kind', value: (row) => row.kind },
-      { header: 'declared', value: (row) => row.declared },
-      { header: 'approved', value: (row) => row.approved },
-      { header: 'escrow_allocated', value: (row) => row.escrowAllocated },
-      { header: 'wallet_returned', value: (row) => row.walletReturned },
+      { header: 'event', value: (row) => LEDGER_KIND_LABEL[row.kind] ?? row.kind },
+      { header: 'declared_toman', value: (row) => row.declared },
+      { header: 'approved_toman', value: (row) => row.approved },
+      { header: 'escrow_allocated_toman', value: (row) => row.escrowAllocated },
+      { header: 'wallet_returned_toman', value: (row) => row.walletReturned },
       { header: 'status', value: (row) => row.status },
-      { header: 'remaining_after', value: (row) => (row.remainingAfter < 0 ? '' : row.remainingAfter) },
+      { header: 'remaining_after_toman', value: (row) => (row.remainingAfter < 0 ? '' : row.remainingAfter) },
     ]));
   };
 
@@ -420,6 +437,12 @@ export function AdminReportsPanel() {
                   «پرداخت مؤثر» پولی است که واقعاً برای سفارش‌ها دریافت و تأیید شده است؛ مبلغ در انتظار تأیید
                   و موجودی کیف پول در آن جمع نمی‌شود. «درآمد تسویه‌شده» سهم سایت از سفارش‌های تسویه‌شده است.
                 </p>
+
+                {/* فاز ۱۲٫۵۴: بخش تحلیل تاریخی، مستقل از شاخص‌های خلاصهٔ بالا. */}
+                <FinanceAnalytics />
+
+                {/* فاز ۱۲٫۵۴: راهنمای اصطلاحات مالی در پایین داشبورد. */}
+                <FinanceGlossary />
               </div>
             )
           ) : null}
@@ -454,12 +477,12 @@ export function AdminReportsPanel() {
                         <tr>
                           <th scope="col">مشتری</th>
                           <th scope="col">سفارش‌ها</th>
-                          <th scope="col">ارزش سفارش‌ها</th>
-                          <th scope="col">پرداخت مؤثر</th>
-                          <th scope="col">ماندهٔ باز</th>
-                          <th scope="col">در انتظار تأیید</th>
-                          <th scope="col">کیف پول آزاد</th>
-                          <th scope="col">کیف پول رزرو</th>
+                          <th scope="col">ارزش سفارش‌ها (تومان)</th>
+                          <th scope="col">پرداخت مؤثر (تومان)</th>
+                          <th scope="col">ماندهٔ باز (تومان)</th>
+                          <th scope="col">در انتظار تأیید (تومان)</th>
+                          <th scope="col">کیف پول آزاد (تومان)</th>
+                          <th scope="col">کیف پول رزرو (تومان)</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -478,12 +501,12 @@ export function AdminReportsPanel() {
                           >
                             <td className="rpt-cell-name" data-label="مشتری">{row.displayName}</td>
                             <td data-label="سفارش‌ها">{row.orders.toLocaleString('fa-IR')}</td>
-                            <td className="rpt-num" data-label="ارزش سفارش‌ها"><Money value={row.orderValue} /></td>
-                            <td className="rpt-num" data-label="پرداخت مؤثر"><Money value={row.effectivePaid} /></td>
-                            <td className="rpt-num" data-label="ماندهٔ باز"><Money value={row.openBalance} /></td>
-                            <td className="rpt-num" data-label="در انتظار تأیید"><Money value={row.pendingDeclared} /></td>
-                            <td className="rpt-num" data-label="کیف پول آزاد"><Money value={row.walletAvailable} /></td>
-                            <td className="rpt-num" data-label="کیف پول رزرو"><Money value={row.walletReserved} /></td>
+                            <td className="rpt-num" data-label="ارزش سفارش‌ها"><Money value={row.orderValue} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="پرداخت مؤثر"><Money value={row.effectivePaid} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="ماندهٔ باز"><Money value={row.openBalance} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="در انتظار تأیید"><Money value={row.pendingDeclared} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="کیف پول آزاد"><Money value={row.walletAvailable} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="کیف پول رزرو"><Money value={row.walletReserved} withUnit={false} /></td>
                           </tr>
                         ))}
                       </tbody>
@@ -571,9 +594,9 @@ export function AdminReportsPanel() {
                           <th scope="col">سفارش و سفارش‌دهنده</th>
                           <th scope="col">وضعیت</th>
                           <th scope="col">تاریخ</th>
-                          <th scope="col">ارزش</th>
-                          <th scope="col">پرداخت مؤثر</th>
-                          <th scope="col">مانده</th>
+                          <th scope="col">ارزش (تومان)</th>
+                          <th scope="col">پرداخت مؤثر (تومان)</th>
+                          <th scope="col">مانده (تومان)</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -604,9 +627,9 @@ export function AdminReportsPanel() {
                             </td>
                             <td data-label="وضعیت">{statusLabel(row.status)}</td>
                             <td data-label="تاریخ"><JalaliDate value={row.createdAt} variant="date" /></td>
-                            <td className="rpt-num" data-label="ارزش"><Money value={row.orderValue} /></td>
-                            <td className="rpt-num" data-label="پرداخت مؤثر"><Money value={row.effectivePaid} /></td>
-                            <td className="rpt-num" data-label="مانده"><Money value={row.openBalance} /></td>
+                            <td className="rpt-num" data-label="ارزش"><Money value={row.orderValue} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="پرداخت مؤثر"><Money value={row.effectivePaid} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="مانده"><Money value={row.openBalance} withUnit={false} /></td>
                           </tr>
                         ))}
                       </tbody>
@@ -687,10 +710,10 @@ export function AdminReportsPanel() {
                         <tr>
                           <th scope="col">سفارش</th>
                           <th scope="col">وضعیت</th>
-                          <th scope="col">ارزش</th>
-                          <th scope="col">پرداخت مؤثر</th>
-                          <th scope="col">مانده</th>
-                          <th scope="col">در انتظار</th>
+                          <th scope="col">ارزش (تومان)</th>
+                          <th scope="col">پرداخت مؤثر (تومان)</th>
+                          <th scope="col">مانده (تومان)</th>
+                          <th scope="col">در انتظار (تومان)</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -711,10 +734,10 @@ export function AdminReportsPanel() {
                               <span className="prj-code">{order.code}</span> — {order.name}
                             </td>
                             <td data-label="وضعیت">{statusLabel(order.status)}</td>
-                            <td className="rpt-num" data-label="ارزش"><Money value={order.orderValue} /></td>
-                            <td className="rpt-num" data-label="پرداخت مؤثر"><Money value={order.effectivePaid} /></td>
-                            <td className="rpt-num" data-label="مانده"><Money value={order.openBalance} /></td>
-                            <td className="rpt-num" data-label="در انتظار"><Money value={order.pendingTotal} /></td>
+                            <td className="rpt-num" data-label="ارزش"><Money value={order.orderValue} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="پرداخت مؤثر"><Money value={order.effectivePaid} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="مانده"><Money value={order.openBalance} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="در انتظار"><Money value={order.pendingTotal} withUnit={false} /></td>
                             <td data-label="کیفیت داده">{qualityBadge(order.dataQuality)}</td>
                           </tr>
                         ))}
@@ -758,24 +781,37 @@ export function AdminReportsPanel() {
                         <tr>
                           <th scope="col">تاریخ</th>
                           <th scope="col">رخداد</th>
-                          <th scope="col">اعلام‌شده</th>
-                          <th scope="col">تأییدشده</th>
-                          <th scope="col">تخصیص به سفارش</th>
-                          <th scope="col">برگشت به کیف پول</th>
-                          <th scope="col">مانده پس از رخداد</th>
+                          <th scope="col">اعلام‌شده (تومان)</th>
+                          <th scope="col">تأییدشده (تومان)</th>
+                          <th scope="col">تخصیص به سفارش (تومان)</th>
+                          <th scope="col">برگشت به کیف پول (تومان)</th>
+                          <th scope="col">مانده پس از رخداد (تومان)</th>
                         </tr>
                       </thead>
                       <tbody>
                         {ledger.rows.map((row, index) => (
                           <tr key={`${row.at}-${index}`}>
                             <td data-label="تاریخ"><JalaliDate value={row.at} variant="date" /></td>
-                            <td data-label="رخداد">{LEDGER_KIND_LABEL[row.kind] ?? row.kind}</td>
-                            <td className="rpt-num" data-label="اعلام‌شده"><Money value={row.declared} /></td>
-                            <td className="rpt-num" data-label="تأییدشده"><Money value={row.approved} /></td>
-                            <td className="rpt-num" data-label="تخصیص به سفارش"><Money value={row.escrowAllocated} /></td>
-                            <td className="rpt-num" data-label="برگشت به کیف پول"><Money value={row.walletReturned} /></td>
+                            <td data-label="رخداد">
+                              {(() => {
+                                const meta = LEDGER_KIND_ICON[row.kind];
+                                const label = LEDGER_KIND_LABEL[row.kind] ?? row.kind;
+                                if (!meta) return label;
+                                return (
+                                  <Tooltip label={label}>
+                                    <span className={`rpt-kind rpt-kind--${meta.tone}`} aria-label={label}>
+                                      <Icon name={meta.icon} size={16} />
+                                    </span>
+                                  </Tooltip>
+                                );
+                              })()}
+                            </td>
+                            <td className="rpt-num" data-label="اعلام‌شده"><Money value={row.declared} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="تأییدشده"><Money value={row.approved} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="تخصیص به سفارش"><Money value={row.escrowAllocated} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="برگشت به کیف پول"><Money value={row.walletReturned} withUnit={false} /></td>
                             <td className="rpt-num" data-label="مانده پس از رخداد">
-                              {row.remainingAfter < 0 ? '—' : <Money value={row.remainingAfter} />}
+                              {row.remainingAfter < 0 ? '—' : <Money value={row.remainingAfter} withUnit={false} />}
                             </td>
                           </tr>
                         ))}

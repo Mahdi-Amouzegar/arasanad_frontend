@@ -238,7 +238,7 @@ export function CustomerDashboard() {
         </CardBody>
       </Card>
 
-      {/* فاز ۱۲٫۳۰-E: حساب اعتباری تنها برای مشتری دارای مجوز نمایش مییابد. */}
+      {/* فاز ۱۲٫۳۰-E: حساب اعتباری تنها برای مشتری دارای مجوز نمایش می‌یابد. */}
       <CreditSummaryCard />
       <CustomerStatementPanel />
 

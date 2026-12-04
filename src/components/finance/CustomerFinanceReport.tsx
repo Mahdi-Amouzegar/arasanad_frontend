@@ -19,7 +19,12 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { compactProjectStatusLabel } from '@/lib/status';
 import { useAuth } from '@/lib/account';
 import { createFinanceApi } from '@/lib/finance/api';
-import type { ReportCustomerSummary, ReportLedger, ReportOrderSummary } from '@/lib/finance/api';
+import type {
+  AnalyticsResult,
+  ReportCustomerSummary,
+  ReportLedger,
+  ReportOrderSummary,
+} from '@/lib/finance/api';
 import { csvDate, downloadCsv, toCsv } from '@/lib/csv';
 
 const LEDGER_KIND_LABEL: Record<string, string> = {
@@ -57,6 +62,8 @@ export function CustomerFinanceReport() {
 
   const [summary, setSummary] = useState<ReportCustomerSummary | null>(null);
   const [orders, setOrders] = useState<ReportOrderSummary[] | null>(null);
+  const [escrowHeld, setEscrowHeld] = useState(0);
+  const [analytics, setAnalytics] = useState<AnalyticsResult | null>(null);
   const [ledger, setLedger] = useState<ReportLedger | null>(null);
   const [ledgerId, setLedgerId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +76,8 @@ export function CustomerFinanceReport() {
       const data = await api.reportMine();
       setSummary(data.summary);
       setOrders(data.orders);
+      setEscrowHeld(data.escrowHeld);
+      setAnalytics(data.analytics);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : 'دریافت گزارش انجام نشد');
     } finally {
@@ -95,10 +104,10 @@ export function CustomerFinanceReport() {
       { header: 'name', value: (row) => row.name },
       { header: 'status', value: (row) => row.status },
       { header: 'created_at', value: (row) => csvDate(row.createdAt) },
-      { header: 'order_value', value: (row) => row.orderValue },
-      { header: 'effective_paid', value: (row) => row.effectivePaid },
-      { header: 'open_balance', value: (row) => row.openBalance },
-      { header: 'pending_total', value: (row) => row.pendingTotal },
+      { header: 'order_value_toman', value: (row) => row.orderValue },
+      { header: 'effective_paid_toman', value: (row) => row.effectivePaid },
+      { header: 'open_balance_toman', value: (row) => row.openBalance },
+      { header: 'pending_total_toman', value: (row) => row.pendingTotal },
     ]));
   };
 
@@ -135,11 +144,11 @@ export function CustomerFinanceReport() {
                         <tr>
                           <th scope="col">تاریخ</th>
                           <th scope="col">رخداد</th>
-                          <th scope="col">اعلام‌شده</th>
-                          <th scope="col">تأییدشده</th>
-                          <th scope="col">تخصیص به سفارش</th>
-                          <th scope="col">برگشت به کیف پول</th>
-                          <th scope="col">مانده پس از رخداد</th>
+                          <th scope="col">اعلام‌شده (تومان)</th>
+                          <th scope="col">تأییدشده (تومان)</th>
+                          <th scope="col">تخصیص به سفارش (تومان)</th>
+                          <th scope="col">برگشت به کیف پول (تومان)</th>
+                          <th scope="col">مانده پس از رخداد (تومان)</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -147,12 +156,12 @@ export function CustomerFinanceReport() {
                           <tr key={`${row.at}-${index}`}>
                             <td data-label="تاریخ"><JalaliDate value={row.at} variant="date" /></td>
                             <td data-label="رخداد">{LEDGER_KIND_LABEL[row.kind] ?? row.kind}</td>
-                            <td className="rpt-num" data-label="اعلام‌شده"><Money value={row.declared} /></td>
-                            <td className="rpt-num" data-label="تأییدشده"><Money value={row.approved} /></td>
-                            <td className="rpt-num" data-label="تخصیص به سفارش"><Money value={row.escrowAllocated} /></td>
-                            <td className="rpt-num" data-label="برگشت به کیف پول"><Money value={row.walletReturned} /></td>
+                            <td className="rpt-num" data-label="اعلام‌شده"><Money value={row.declared} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="تأییدشده"><Money value={row.approved} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="تخصیص به سفارش"><Money value={row.escrowAllocated} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="برگشت به کیف پول"><Money value={row.walletReturned} withUnit={false} /></td>
                             <td className="rpt-num" data-label="مانده پس از رخداد">
-                              {row.remainingAfter < 0 ? '—' : <Money value={row.remainingAfter} />}
+                              {row.remainingAfter < 0 ? '—' : <Money value={row.remainingAfter} withUnit={false} />}
                             </td>
                           </tr>
                         ))}
@@ -197,6 +206,7 @@ export function CustomerFinanceReport() {
                   <Kpi label="در انتظار تأیید" value={summary.pendingDeclared} hint="اعلام‌شدهٔ تأییدنشده (پرداخت نیست)" />
                   <Kpi label="کیف پول آزاد" value={summary.walletAvailable} hint="قابل استفاده در پرداخت‌ها" />
                   <Kpi label="کیف پول رزرو" value={summary.walletReserved} hint="رزروشده برای اعلام‌های در انتظار" />
+                  <Kpi label="امانی نزد آراسند" value={escrowHeld} hint="مبلغ تأییدشدهٔ سفارش‌های باز شما" />
                 </div>
               ) : null}
 
@@ -212,10 +222,10 @@ export function CustomerFinanceReport() {
                       <tr>
                         <th scope="col">سفارش</th>
                         <th scope="col">وضعیت</th>
-                        <th scope="col">ارزش</th>
-                        <th scope="col">پرداخت مؤثر</th>
-                        <th scope="col">مانده</th>
-                        <th scope="col">در انتظار</th>
+                        <th scope="col">ارزش (تومان)</th>
+                        <th scope="col">پرداخت مؤثر (تومان)</th>
+                        <th scope="col">مانده (تومان)</th>
+                        <th scope="col">در انتظار (تومان)</th>
                         <th scope="col">گردش مالی</th>
                       </tr>
                     </thead>
@@ -226,10 +236,10 @@ export function CustomerFinanceReport() {
                             <span className="prj-code">{order.code}</span> — {order.name}
                           </td>
                           <td data-label="وضعیت">{statusLabel(order.status)}</td>
-                          <td className="rpt-num" data-label="ارزش"><Money value={order.orderValue} /></td>
-                          <td className="rpt-num" data-label="پرداخت مؤثر"><Money value={order.effectivePaid} /></td>
-                          <td className="rpt-num" data-label="مانده"><Money value={order.openBalance} /></td>
-                          <td className="rpt-num" data-label="در انتظار"><Money value={order.pendingTotal} /></td>
+                          <td className="rpt-num" data-label="ارزش"><Money value={order.orderValue} withUnit={false} /></td>
+                          <td className="rpt-num" data-label="پرداخت مؤثر"><Money value={order.effectivePaid} withUnit={false} /></td>
+                          <td className="rpt-num" data-label="مانده"><Money value={order.openBalance} withUnit={false} /></td>
+                          <td className="rpt-num" data-label="در انتظار"><Money value={order.pendingTotal} withUnit={false} /></td>
                           <td>
                             <Button size="sm" variant="ghost" onClick={() => { void openLedger(order.projectId); }}>
                               مشاهده
@@ -241,6 +251,33 @@ export function CustomerFinanceReport() {
                   </table>
                 </div>
               )}
+
+              {analytics && analytics.total > 0 ? (
+                <div className="rpt-analytics">
+                  <p className="rpt-kpi__label">روند پرداخت قطعی در ماه‌های شمسی</p>
+                  <div className="rpt-chart-bars" role="img" aria-label="روند ماهانهٔ پرداخت قطعی">
+                    {analytics.months.map((bucket) => {
+                      const max = Math.max(1, ...analytics.months.map((item) => item.value));
+                      const height = Math.round((bucket.value / max) * 100);
+                      return (
+                        <div
+                          key={bucket.month}
+                          className="rpt-chart-bars__col"
+                          title={`${bucket.label}: ${bucket.value}`}
+                        >
+                          <span className="rpt-chart-bars__track">
+                            <span
+                              className="rpt-chart-bars__fill"
+                              style={{ height: `${Math.max(bucket.value > 0 ? 4 : 0, height)}%` }}
+                            />
+                          </span>
+                          <span className="rpt-chart-bars__label">{bucket.label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
 
               <p className="rpt-note">
                 این گزارش فقط دادهٔ سفارش‌های خود شما را نشان می‌دهد. «پرداخت مؤثر» پولی است که تأیید شده؛

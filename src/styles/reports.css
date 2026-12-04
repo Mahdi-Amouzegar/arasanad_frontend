@@ -351,3 +351,267 @@
     transition: none;
   }
 }
+
+/* ─────────── فاز ۱۲٫۵۴: تحلیل ماهانه و فیلتر کاربران ─────────── */
+
+.rpt-analytics {
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--c-border);
+}
+
+.rpt-chart-bars {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--sp-1);
+  align-items: end;
+  min-height: 220px;
+  padding: var(--sp-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  background: var(--c-surface-sunken);
+}
+
+.rpt-chart-bars__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 100%;
+  min-height: 190px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.rpt-chart-bars__track {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+}
+
+.rpt-chart-bars__fill {
+  width: 100%;
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  background: var(--c-primary);
+  transition: height var(--t-normal), background-color var(--t-fast);
+}
+
+.rpt-chart-bars__col:hover .rpt-chart-bars__fill,
+.rpt-chart-bars__col[aria-pressed='true'] .rpt-chart-bars__fill {
+  background: var(--c-primary-active);
+}
+
+.rpt-chart-bars__col:focus-visible {
+  outline: none;
+  box-shadow: var(--sh-focus);
+  border-radius: var(--r-sm);
+}
+
+.rpt-chart-bars__label {
+  color: var(--c-text-secondary);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
+
+.rpt-year-breakdown {
+  list-style: none;
+  margin: var(--sp-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.rpt-year-breakdown li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-full);
+  background: var(--c-surface);
+  font-size: var(--fs-xs);
+}
+
+.rpt-filter-users {
+  position: relative;
+  font-size: var(--fs-xs);
+  color: var(--c-text-secondary);
+}
+
+.rpt-filter-users > summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: var(--control-h-sm);
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+}
+
+.rpt-filter-users > summary::-webkit-details-marker {
+  display: none;
+}
+
+.rpt-filter-users__body {
+  position: absolute;
+  z-index: var(--z-modal);
+  inset-inline-start: 0;
+  margin-block-start: var(--sp-1);
+  min-width: 220px;
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface-raised);
+  box-shadow: var(--sh-md);
+}
+
+.rpt-filter-users__body label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--c-text);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.rpt-filter-users__all {
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--c-border);
+  font-weight: var(--fw-semibold);
+}
+
+@media (max-width: 760px) {
+  .rpt-chart-bars {
+    gap: 2px;
+    padding: var(--sp-2);
+  }
+
+  .rpt-chart-bars__label {
+    font-size: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rpt-chart-bars__fill {
+    transition: none;
+  }
+}
+
+/* ─────────── فاز ۱۲٫۵۴: آیکن رخداد مالی ─────────── */
+
+.rpt-kind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface-sunken);
+}
+
+.rpt-kind--success {
+  color: var(--c-success);
+  background: var(--c-success-bg);
+  border-color: transparent;
+}
+
+.rpt-kind--warning {
+  color: var(--c-warning);
+  background: var(--c-warning-bg);
+  border-color: transparent;
+}
+
+.rpt-kind--danger {
+  color: var(--c-danger);
+  background: var(--c-danger-bg);
+  border-color: transparent;
+}
+
+.rpt-kind--info {
+  color: var(--c-info);
+  background: var(--c-info-bg);
+  border-color: transparent;
+}
+
+.rpt-kind--neutral {
+  color: var(--c-text-secondary);
+}
+
+/* ─────────── فاز ۱۲٫۵۴: راهنمای اصطلاحات ─────────── */
+
+.rpt-glossary {
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--c-border);
+}
+
+.rpt-glossary__title {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-section);
+  color: var(--c-text);
+}
+
+.rpt-glossary__list {
+  list-style: none;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.rpt-glossary__term {
+  appearance: none;
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  color: var(--c-text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  min-height: var(--control-h-sm);
+  padding: var(--sp-1) var(--sp-4);
+  border-radius: var(--r-full);
+  cursor: pointer;
+}
+
+.rpt-glossary__term:hover {
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+}
+
+.rpt-glossary__term:focus-visible {
+  outline: none;
+  box-shadow: var(--sh-focus);
+}
+
+.rpt-glossary__detail {
+  margin: 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.rpt-glossary__detail dt {
+  color: var(--c-text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+}
+
+.rpt-glossary__detail dd {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-relaxed);
+  color: var(--c-text);
+}

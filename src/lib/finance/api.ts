@@ -207,6 +207,41 @@ export interface ReportOverview {
   serverTime: string;
 }
 
+/* فاز ۱۲٫۵۴ — تحلیل ماهانهٔ شمسی */
+
+export type AnalyticsMetric = 'payments' | 'orders' | 'cancelled';
+
+export interface AnalyticsMonth {
+  month: number;
+  label: string;
+  value: number;
+  byYear: Array<{ year: number; value: number }>;
+}
+
+export interface AnalyticsResult {
+  metric: AnalyticsMetric;
+  months: AnalyticsMonth[];
+  years: number[];
+  availableYears: number[];
+  total: number;
+  orderCount: number;
+  comparison: {
+    current: number;
+    previous: number;
+    delta: number;
+    percent: number | null;
+    previousLabel: string;
+  };
+  serverTime?: string;
+}
+
+export interface AnalyticsQuery {
+  metric: AnalyticsMetric;
+  from?: string;
+  to?: string;
+  customerIds?: string[];
+}
+
 /** پارامترهای فهرست سفارش‌ها؛ فیلتر و مرتب‌سازی در سرور اعمال می‌شود. */
 export interface ReportOrdersQuery {
   from?: string;
@@ -274,7 +309,14 @@ export interface FinanceApi {
   /** فاز ۱۲٫۵۳: فهرست سفارش‌ها با فیلتر/مرتب‌سازی/صفحه‌بندی سمت سرور. */
   reportOrders(query?: ReportOrdersQuery): Promise<ReportOrdersPage>;
   /** فاز ۱۲٫۵۳: گزارش مالی شخصی مشتری (فقط دادهٔ خودش). */
-  reportMine(): Promise<{ summary: ReportCustomerSummary | null; orders: ReportOrderSummary[] }>;
+  reportMine(): Promise<{
+    summary: ReportCustomerSummary | null;
+    orders: ReportOrderSummary[];
+    escrowHeld: number;
+    analytics: AnalyticsResult | null;
+  }>;
+  /** فاز ۱۲٫۵۴: تحلیل ماهانهٔ شمسی برای داشبورد مدیر. */
+  reportAnalytics(query: AnalyticsQuery): Promise<AnalyticsResult>;
   /** فاز ۱۲٫۵۳: گردش مالی سفارش برای صاحب همان سفارش (مسیر غیرمدیر). */
   reportMyLedger(projectId: string): Promise<ReportLedger>;
   adminFinanceOverview(): Promise<FinanceOverview>;
@@ -423,10 +465,28 @@ export function createFinanceApi(request: AuthedRequest): FinanceApi {
       };
     },
     async reportMine() {
-      const data = await request<{ summary: ReportCustomerSummary | null; orders: ReportOrderSummary[] }>(
-        '/reports/me',
-      );
-      return { summary: data.summary ?? null, orders: Array.isArray(data.orders) ? data.orders : [] };
+      const data = await request<{
+        summary: ReportCustomerSummary | null;
+        orders: ReportOrderSummary[];
+        escrowHeld?: number;
+        analytics?: AnalyticsResult | null;
+      }>('/reports/me');
+      return {
+        summary: data.summary ?? null,
+        orders: Array.isArray(data.orders) ? data.orders : [],
+        escrowHeld: Number(data.escrowHeld ?? 0),
+        analytics: data.analytics ?? null,
+      };
+    },
+    async reportAnalytics(query) {
+      const params = new URLSearchParams();
+      params.set('metric', query.metric);
+      if (query.from) params.set('from', query.from);
+      if (query.to) params.set('to', query.to);
+      if (query.customerIds && query.customerIds.length > 0) {
+        params.set('customerIds', query.customerIds.join(','));
+      }
+      return request<AnalyticsResult>(`/admin/reports/analytics?${params.toString()}`);
     },
     async reportMyLedger(projectId) {
       const data = await request<ReportLedger>(`/reports/projects/${encodeURIComponent(projectId)}/ledger`);

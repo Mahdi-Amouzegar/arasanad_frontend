@@ -259,7 +259,7 @@ export function ActivityCard({ activity, role, onReply, onSetQuote, onDeclareDep
       ) : null}
 
       <footer className="act-card__foot">
-        {/* فاز ۱۲٫۹: سه تیک مستقل؛ تیک تایپیست تنها زمانی که ثبت شده نمایش مییابد. */}
+        {/* فاز ۱۲٫۹: سه تیک مستقل؛ تیک تایپیست تنها زمانی که ثبت شده نمایش می‌یابد. */}
         {([['admin', 'دیده‌شده توسط مدیر'], ['customer', 'دیده‌شده توسط سفارش‌دهنده'], ['typist', 'دیده‌شده توسط تایپیست']] as const)
           .filter(([key]) => key !== 'typist' || activity.seenBy?.typist)
           .map(([key, label]) => {

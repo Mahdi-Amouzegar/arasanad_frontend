@@ -4,7 +4,7 @@
  * فاز ۱۲٫۳۴ — جدول نرخ‌های جاری خدمات.
  *
  * ⚠️ منبع نرخ‌ها در زمان اجرا `GET /pricing/catalog` است؛ هیچ نرخی از
- *    فایل ایستای کاتالوگ خوانده نمی‌شود. فقط ترکیبهای فعال دارای نرخ معتبر
+ *    فایل ایستای کاتالوگ خوانده نمی‌شود. فقط ترکیب‌های فعال دارای نرخ معتبر
  *    نمایش داده می‌شوند و نرخ‌های زمان‌بندیشده در جدول ظاهر نمی‌شوند.
  */
 
@@ -12,9 +12,9 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { getPricingCatalog, rateFor, type PublicPricingCatalog } from '@/lib/pricing/api';
+import { PricingMatrix } from '@/components/public/PricingMatrix';
 import { errorText } from '@/components/projects/ui-utils';
 
 interface Row {
@@ -86,32 +86,13 @@ export function PricingRateSheet() {
       </div>
     );
   }
-  if (rows.length === 0) {
+  if (!catalog || rows.length === 0) {
     return <EmptyState title="نرخی اعلام نشده است" description="لطفاً بعداً دوباره ببینید." />;
   }
 
   return (
     <div>
-      <div className="prj-table-wrap">
-        <table className="prj-table pricing-rate-sheet">
-          <thead>
-            <tr>
-              <th scope="col">نوع تایپ</th>
-              <th scope="col">زبان</th>
-              <th scope="col">قیمت هر صفحه</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={`${row.typeId}::${row.languageId}`}>
-                <td data-label="نوع تایپ">{row.typeName}</td>
-                <td data-label="زبان">{row.languageName}</td>
-                <td data-label="قیمت هر صفحه"><Money value={row.price} /></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <PricingMatrix catalog={catalog} />
       {catalog?.nextVersion ? (
         <p className="prj-note">
           نرخ جدیدی برای اجرای زمان‌بندیشده ثبت شده است؛ پس از اجرا در این جدول نمایان می‌شود.

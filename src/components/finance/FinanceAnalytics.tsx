@@ -1,0 +1,289 @@
+'use client';
+
+/**
+ * فاز ۱۲٫۵۴ — بخش تحلیل تاریخی داشبورد مالی مدیر.
+ *
+ * فیلترها (بازهٔ شمسی + کاربران) و شاخص انتخابی، همه در سرور اعمال می‌شوند؛
+ * این کامپوننت فقط پارامتر می‌فرستد و نتیجه را رسم می‌کند.
+ *
+ * ⚠️ نمودار کتابخانه ندارد: ۱۲ ستون CSS با ارتفاع نسبی. در حالت «تمام
+ *    سال‌ها» هر ستون جمع همان ماه در همهٔ سال‌ها است و با کلیک، تفکیک سال
+ *    زیر نمودار نمایش داده می‌شود.
+ */
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Button } from '@/components/ui/Button';
+import { Money } from '@/components/ui/Money';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { formatNumberFa } from '@/lib/datetime';
+import { useAuth } from '@/lib/account';
+import { createFinanceApi } from '@/lib/finance/api';
+import type {
+  AnalyticsMetric,
+  AnalyticsMonth,
+  AnalyticsResult,
+  ReportCustomerSummary,
+} from '@/lib/finance/api';
+
+const METRICS: Array<{ value: AnalyticsMetric; label: string }> = [
+  { value: 'payments', label: 'پرداخت‌های قطعی' },
+  { value: 'orders', label: 'تعداد سفارش‌های ثبت‌شده' },
+  { value: 'cancelled', label: 'تعداد سفارش‌های لغوشده' },
+];
+
+const METRIC_UNIT: Record<AnalyticsMetric, 'money' | 'count'> = {
+  payments: 'money',
+  orders: 'count',
+  cancelled: 'count',
+};
+
+/** بازهٔ ISO برای یک سال شمسی (۱ فروردین تا پایان اسفند) تقریبی و امن است. */
+function yearRange(year: number): { from: string; to: string } {
+  // شروع سال شمسی بین ۲۰ و ۲۱ مارس است؛ برای فیلتر سرور از ۱ مارس استفاده
+  // می‌شود تا هیچ رکوردی در مرز از دست نرود.
+  const from = `${year + 621}-03-01T00:00:00.000Z`;
+  const to = `${year + 622}-03-20T23:59:59.999Z`;
+  return { from, to };
+}
+
+function formatValue(value: number, unit: 'money' | 'count') {
+  return unit === 'money' ? <Money value={value} /> : <>{formatNumberFa(value)}</>;
+}
+
+export function FinanceAnalytics() {
+  const { authedRequest } = useAuth();
+  const api = useMemo(() => createFinanceApi(authedRequest), [authedRequest]);
+
+  const [metric, setMetric] = useState<AnalyticsMetric>('payments');
+  const [scope, setScope] = useState<'all' | 'year' | 'range'>('all');
+  const [year, setYear] = useState<string>('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [selectedCustomers, setSelectedCustomers] = useState<string[]>([]);
+  const [customers, setCustomers] = useState<ReportCustomerSummary[]>([]);
+  const [result, setResult] = useState<AnalyticsResult | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [openMonth, setOpenMonth] = useState<number | null>(null);
+
+  const rangeError = scope === 'range' && from && to && from > to
+    ? 'تاریخ شروع نباید بعد از تاریخ پایان باشد.'
+    : null;
+
+  useEffect(() => {
+    let alive = true;
+    void api.reportCustomers()
+      .then((rows) => { if (alive) setCustomers(rows); })
+      .catch(() => { /* فهرست کاربران فقط برای فیلتر است؛ خطا مانع نمودار نیست. */ });
+    return () => { alive = false; };
+  }, [api]);
+
+  const load = useCallback(async () => {
+    if (rangeError) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const query = scope === 'year' && year
+        ? { metric, ...yearRange(Number(year)) }
+        : scope === 'range' && from && to
+          ? { metric, from: `${from}T00:00:00.000Z`, to: `${to}T23:59:59.999Z` }
+          : { metric };
+      const data = await api.reportAnalytics({
+        ...query,
+        ...(selectedCustomers.length > 0 ? { customerIds: selectedCustomers } : {}),
+      });
+      setResult(data);
+      setOpenMonth(null);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'تحلیل دریافت نشد');
+    } finally {
+      setLoading(false);
+    }
+  }, [api, metric, scope, year, from, to, selectedCustomers, rangeError]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  // پیش‌فرض: سال جاری شمسی (از فهرست سال‌های دارای فعالیت یا سال امروز).
+  useEffect(() => {
+    if (!result || year) return;
+    const years = result.availableYears;
+    const current = years.length > 0 ? years[years.length - 1] : null;
+    if (current) setYear(String(current));
+  }, [result, year]);
+
+  const unit = METRIC_UNIT[metric];
+  const max = Math.max(1, ...(result?.months ?? []).map((item) => item.value));
+  const openBucket: AnalyticsMonth | null =
+    result && openMonth !== null ? result.months[openMonth] ?? null : null;
+
+  return (
+    <div className="prj-stack rpt-analytics">
+      <div className="rpt-filters">
+        <label>
+          بازهٔ زمانی
+          <select
+            value={scope === 'year' ? `year:${year}` : scope}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value.startsWith('year:')) {
+                setScope('year');
+                setYear(value.slice(5));
+              } else {
+                setScope(value as 'all' | 'range');
+              }
+            }}
+          >
+            <option value="all">تمام سال‌ها</option>
+            <option value="range">محدوده تاریخ</option>
+            {(result?.availableYears ?? []).slice().reverse().map((item) => (
+              <option key={item} value={`year:${item}`}>{formatNumberFa(item)}</option>
+            ))}
+          </select>
+        </label>
+
+        {scope === 'range' ? (
+          <>
+            <label>
+              از تاریخ
+              <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+            </label>
+            <label>
+              تا تاریخ
+              <input type="date" value={to} onChange={(event) => setTo(event.target.value)} />
+            </label>
+          </>
+        ) : null}
+
+        <label>
+          شاخص نمودار
+          <select value={metric} onChange={(event) => setMetric(event.target.value as AnalyticsMetric)}>
+            {METRICS.map((item) => (
+              <option key={item.value} value={item.value}>{item.label}</option>
+            ))}
+          </select>
+        </label>
+
+        <details className="rpt-filter-users">
+          <summary>
+            کاربران: {selectedCustomers.length === 0
+              ? 'تمام کاربران'
+              : `${formatNumberFa(selectedCustomers.length)} انتخاب‌شده`}
+          </summary>
+          <div className="rpt-filter-users__body">
+            <label className="rpt-filter-users__all">
+              <input
+                type="checkbox"
+                checked={selectedCustomers.length === 0}
+                onChange={() => setSelectedCustomers([])}
+              />
+              تمام کاربران
+            </label>
+            {customers.map((item) => (
+              <label key={item.customerId}>
+                <input
+                  type="checkbox"
+                  checked={selectedCustomers.includes(item.customerId)}
+                  onChange={(event) => {
+                    setSelectedCustomers((previous) => (
+                      event.target.checked
+                        ? [...previous, item.customerId]
+                        : previous.filter((id) => id !== item.customerId)
+                    ));
+                  }}
+                />
+                {item.displayName}
+              </label>
+            ))}
+          </div>
+        </details>
+      </div>
+
+      {rangeError ? <p className="rpt-note" role="alert">{rangeError}</p> : null}
+      {error ? (
+        <div className="rpt-note" role="alert">
+          {error}
+          <div style={{ marginTop: 'var(--sp-2)' }}>
+            <Button size="sm" variant="outline" onClick={() => { void load(); }}>تلاش دوباره</Button>
+          </div>
+        </div>
+      ) : null}
+
+      {!result ? (loading || !error ? <Skeleton height={220} /> : null) : (
+        <>
+          <div className="rpt-chart-bars" role="img" aria-label="نمودار ماهانهٔ شاخص انتخابی">
+            {result.months.map((bucket, index) => {
+              const height = Math.round((bucket.value / max) * 100);
+              const isOpen = openMonth === index;
+              return (
+                <button
+                  key={bucket.month}
+                  type="button"
+                  className="rpt-chart-bars__col"
+                  aria-pressed={isOpen}
+                  aria-label={`${bucket.label}: ${bucket.value}`}
+                  title={bucket.byYear.length > 1
+                    ? `${bucket.label}: ${bucket.value} — ${bucket.byYear
+                      .map((item) => `${formatNumberFa(item.year)}: ${item.value}`)
+                      .join(' · ')}`
+                    : `${bucket.label}: ${bucket.value}`}
+                  onClick={() => setOpenMonth(isOpen ? null : index)}
+                >
+                  <span className="rpt-chart-bars__track">
+                    <span
+                      className="rpt-chart-bars__fill"
+                      style={{ height: `${Math.max(bucket.value > 0 ? 4 : 0, height)}%` }}
+                    />
+                  </span>
+                  <span className="rpt-chart-bars__label">{bucket.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {openBucket && openBucket.byYear.length > 0 ? (
+            <div className="rpt-note" role="status">
+              <strong>{openBucket.label}</strong> — تفکیک سال:
+              <ul className="rpt-year-breakdown">
+                {openBucket.byYear.map((item) => (
+                  <li key={item.year}>
+                    <span>{formatNumberFa(item.year)}</span>
+                    <strong>{formatValue(item.value, unit)}</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          <div className="rpt-kpis">
+            <div className="rpt-kpi">
+              <span className="rpt-kpi__label">جمع دوره</span>
+              <span className="rpt-kpi__value">{formatValue(result.total, unit)}</span>
+            </div>
+            <div className="rpt-kpi">
+              <span className="rpt-kpi__label">دورهٔ مبنا</span>
+              <span className="rpt-kpi__value">{formatValue(result.comparison.previous, unit)}</span>
+            </div>
+            <div className="rpt-kpi rpt-kpi--accent">
+              <span className="rpt-kpi__label">تغییر</span>
+              <span className="rpt-kpi__value">
+                {result.comparison.percent === null
+                  ? '—'
+                  : `${formatNumberFa(result.comparison.percent)}٪`}
+              </span>
+              <span className="rpt-kpi__hint">
+                {result.comparison.percent === null
+                  ? 'دورهٔ مبنا صفر است؛ درصد تغییر معنا ندارد.'
+                  : `${result.comparison.delta >= 0 ? 'افزایش' : 'کاهش'} نسبت به ${result.comparison.previousLabel}`}
+              </span>
+            </div>
+          </div>
+
+          <p className="rpt-note">
+            «پرداخت قطعی» از دفتر تخصیص می‌آید (تخصیص به سفارش منهای برگشت به کیف پول)؛
+            اعلام تأییدنشده و رزرو کیف پول در آن حساب نمی‌شود.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
