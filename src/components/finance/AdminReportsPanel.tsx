@@ -21,7 +21,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { JalaliDate } from '@/components/ui/JalaliDate';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { projectStatusMeta } from '@/lib/status';
+import { compactProjectStatusLabel } from '@/lib/status';
 import { useAuth } from '@/lib/account';
 import { createFinanceApi } from '@/lib/finance/api';
 import type {
@@ -62,8 +62,7 @@ const RANGE_OPTIONS = [
 ] as const;
 
 function statusLabel(status: string): string {
-  const meta = projectStatusMeta(status as Parameters<typeof projectStatusMeta>[0]);
-  return meta?.label ?? status;
+  return compactProjectStatusLabel(status);
 }
 
 function qualityBadge(quality: string) {
@@ -567,7 +566,6 @@ export function AdminReportsPanel() {
                           <th scope="col">پرداخت مؤثر</th>
                           <th scope="col">مانده</th>
                           <th scope="col">در انتظار</th>
-                          <th scope="col">کیفیت داده</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -586,6 +584,11 @@ export function AdminReportsPanel() {
                           >
                             <td className="rpt-cell-name">
                               <span className="prj-code">{row.code}</span> — {row.name}
+                              {row.dataQuality !== 'verified' ? (
+                                <span className="rpt-inline-flag">
+                                  {qualityBadge(row.dataQuality)}
+                                </span>
+                              ) : null}
                             </td>
                             <td className="rpt-cell-name">{row.customerName ?? row.customerId.slice(0, 8)}</td>
                             <td>{statusLabel(row.status)}</td>
@@ -594,7 +597,6 @@ export function AdminReportsPanel() {
                             <td className="rpt-num"><Money value={row.effectivePaid} /></td>
                             <td className="rpt-num"><Money value={row.openBalance} /></td>
                             <td className="rpt-num"><Money value={row.pendingTotal} /></td>
-                            <td>{qualityBadge(row.dataQuality)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -679,7 +681,6 @@ export function AdminReportsPanel() {
                           <th scope="col">پرداخت مؤثر</th>
                           <th scope="col">مانده</th>
                           <th scope="col">در انتظار</th>
-                          <th scope="col">کیفیت داده</th>
                         </tr>
                       </thead>
                       <tbody>

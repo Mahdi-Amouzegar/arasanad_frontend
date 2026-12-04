@@ -338,6 +338,29 @@ export function computeDeliveryState(input: DeliveryInput): DeliveryState | null
 
 /* ─────────────────────────── کمکی ─────────────────────────── */
 
+/**
+ * برچسب کوتاه وضعیت برای جدول‌های پرستون.
+ *
+ * ⚠️ برچسب کامل (`PROJECT_STATUS[status].label`) در ستون باریک جدول سه خط
+ *    می‌شد و ارتفاع ردیف را سه‌برابر می‌کرد؛ این نسخه فقط برای جدول است و
+ *    برچسب کامل در صفحهٔ جزئیات و نشان وضعیت دست‌نخورده می‌ماند.
+ */
+const COMPACT_STATUS_LABEL: Partial<Record<ProjectStatus, string>> = {
+  pending_review: 'در انتظار بررسی',
+  awaiting_deposit: 'در انتظار بیعانه',
+  awaiting_final_quote: 'در انتظار نرخ نهایی',
+  awaiting_final_payment: 'در انتظار تسویه',
+  awaiting_settlement: 'در انتظار تسویه',
+  awaiting_settlement_confirmation: 'در انتظار تأیید تسویه',
+  ready_for_delivery: 'آمادهٔ تحویل',
+  revision_requested: 'درخواست اصلاح',
+};
+
+export function compactProjectStatusLabel(status: string): string {
+  const key = status as ProjectStatus;
+  return COMPACT_STATUS_LABEL[key] ?? PROJECT_STATUS[key]?.label ?? status;
+}
+
 export function projectStatusMeta(status: ProjectStatus): StatusMeta {
   return PROJECT_STATUS[status];
 }

@@ -16,7 +16,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { JalaliDate } from '@/components/ui/JalaliDate';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { projectStatusMeta } from '@/lib/status';
+import { compactProjectStatusLabel } from '@/lib/status';
 import { useAuth } from '@/lib/account';
 import { createFinanceApi } from '@/lib/finance/api';
 import type { ReportCustomerSummary, ReportLedger, ReportOrderSummary } from '@/lib/finance/api';
@@ -29,8 +29,7 @@ const QUALITY_LABEL: Record<string, string> = {
 };
 
 function statusLabel(status: string): string {
-  const meta = projectStatusMeta(status as Parameters<typeof projectStatusMeta>[0]);
-  return meta?.label ?? status;
+  return compactProjectStatusLabel(status);
 }
 
 function Kpi({ label, value, hint, accent }: { label: string; value: number; hint?: string; accent?: boolean }) {
