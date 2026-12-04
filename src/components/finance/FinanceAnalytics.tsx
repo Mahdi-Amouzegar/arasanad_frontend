@@ -11,7 +11,7 @@
  *    زیر نمودار نمایش داده می‌شود.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -44,6 +44,13 @@ function yearRange(year: number): { from: string; to: string } {
   const from = `${year + 621}-03-01T00:00:00.000Z`;
   const to = `${year + 622}-03-20T23:59:59.999Z`;
   return { from, to };
+}
+
+/** سال جاری شمسی از ساعت مرورگر (فقط برای پیش‌فرض فیلتر). */
+function currentJalaliYear(): number {
+  const formatted = new Intl.DateTimeFormat('fa-IR-u-nu-latn', { year: 'numeric' }).format(new Date());
+  const numeric = Number(formatted.replace(/[^0-9]/g, ''));
+  return Number.isFinite(numeric) && numeric > 1200 ? numeric : 0;
 }
 
 function formatValue(value: number, unit: 'money' | 'count') {
@@ -103,13 +110,28 @@ export function FinanceAnalytics() {
 
   useEffect(() => { void load(); }, [load]);
 
-  // پیش‌فرض: سال جاری شمسی (از فهرست سال‌های دارای فعالیت یا سال امروز).
+  /**
+   * پیش‌فرض طبق الحاقیه: «سال جاری شمسی»، حتی اگر در آن سال فعالیتی نبوده
+   * باشد. فقط یک‌بار اعمال می‌شود تا انتخاب کاربر بازنویسی نشود.
+   */
+  const defaultApplied = useRef(false);
   useEffect(() => {
-    if (!result || year) return;
-    const years = result.availableYears;
-    const current = years.length > 0 ? years[years.length - 1] : null;
-    if (current) setYear(String(current));
-  }, [result, year]);
+    if (!result || defaultApplied.current) return;
+    defaultApplied.current = true;
+    const current = currentJalaliYear();
+    if (current > 0) {
+      setYear(String(current));
+      setScope('year');
+    }
+  }, [result]);
+
+  /** سال‌های قابل انتخاب = سال‌های دارای فعالیت + سال جاری. */
+  const yearOptions = useMemo(() => {
+    const set = new Set<number>(result?.availableYears ?? []);
+    const current = currentJalaliYear();
+    if (current > 0) set.add(current);
+    return [...set].sort((a, b) => b - a);
+  }, [result?.availableYears]);
 
   const unit = METRIC_UNIT[metric];
   const max = Math.max(1, ...(result?.months ?? []).map((item) => item.value));
@@ -135,7 +157,7 @@ export function FinanceAnalytics() {
           >
             <option value="all">تمام سال‌ها</option>
             <option value="range">محدوده تاریخ</option>
-            {(result?.availableYears ?? []).slice().reverse().map((item) => (
+            {yearOptions.map((item) => (
               <option key={item} value={`year:${item}`}>{formatNumberFa(item)}</option>
             ))}
           </select>
