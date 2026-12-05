@@ -4,15 +4,25 @@
  * فاز ۱۲٫۳۴ — محاسبه‌گر برآورد، کاملاً سرورمحور.
  *
  * ⚠️ لیست نوع/زبان از `GET /pricing/catalog` می‌آید و نتیجه فقط از
- *    `POST /pricing/quote` خوانده می‌شود؛ هیچ ضرب، گردکردن یا بیعانهای
+ *    `POST /pricing/quote` خوانده می‌شود؛ هیچ ضرب، گردکردن یا بیعانه‌ای
  *    در کلاینت محاسبه نمی‌شود و هیچ سفارشی ساخته نمی‌شود.
+ *
+ * فاز ۱۲٫۶۵-۱۰/۱۱/۱۲:
+ *  - کادر نتیجه از لحظهٔ ورود رندر می‌شود و هرگز unmount نمی‌شود؛ فقط ارقام
+ *    عوض می‌شوند.
+ *  - نخستین برآورد خودکار پس از دریافت کاتالوگ گرفته می‌شود (بدون کلیک).
+ *  - تغییر هر ورودی مؤثر (نوع/زبان/صفحه/زمان تحویل/فوریت) با Debounce کوتاه
+ *    برآورد تازه می‌گیرد؛ درخواست‌های قدیمی با AbortController و شناسهٔ درخواست
+ *    لغو می‌شوند تا نتیجهٔ کهنه جای تازه را نگیرد.
+ *  - در خطا، مقدار معتبر قبلی حفظ می‌شود.
  */
 
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { FormField, Input, Select } from '@/components/ui/Field';
-import { Money } from '@/components/ui/Money';
+import { AnimatedMoney } from '@/components/ui/AnimatedMoney';
+import { formatMoneyFa } from '@/lib/datetime';
 import {
   getPricingCatalog,
   getPricingQuote,
@@ -22,11 +32,13 @@ import {
 import { errorText } from '@/components/projects/ui-utils';
 
 interface PricingCalculatorProps {
-  /** شناسهای برای لنگر `#calculator` در صفحه نرخ‌نامه. */
+  /** شناسه‌ای برای لنگر `#calculator` در صفحه نرخ‌نامه. */
   id?: string;
   /** در صفحه‌ی مستقل محاسبه‌گر همان رفتار را دارد. */
   standalone?: boolean;
 }
+
+const DEBOUNCE_MS = 320;
 
 export function PricingCalculator({ id = 'calculator', standalone = false }: PricingCalculatorProps) {
   const [catalog, setCatalog] = useState<PublicPricingCatalog | null>(null);
@@ -39,6 +51,9 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
   const [result, setResult] = useState<PricingQuoteResult | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const requestRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -68,51 +83,77 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
     [catalog],
   );
 
-  function resetResult() {
-    setResult(null);
+  const pageCount = Number(pages);
+  const hours = Number(deliveryHours);
+  const inputsValid = Number.isInteger(pageCount) && pageCount >= 1
+    && Number.isInteger(hours) && hours >= 1
+    && Boolean(typeId) && Boolean(languageId);
+
+  /** درخواست برآورد با محافظت کامل در برابر پاسخ کهنه. */
+  const runQuote = useCallback(async () => {
+    if (!typeId || !languageId) return;
+    const sourcePageCount = Number(pages);
+    const delivery = Number(deliveryHours);
+    if (!Number.isInteger(sourcePageCount) || sourcePageCount < 1) return;
+    if (!Number.isInteger(delivery) || delivery < 1) return;
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const ticket = requestRef.current + 1;
+    requestRef.current = ticket;
+
+    setBusy(true);
     setQuoteError(null);
-  }
+    try {
+      const data = await getPricingQuote(
+        { typeId, languageId, sourcePageCount, deliveryHours: delivery, urgent },
+        controller.signal,
+      );
+      if (requestRef.current !== ticket) return; // پاسخ کهنه
+      setResult(data);
+    } catch (caught) {
+      if (controller.signal.aborted || requestRef.current !== ticket) return;
+      // مقدار معتبر قبلی حذف نمی‌شود؛ فقط خطا نشان داده می‌شود.
+      setQuoteError(errorText(caught, 'برآورد انجام نشد؛ لطفاً دوباره تلاش کنید'));
+    } finally {
+      if (requestRef.current === ticket) setBusy(false);
+    }
+  }, [typeId, languageId, pages, deliveryHours, urgent]);
+
+  /** نخستین برآورد و برآورد خودکار با هر تغییر ورودی. */
+  useEffect(() => {
+    if (!catalog || !inputsValid) return undefined;
+    const timer = setTimeout(() => { void runQuote(); }, DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [catalog, inputsValid, runQuote]);
 
   function setDelivery(urgentNext: boolean) {
     setUrgent(urgentNext);
     setDeliveryHours(urgentNext ? '12' : '48');
-    resetResult();
   }
 
-  async function submit(event: FormEvent) {
+  function submit(event: FormEvent) {
     event.preventDefault();
-    setQuoteError(null);
-    setResult(null);
-    const sourcePageCount = Number(pages);
-    const hours = Number(deliveryHours);
-    if (!Number.isInteger(sourcePageCount) || sourcePageCount < 1) {
-      setQuoteError('تعداد صفحه باید عددی مثبت باشد');
+    if (!inputsValid) {
+      setQuoteError('تعداد صفحه و زمان تحویل باید عددی مثبت باشند');
       return;
     }
-    if (!Number.isInteger(hours) || hours < 1) {
-      setQuoteError('زمان تحویل باید عددی مثبت به ساعت باشد');
-      return;
-    }
-    if (!typeId || !languageId) {
-      setQuoteError('نوع خدمت و زبان را انتخاب کنید');
-      return;
-    }
-    setBusy(true);
-    try {
-      const data = await getPricingQuote({
-        typeId,
-        languageId,
-        sourcePageCount,
-        deliveryHours: hours,
-        urgent,
-      });
-      setResult(data);
-    } catch (caught) {
-      setQuoteError(errorText(caught, 'برآورد انجام نشد؛ لطفاً دوباره تلاش کنید'));
-    } finally {
-      setBusy(false);
-    }
+    void runQuote();
   }
+
+  /**
+   * اعلام یک‌بارهٔ نتیجه برای Screen Reader.
+   * شمارندهٔ بصری `aria-hidden` است، پس تغییرات میانی خوانده نمی‌شوند.
+   */
+  const announcement = useMemo(() => {
+    if (!result) return '';
+    return `برآورد: ${formatMoneyFa(result.estimateAmount)}، `
+      + `بیعانه: ${formatMoneyFa(result.depositAmount)}، `
+      + `نرخ هر صفحه: ${formatMoneyFa(result.basePricePerPage)}`;
+  }, [result]);
+
+  const state = result ? 'ready' : (catalogError ? 'error' : 'pending');
 
   return (
     <div className="calc-card" id={id}>
@@ -126,16 +167,13 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
 
       {catalogError ? <div className="prj-alert" role="alert">{catalogError}</div> : null}
 
-      <form onSubmit={(event) => void submit(event)}>
+      <form onSubmit={submit}>
         <div className="form-grid">
           <FormField label="نوع خدمت" htmlFor="calc-service" required>
             <Select
               id="calc-service"
               value={typeId}
-              onChange={(event) => {
-                setTypeId(event.target.value);
-                resetResult();
-              }}
+              onChange={(event) => setTypeId(event.target.value)}
             >
               {activeTypes.map((item) => (
                 <option key={item.id} value={item.id}>{item.name}</option>
@@ -147,10 +185,7 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
             <Select
               id="calc-language"
               value={languageId}
-              onChange={(event) => {
-                setLanguageId(event.target.value);
-                resetResult();
-              }}
+              onChange={(event) => setLanguageId(event.target.value)}
             >
               {activeLanguages.map((item) => (
                 <option key={item.id} value={item.id}>{item.name}</option>
@@ -165,10 +200,7 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
               min={1}
               inputMode="numeric"
               value={pages}
-              onChange={(event) => {
-                setPages(event.target.value);
-                resetResult();
-              }}
+              onChange={(event) => setPages(event.target.value)}
             />
           </FormField>
 
@@ -179,10 +211,7 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
               min={1}
               inputMode="numeric"
               value={deliveryHours}
-              onChange={(event) => {
-                setDeliveryHours(event.target.value);
-                resetResult();
-              }}
+              onChange={(event) => setDeliveryHours(event.target.value)}
             />
           </FormField>
         </div>
@@ -213,16 +242,37 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
 
       {quoteError ? <div className="prj-alert" role="alert">{quoteError}</div> : null}
 
-      {result ? (
-        <div className="calc-result" aria-live="polite">
-          <span>هزینه‌ی برآوردی</span>
-          <strong><Money value={result.estimateAmount} /></strong>
-          <p className="login-note">
-            بیعانه: <Money value={result.depositAmount} /> — نرخ هر صفحه:{' '}
-            <Money value={result.basePricePerPage} />
+      {/* کادر نتیجه همیشه حاضر است؛ فقط ارقام تغییر می‌کنند. */}
+      <div
+        className="calc-result"
+        data-state={state}
+        data-busy={busy ? 'true' : 'false'}
+        aria-busy={busy}
+      >
+        <div className="calc-result__main">
+          <span className="calc-result__label">هزینه‌ی برآوردی</span>
+          <strong id="calc-estimate">
+            {result ? <AnimatedMoney value={result.estimateAmount} /> : '—'}
+          </strong>
+          <p className="calc-result__meta">
+            بیعانه:{' '}
+            <span id="calc-deposit">
+              {result ? <AnimatedMoney value={result.depositAmount} /> : '—'}
+            </span>
+            {' · '}
+            نرخ هر صفحه:{' '}
+            <span id="calc-per-page">
+              {result ? <AnimatedMoney value={result.basePricePerPage} /> : '—'}
+            </span>
           </p>
+          {!result && !catalogError ? (
+            <p className="calc-result__hint">در حال دریافت نرخ از سرور…</p>
+          ) : null}
         </div>
-      ) : null}
+        <span className="calc-result__pulse" aria-hidden="true" />
+      </div>
+
+      <span className="sr-only" aria-live="polite">{announcement}</span>
 
       <p className="prj-note">
         برآورد نهایی نیست؛ مبلغ نهایی پس از بررسی فایل توسط مدیر تأیید می‌شود.

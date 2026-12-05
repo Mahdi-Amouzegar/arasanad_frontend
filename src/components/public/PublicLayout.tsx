@@ -3,6 +3,7 @@ import { SiteSidebar } from './SiteSidebar';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { PublicBottomNav } from './PublicBottomNav';
+import { ScrollReveal, REVEAL_INIT_SCRIPT } from './ScrollReveal';
 
 /**
  * پوسته‌ی صفحات عمومی.
@@ -13,10 +14,15 @@ import { PublicBottomNav } from './PublicBottomNav';
  *
  * ⚠️ در دسکتاپ نوار بالایی نمایش داده نمی‌شود، چون ستون کنار همه‌ی
  *    ناوبری را دارد و تکرار آن باعث شلوغی می‌شد.
+ *
+ * فاز ۱۲٫۶۵: `ScrollReveal` فقط رفتار ورود بخش‌ها را مدیریت می‌کند و هیچ
+ * عنصری در DOM اضافه نمی‌کند.
  */
 export function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="public-shell">
+      <script dangerouslySetInnerHTML={{ __html: REVEAL_INIT_SCRIPT }} />
+      <ScrollReveal />
       <aside className="public-side">
         <SiteSidebar />
       </aside>

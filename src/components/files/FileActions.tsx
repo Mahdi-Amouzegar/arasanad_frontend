@@ -25,7 +25,7 @@ const personalCache = new Map<string, Promise<boolean>>();
 
 /**
  * آیا فایل از پیش در فایل‌های شخصی کاربر است؟
- * نتیجه در ماژول کش می‌شود تا دهها کادر فایل، دهها درخواست تکراری نفرستند.
+ * نتیجه در ماژول کش می‌شود تا ده‌ها کادر فایل، ده‌ها درخواست تکراری نفرستند.
  */
 export function usePersonalFile(fileId: string | null | undefined): {
   personal: boolean;

@@ -119,6 +119,23 @@ export function PaymentCenter() {
     project.status === 'awaiting_deposit' || project.status === 'awaiting_final_payment',
   );
 
+  /**
+   * فاز ۱۲٫۵۶ (اصلاح بازبینی بصری): اگر کاربر فقط یک سفارش قابل پرداخت دارد،
+   * همان به‌صورت پیش‌فرض انتخاب می‌شود تا تب «پرداخت سفارش جاری» بدون یک کلیک
+   * اضافی، مبلغ نقدی و سهم کیف پول را نشان دهد. انتخاب صریح کاربر هرگز
+   * بازنویسی نمی‌شود و این اثر تنها یک‌بار اجرا می‌شود.
+   */
+  const autoSelected = useRef(false);
+  useEffect(() => {
+    if (autoSelected.current || projectId) return;
+    if (payableProjects.length !== 1) return;
+    const only = payableProjects[0];
+    if (!only) return;
+    autoSelected.current = true;
+    setProjectId(only.id);
+    setStage(only.status === 'awaiting_final_payment' ? 'final' : 'deposit');
+  }, [payableProjects, projectId]);
+
   function selectPurpose(next: PaymentPurpose) {
     setPurpose(next);
     setIntent(null);

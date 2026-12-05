@@ -70,7 +70,7 @@ export default function HomePage() {
       </section>
 
       {/* ─── خدمات: ۳ گروه + ۱ کارت ویژه با نرخ، به‌جای ۱۲ کارت همشکل ─── */}
-      <section className="section section--alt" id="services">
+      <section className="section section--alt" id="services" data-reveal>
         <SectionHeading
           eyebrow="خدمات ما"
           title="هر سندی که در ذهن دارید، آماده‌ی تحویل است"
@@ -118,13 +118,13 @@ export default function HomePage() {
       </section>
 
       {/* ─── مراحل: timeline به‌جای ۴ کارت همشکل ─── */}
-      <section className="section" id="how">
+      <section className="section" id="how" data-reveal>
         <SectionHeading
           eyebrow="نحوه سفارش"
           title="چهار قدم تا دریافت فایل نهایی"
           description="همه‌ی مراحل از پنل کاربری قابل پیگیری است و در هر مرحله اعلان دریافت می‌کنید."
         />
-        <ol className="steps-timeline">
+        <ol className="steps-timeline" data-reveal="stagger">
           {STEPS.map((step, index) => (
             <li className="steps-timeline__item" key={step.title}>
               <span className="steps-timeline__marker" aria-hidden="true">
@@ -165,7 +165,7 @@ export default function HomePage() {
               title="چرا آراسند را انتخاب کنید؟"
               description="چون فقط تایپ نمی‌کنیم؛ سند را برای ارائه، داوری یا بایگانی آماده می‌کنیم."
             />
-            <div className="benefits">
+            <div className="benefits" data-reveal="stagger">
               {BENEFITS.map((benefit) => (
                 <div className="benefit" key={benefit.title}>
                   <span className="benefit__icon" aria-hidden="true">
@@ -230,7 +230,7 @@ export default function HomePage() {
       </section>
 
       {/* ─── نظرات: آیکن ستاره + یادداشت حریم خصوصی ─── */}
-      <section className="section">
+      <section className="section" data-reveal>
         <SectionHeading
           eyebrow="نظر سفارش‌دهندگان"
           title="چند نظر از کسانی که سندشان را سپردند"
@@ -252,7 +252,7 @@ export default function HomePage() {
       </section>
 
       {/* ─── پرسش‌های متداول ─── */}
-      <section className="section section--alt">
+      <section className="section section--alt" data-reveal>
         <SectionHeading
           eyebrow="پرسش‌های متداول"
           title="چیزهایی که بیشتر پرسیده می‌شود"
@@ -262,7 +262,7 @@ export default function HomePage() {
             </Link>
           }
         />
-        <div className="faq-list">
+        <div className="faq-list" data-reveal="stagger">
           {FAQ.slice(0, 4).map((item) => (
             <details className="faq-item" key={item.question}>
               <summary>{item.question}</summary>

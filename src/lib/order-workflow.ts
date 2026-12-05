@@ -262,7 +262,7 @@ export interface ProjectLike extends OrderWorkflowInput {
 /**
  * شناسهٔ کارت ثبت اولیه را از لینک سرورمحور «در انتظار بررسی» استخراج می‌کند.
  * بکن این لینک را با `activity=<real-id>` و نوع رویداد `project.created` می‌سازد؛
- * بنابراین هیچ شناسهای در فرانت‌اند ساخته یا فرض نمی‌شود.
+ * بنابراین هیچ شناسه‌ای در فرانت‌اند ساخته یا فرض نمی‌شود.
  */
 export function initialActivityIdFromActions(
   actions: ReadonlyArray<WorkflowActionLike> | null | undefined,

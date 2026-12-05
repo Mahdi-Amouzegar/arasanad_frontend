@@ -71,7 +71,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl">
-      {/* اسکریپت بلاکینگ تم: پیش از اولین رنگآمیزی اجرا می‌شود تا پرش رنگ ندهد.
+      {/* اسکریپت بلاکینگ تم: پیش از اولین رنگ‌آمیزی اجرا می‌شود تا پرش رنگ ندهد.
           رشته ثابت و بدون ورودی کاربر است؛ هیچ داده‌ی پویایی تزریق نمی‌شود. */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

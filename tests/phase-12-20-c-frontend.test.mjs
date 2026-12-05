@@ -64,7 +64,7 @@ test('P1220-C2: optimistik markRead حتی بدون unreadIds شمارنده ر�
   assert.equal(duplicate.changed, false);
   assert.equal(duplicate.state.count, 5);
 
-  // شناسهای که从未 در unreadIds نبودهباشد نیز باید optimistik کاهش یابد.
+  // شناسه‌ای که从未 در unreadIds نبودهباشد نیز باید optimistik کاهش یابد.
   const unknown = applyOptimisticRead(createBadgeState(4), 'n-unknown', 'nonce-2');
   assert.equal(unknown.state.count, 3);
 });

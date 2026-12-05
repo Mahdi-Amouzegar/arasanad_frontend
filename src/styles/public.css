@@ -899,12 +899,66 @@
   background: var(--c-primary-subtle);
   border: 1px solid var(--c-border);
   border-radius: var(--r-md);
+  /* فاز ۱۲٫۶۵: ارتفاع پایدار تا آمدن نتیجه، چیدمان نپرد. */
+  min-height: 108px;
+}
+
+.calc-result__main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.calc-result__label {
+  font-size: 0.85rem;
+  color: var(--c-text-muted);
+}
+
+.calc-result__meta {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--c-text-muted);
+}
+
+.calc-result__hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--c-text-muted);
 }
 
 .calc-result strong {
   font-size: 1.25rem;
   color: var(--c-numeric);
   font-variant-numeric: tabular-nums;
+  /* جلوگیری از جابه‌جایی عرض در طول شمارنده */
+  min-height: 1.7em;
+}
+
+/* نشانگر ظریف «در حال به‌روزرسانی» — بدون پنهان‌کردن مقدار قبلی. */
+.calc-result__pulse {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--c-primary);
+  opacity: 0;
+  transition: opacity var(--t-fast, 120ms) var(--ease-out-soft, ease-out);
+}
+
+.calc-result[data-busy='true'] .calc-result__pulse {
+  opacity: 1;
+  animation: calc-pulse 900ms var(--ease-in-out-soft, ease-in-out) infinite;
+}
+
+@keyframes calc-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.45; }
+  50% { transform: scale(1.5); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calc-result[data-busy='true'] .calc-result__pulse {
+    animation: none;
+    opacity: 1;
+  }
 }
 
 /* ───────────────────────────── نمونه‌کارها ───────────────────────────── */
@@ -1663,7 +1717,14 @@
 .hero-mock {
   display: flex;
   flex-direction: column;
-  aspect-ratio: 16 / 10;
+  /**
+   * فاز ۱۲٫۶۵-۳: پیش‌تر `aspect-ratio: 16/10` ارتفاع را قطعی می‌کرد و در موبایل
+   * از محتوای داخلی کمتر می‌شد؛ چون `overflow: hidden` هم داشت، ردیف آخر
+   * سفارش‌ها و پانویس برای همیشه بریده می‌ماند و اسکرول هم ممکن نبود.
+   * اکنون ارتفاع از محتوا می‌آید و `min-height` فقط کف زیبایی‌شناختی را تعیین
+   * می‌کند؛ پس هیچ محتوایی هرگز Clip نمی‌شود.
+   */
+  min-height: clamp(250px, 30vw, 390px);
   background: var(--c-surface);
   border: 1px solid var(--c-border);
   border-radius: var(--r-lg);
@@ -2583,6 +2644,34 @@
   font-variant-numeric: tabular-nums;
 }
 
+/**
+ * فاز ۱۲٫۶۵-۹: با Hover روی هر نرخ، فقط همان عدد کمی بزرگ‌تر می‌شود.
+ * ⚠️ از `transform: scale` روی یک عنصر inline-block استفاده می‌شود تا عرض
+ *    ستون و چیدمان جدول هرگز تغییر نکند (برخلاف `font-size`).
+ */
+.pricing-matrix__table td.pricing-matrix__rate .tabular,
+.pricing-matrix__list strong .tabular {
+  display: inline-block;
+  transform-origin: center;
+  transition: transform var(--t-fast, 120ms) var(--ease-out-soft, ease-out);
+}
+
+.pricing-matrix__table td.pricing-matrix__rate:hover .tabular,
+.pricing-matrix__list li:hover strong .tabular {
+  transform: scale(1.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pricing-matrix__table td.pricing-matrix__rate .tabular,
+  .pricing-matrix__list strong .tabular {
+    transition: none;
+  }
+  .pricing-matrix__table td.pricing-matrix__rate:hover .tabular,
+  .pricing-matrix__list li:hover strong .tabular {
+    transform: none;
+  }
+}
+
 .pricing-matrix__empty {
   color: var(--c-text-muted);
 }
@@ -2783,5 +2872,60 @@
   .public-drawer[data-state='open'] .sidebar-nav__item,
   .public-drawer[data-state='open'] .sidebar__link {
     animation: none;
+  }
+}
+
+/* ═══════════════ فاز ۱۲٫۶۵ — ورود تدریجی بخش‌های عمومی ═══════════════ */
+
+/**
+ * حالت اولیه فقط زمانی اعمال می‌شود که `<html>` کلاس `has-reveal` داشته باشد.
+ * این کلاس را اسکریپت کوچک پیش از رنگ‌آمیزی می‌گذارد؛ اگر JavaScript اجرا نشود
+ * یا باندل خطا بدهد، کلاس برداشته می‌شود و همهٔ محتوا دیده می‌شود.
+ *
+ * ⚠️ فقط `opacity` و `transform` انیمیت می‌شوند (نه layout properties).
+ */
+html.has-reveal [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity var(--t-slow) var(--ease-out),
+    transform var(--t-slow) var(--ease-out);
+}
+
+html.has-reveal [data-reveal][data-revealed='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* کارت‌های استگر: فرزندان یک گروه با فاصلهٔ کوتاه وارد می‌شوند. */
+html.has-reveal [data-reveal='stagger'] > * {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity var(--t-slow) var(--ease-out),
+    transform var(--t-slow) var(--ease-out);
+}
+
+html.has-reveal [data-reveal='stagger'][data-revealed='true'] > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(1) { transition-delay: 0ms; }
+html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(2) { transition-delay: 70ms; }
+html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(3) { transition-delay: 140ms; }
+html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(4) { transition-delay: 210ms; }
+html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(5) { transition-delay: 280ms; }
+html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(6) { transition-delay: 350ms; }
+html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(7) { transition-delay: 420ms; }
+html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(n + 8) { transition-delay: 490ms; }
+
+/* با کاهش حرکت، هیچ‌چیز پنهان یا متحرک نمی‌شود. */
+@media (prefers-reduced-motion: reduce) {
+  html.has-reveal [data-reveal],
+  html.has-reveal [data-reveal='stagger'] > * {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
