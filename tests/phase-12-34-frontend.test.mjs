@@ -112,7 +112,7 @@ test('P1234-03: نرخ‌نامه عمومی از کاتالوگ API و برآو
   assert.ok(page.includes('<PricingRateSheet />'), 'جدول نرخ سوار نشده است');
   const sheet = read('src/app/pricing/PricingRateSheet.tsx');
   assert.ok(sheet.includes('rateFor(') && sheet.includes('catalog.types.filter((item) => item.isActive)'), 'فقط نرخ‌های معتبر نمایش داده می‌شوند');
-  assert.ok(read('src/content/catalog.ts').includes('fallback'), 'فایل قدیمی به‌عنوان fallback علامتگذاری نشده است');
+  assert.ok(read('src/content/catalog.ts').includes('fallback'), 'فایل قدیمی به‌عنوان fallback علامت‌گذاری نشده است');
   assert.ok(read('src/app/calculator/page.tsx').includes('<PricingCalculator'), 'صفحه مستقل محاسبه‌گر سوار نشده است');
 });
 

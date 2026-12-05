@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PublicLayout } from '@/components/public/PublicLayout';
 import { SectionHeading } from '@/components/public/SectionHeading';
-import { HeroPanelMock } from '@/components/public/HeroPanelMock';
+import { HeroOrders } from '@/components/public/HeroOrders';
 import { Icon } from '@/components/ui/Icon';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -54,7 +54,7 @@ export default function HomePage() {
           </div>
 
           <div className="hero__media">
-            <HeroPanelMock />
+            <HeroOrders />
             {/* ⚠️ پیش‌تر این نشان با position:absolute روی ماکت قرار می‌گرفت و
                 ردیف آخر سفارش‌ها و پاورقی پنل را در موبایل و دسکتاپ می‌پوشاند.
                 اکنون در جریان عادی و زیر ماکت است و هیچ متنی پنهان نمی‌شود. */}

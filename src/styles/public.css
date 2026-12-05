@@ -2929,3 +2929,71 @@ html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(n + 8
     transition: none;
   }
 }
+
+/* ─────────── فاز ۱۲٫۶۵-۵: وضعیت زنده و ردیف تازه در هیرو ─────────── */
+
+.hero-mock__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: var(--fw-semibold);
+  color: var(--c-success);
+  padding: 2px 8px;
+  border-radius: var(--r-full);
+  background: var(--c-success-subtle, var(--c-primary-subtle));
+}
+
+.hero-mock__live-dot {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: hero-live-pulse 2s var(--ease-inout, ease-in-out) infinite;
+}
+
+@keyframes hero-live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.82); }
+}
+
+/* ردیف تازه فقط یک‌بار و کوتاه وارد می‌شود (فقط transform/opacity). */
+.hero-mock__row[data-fresh='true'] {
+  animation: hero-row-in var(--t-slow, 320ms) var(--ease-out, ease-out);
+}
+
+@keyframes hero-row-in {
+  from { opacity: 0; transform: translate3d(0, -10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* اسکلت بارگذاری: بدون پرش چیدمان. */
+.hero-mock__row--skeleton {
+  opacity: 0.6;
+}
+
+.hero-mock__skeleton-line {
+  display: block;
+  block-size: 8px;
+  border-radius: var(--r-xs);
+  background: var(--c-border);
+  animation: hero-skeleton 1.4s var(--ease-inout, ease-in-out) infinite;
+}
+
+.hero-mock__skeleton-line--short {
+  inline-size: 55%;
+  margin-block-start: 5px;
+}
+
+@keyframes hero-skeleton {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-mock__live-dot,
+  .hero-mock__row[data-fresh='true'],
+  .hero-mock__skeleton-line {
+    animation: none;
+  }
+}
