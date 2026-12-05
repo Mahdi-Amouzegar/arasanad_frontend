@@ -142,7 +142,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [selectedMessageIds, setSelectedMessageIds] = useState<string[]>([]);
   const [forwardOpen, setForwardOpen] = useState(false);
 
-  // refs برای Polling تا اثر وابسته به باز/بستهشدن پنجره دوباره ساخته نشود
+  // refs برای Polling تا اثر وابسته به باز/بسته‌شدن پنجره دوباره ساخته نشود
   const openRef = useRef(open);
   const conversationRef = useRef(conversationId);
   openRef.current = open;

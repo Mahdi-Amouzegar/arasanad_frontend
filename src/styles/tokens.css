@@ -166,10 +166,32 @@
   --z-modal: 70;
   --z-toast: 80;
 
-  /* ─── انتقال ─── */
-  --t-fast: 120ms ease;
-  --t-normal: 200ms ease;
-  --t-slow: 320ms ease;
+  /* ─── حرکت (design.md §40) ───
+     ⚠️ توکن‌های زمان فقط «مدت» هستند، نه میان‌کوت. هر جا لازم بود منحنی را
+        جدا می‌دهیم؛ این کار اجازه می‌دهد ورود و خروج منحنی متفاوت داشته باشند. */
+  --t-fast: 120ms;      /* بازخورد کلیک، hover، تغییر رنگ */
+  --t-normal: 200ms;    /* تغییر وضعیت، ورود Tooltip و منوی کوچک */
+  --t-slow: 320ms;      /* انتقال بزرگ‌تر بین نماها */
+
+  /* مدت‌های معنایی — همان بازه‌های مصوب مأموریت */
+  --t-feedback: 140ms;
+  --t-tooltip: 160ms;
+  --t-popover: 190ms;
+  --t-dialog: 240ms;
+  --t-row: 260ms;
+  --t-view: 280ms;
+
+  /* منحنی‌ها */
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* فاصله، مقیاس و پلکانی‌شدن */
+  --move-sm: 4px;
+  --move-md: 8px;
+  --move-lg: 16px;
+  --scale-enter: 0.98;
+  --stagger-step: 40ms;
 }
 
 /* ─── اجبار تم روی یک زیردرخت (برای پیش‌نمایش و تست) ───
@@ -198,11 +220,24 @@
   color: var(--c-text);
 }
 
-/* ─── کاهش حرکت: خاموشی کامل انیمیشن‌ها ─── */
+/* ─── کاهش حرکت (design.md §40.4) ───
+   ⚠️ همهٔ مدت‌ها صفر می‌شوند: حرکت بزرگ، Zoom، Stagger و جابه‌جایی حذف
+      می‌شود. اطلاعات وضعیت هرگز تنها با حرکت منتقل نمی‌شود، بنابراین صفر شدن
+      مدت، معنای رابط را از بین نمی‌برد. */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --t-fast: 0ms;
     --t-normal: 0ms;
     --t-slow: 0ms;
+    --t-feedback: 0ms;
+    --t-tooltip: 0ms;
+    --t-popover: 0ms;
+    --t-dialog: 0ms;
+    --t-row: 0ms;
+    --t-view: 0ms;
+    --move-sm: 0px;
+    --move-md: 0px;
+    --move-lg: 0px;
+    --stagger-step: 0ms;
   }
 }

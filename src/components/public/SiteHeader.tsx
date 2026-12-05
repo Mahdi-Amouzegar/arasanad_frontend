@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { Logo } from './Logo';
 import { SiteSidebar } from './SiteSidebar';
-import { Icon } from '@/components/ui/Icon';
 import { NotificationCenter } from '@/components/chat/NotificationCenter';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { registerBackDismiss } from '@/lib/android-back';
@@ -15,6 +14,21 @@ import { registerBackDismiss } from '@/lib/android-back';
  */
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  /**
+   * فاز ۱۲٫۶۲: برای انیمیشن خروج، دراور کمی پس از بسته‌شدن هم رندر می‌ماند
+   * (`data-state="closed"`). بدون این، عنصر همان لحظه از DOM حذف می‌شد و
+   * کاربر فقط «پرش» می‌دید.
+   */
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setVisible(true);
+      return undefined;
+    }
+    const timer = setTimeout(() => setVisible(false), 240);
+    return () => clearTimeout(timer);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -47,28 +61,41 @@ export function SiteHeader() {
         <div className="public-topbar__actions">
           <NotificationCenter />
           <ThemeToggle variant="compact" />
+          {/* فاز ۱۲٫۶۲: سه خط به ضربدر تبدیل می‌شود؛ حرکت با CSS و بدون آیکن دوم. */}
           <button
             type="button"
-            className="btn btn--ghost btn--icon"
-            aria-label="باز کردن منو"
+            className="hamburger"
+            data-open={open || undefined}
+            aria-label={open ? 'بستن منو' : 'باز کردن منو'}
             aria-expanded={open}
             aria-controls="public-drawer"
-            onClick={() => setOpen(true)}
+            onClick={() => setOpen((value) => !value)}
           >
-            <Icon name="menu" size={20} />
+            <span className="hamburger__line" />
+            <span className="hamburger__line" />
+            <span className="hamburger__line" />
           </button>
         </div>
       </header>
 
-      {open ? (
+      {visible ? (
         <>
           <button
             type="button"
             className="sidebar-backdrop"
+            data-state={open ? 'open' : 'closed'}
             aria-label="بستن منو"
+            tabIndex={-1}
             onClick={() => setOpen(false)}
           />
-          <div className="public-drawer" id="public-drawer" role="dialog" aria-label="منوی اصلی">
+          <div
+            className="public-drawer"
+            id="public-drawer"
+            role="dialog"
+            aria-label="منوی اصلی"
+            aria-hidden={open ? undefined : true}
+            data-state={open ? 'open' : 'closed'}
+          >
             <SiteSidebar onNavigate={() => setOpen(false)} />
           </div>
         </>

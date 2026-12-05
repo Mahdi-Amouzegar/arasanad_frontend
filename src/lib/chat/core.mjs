@@ -12,7 +12,7 @@ export const MAX_ATTACHMENTS = 10;
 export const PAGE_SIZE = 20;
 export const SEARCH_MIN_LENGTH = 2;
 
-/** فاصلههای Polling هوشمند (architecture.md §14.3). */
+/** فاصله‌های Polling هوشمند (architecture.md §14.3). */
 export const POLL_ACTIVE_MS = 60_000;
 export const POLL_IDLE_MS = 120_000;
 export const POLL_IDLE_AFTER_MS = 5 * 60_000;

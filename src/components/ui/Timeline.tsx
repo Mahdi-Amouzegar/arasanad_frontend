@@ -11,7 +11,7 @@ import { Tooltip } from './Tooltip';
  *    (`src/lib/order-workflow.ts`) وضعیت دامنه را به این ساختار تبدیل می‌کند.
  *
  * جهت نمایش از طریق `dir` قابل تنظیم است؛ پیش‌فرض، جهت سند (RTL) است.
- * تمام فاصلهها و رنگ‌ها از Design Tokenهای پروژه می‌آیند.
+ * تمام فاصله‌ها و رنگ‌ها از Design Tokenهای پروژه می‌آیند.
  */
 
 export type TimelineStepStatus =
