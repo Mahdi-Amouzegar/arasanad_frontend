@@ -101,6 +101,13 @@ for (const vp of VIEWPORTS.filter((v) => v.w === 1440 || v.w === 390)) {
   await page.setViewportSize({ width: vp.w, height: vp.h });
   await settle(page);
 
+  // تب «پرداخت سفارش جاری»: کارت دوم، نه شارژ کیف پول.
+  const orderCard = page.locator('.pay-card').nth(1);
+  if (await orderCard.count()) {
+    await orderCard.click();
+    await page.waitForTimeout(2200);
+  }
+
   const info = await page.evaluate(() => {
     const inputs = [...document.querySelectorAll('input')].map((i) => ({
       name: i.getAttribute('name'),
@@ -109,8 +116,8 @@ for (const vp of VIEWPORTS.filter((v) => v.w === 1440 || v.w === 390)) {
       inputMode: i.getAttribute('inputmode'),
       value: i.value,
     }));
-    const cash = document.querySelector('[data-pay-cash], input[name*="cash"]');
-    const wallet = document.querySelector('[data-pay-wallet], input[name*="wallet"]');
+    const cash = document.querySelector('#pay-cash');
+    const wallet = document.querySelector('#pay-wallet');
     return {
       hasCash: Boolean(cash),
       hasWallet: Boolean(wallet),
