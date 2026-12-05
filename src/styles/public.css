@@ -2997,3 +2997,62 @@ html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(n + 8
     animation: none;
   }
 }
+
+/* ═══════════════ فاز ۱۲٫۶۵-۱۴ — Mask/Clip، Text و Timeline Reveal ═══════════════ */
+
+/**
+ * ورود ماکت هیرو با Clip ملایم.
+ * ⚠️ این انیمیشن CSS خالص است و هیچ حالت مخفی اولیه‌ای ندارد؛ اگر JavaScript
+ *    اجرا نشود هم اجرا می‌شود و در پایان کاملاً دیده می‌شود. هیرو (LCP) هرگز
+ *    منتظر Observer نمی‌ماند.
+ */
+.hero-mock {
+  animation: hero-clip-in 620ms var(--ease-out, ease-out) both;
+}
+
+@keyframes hero-clip-in {
+  from {
+    clip-path: inset(0 0 14% 0 round var(--r-lg));
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--r-lg));
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Text Reveal: عنوان هر بخش پس از نمایش همان بخش، کوتاه بالا می‌آید. */
+html.has-reveal [data-reveal][data-revealed='true'] .section-head__title,
+html.has-reveal [data-reveal][data-revealed='true'] .section-head__sub {
+  animation: text-rise 420ms var(--ease-out, ease-out) both;
+}
+
+html.has-reveal [data-reveal][data-revealed='true'] .section-head__sub {
+  animation-delay: 70ms;
+}
+
+@keyframes text-rise {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* Timeline Reveal: نشانگر هر مرحله پس از ورود گروه، کمی باز می‌شود. */
+html.has-reveal [data-reveal='stagger'][data-revealed='true'] .steps-timeline__marker {
+  animation: marker-pop 380ms var(--ease-out, ease-out) both;
+}
+
+@keyframes marker-pop {
+  from { opacity: 0; transform: scale(0.82); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-mock,
+  html.has-reveal [data-reveal][data-revealed='true'] .section-head__title,
+  html.has-reveal [data-reveal][data-revealed='true'] .section-head__sub,
+  html.has-reveal [data-reveal='stagger'][data-revealed='true'] .steps-timeline__marker {
+    animation: none;
+  }
+}

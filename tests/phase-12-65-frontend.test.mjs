@@ -122,3 +122,22 @@ test('P1265-C09: صفحهٔ اصلی فقط بخش‌های زیر خط دید �
   assert.ok(heroIndex >= 0 && firstReveal > heroIndex, 'بخش هیرو با ورود تدریجی پنهان می‌شود');
   assert.ok(home.includes('data-reveal="stagger"'), 'گروه کارت‌ها استگر ندارد');
 });
+
+test('P1265-C10: Mask/Clip، Text و Timeline Reveal فقط transform/opacity و ایمن‌اند', () => {
+  const css = read('src/styles/public.css');
+
+  assert.ok(css.includes('@keyframes hero-clip-in'), 'ورود Clip هیرو تعریف نشده است');
+  assert.ok(css.includes('clip-path: inset(0 0 0 0'), 'حالت پایانی Clip صریح نیست');
+  assert.ok(css.includes('@keyframes text-rise'), 'Text Reveal تعریف نشده است');
+  assert.ok(css.includes('@keyframes marker-pop'), 'Timeline Reveal تعریف نشده است');
+
+  // ورود هیرو نباید به Observer وابسته باشد (CSS خالص).
+  assert.ok(/\.hero-mock \{[^}]*animation: hero-clip-in/.test(css),
+    'هیرو انیمیشن CSS خالص ندارد');
+
+  // همهٔ این افکت‌ها باید در reduced-motion خاموش شوند.
+  const reduced = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+  assert.ok(reduced.includes('.hero-mock'), 'هیرو در reduced-motion خاموش نمی‌شود');
+  assert.ok(reduced.includes('marker-pop') || reduced.includes('steps-timeline__marker'),
+    'Timeline در reduced-motion خاموش نمی‌شود');
+});
