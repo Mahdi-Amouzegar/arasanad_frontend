@@ -7,7 +7,7 @@
  * پرچم سرور دکمه‌ی بیاثر ندارد و پیام روشن نشان می‌دهد.
  */
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/account';
@@ -70,6 +70,14 @@ export function PaymentCenter() {
   const [projectId, setProjectId] = useState(initial.projectId ?? '');
   const [stage, setStage] = useState<'deposit' | 'final'>(initial.stage ?? 'deposit');
   const [topupAmount, setTopupAmount] = useState('100000');
+  // فاز ۱۲٫۵۶: مبلغ نقدی و کیف پول در تب «پرداخت سفارش جاری» قابل ویرایش‌اند.
+  const [cashAmount, setCashAmount] = useState('');
+  const [walletShare, setWalletShare] = useState('0');
+  const [payable, setPayable] = useState<{
+    stage: 'deposit' | 'final' | null;
+    remaining: number;
+    wallet: { available: number; reserved: number };
+  } | null>(null);
   const [intent, setIntent] = useState<PaymentIntent | null>(null);
   const [fileIds, setFileIds] = useState<string[]>([]);
   const [selectedReference, setSelectedReference] = useState<string | null>(null);
@@ -77,6 +85,7 @@ export function PaymentCenter() {
   const [refValue, setRefValue] = useState('');
   const [fmOpen, setFmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const nonceRef = useRef<string>('');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -116,6 +125,27 @@ export function PaymentCenter() {
     setError(null);
   }
 
+  /** مبلغ پیش‌فرض از سرور می‌آید؛ کاربر می‌تواند آن را کم یا زیاد کند. */
+  useEffect(() => {
+    if (purpose === 'wallet_topup' || !projectId) {
+      setPayable(null);
+      return undefined;
+    }
+    let alive = true;
+    void api.getPayable(projectId)
+      .then((data) => {
+        if (!alive) return;
+        setPayable(data);
+        setCashAmount(String(data.remaining));
+        setWalletShare('0');
+        if (data.stage) setStage(data.stage);
+      })
+      .catch(() => {
+        if (alive) setPayable(null);
+      });
+    return () => { alive = false; };
+  }, [api, purpose, projectId]);
+
   async function start(rail: 'manual' | 'online') {
     if (purpose !== 'wallet_topup' && !projectId) {
       setError('برای پرداخت سفارش، ابتدا سفارش را انتخاب کنید');
@@ -124,6 +154,30 @@ export function PaymentCenter() {
     setBusy(true);
     setError(null);
     try {
+      // ⚠️ فاز ۱۲٫۵۶: برای واریز دستیِ سفارش، همان مسیر پنجره‌های صفحهٔ سفارش
+      // استفاده می‌شود تا منطق کیف پول، رزرو، مازاد و اعتبارسنجی یکی باشد.
+      if (purpose !== 'wallet_topup' && rail === 'manual') {
+        const cash = Math.max(0, Math.floor(Number(cashAmount) || 0));
+        const wallet = Math.max(0, Math.floor(Number(walletShare) || 0));
+        const declared = await api.declarePayment(projectId, {
+          amount: cash,
+          walletAmount: wallet,
+          note: 'اعلام از صفحهٔ پرداخت',
+          fileIds,
+          clientNonce: nonceRef.current || (nonceRef.current = `pay-${Date.now().toString(36)}`),
+        });
+        setIntent(null);
+        showToast({
+          type: 'success',
+          title: 'اعلام پرداخت ثبت شد',
+          message: `مرجع: ${declared.paymentReference}`,
+        });
+        setCashAmount(String(payable?.remaining ?? ''));
+        setWalletShare('0');
+        setFileIds([]);
+        nonceRef.current = '';
+        return;
+      }
       const created = await api.createPaymentIntent({
         purpose,
         rail,
@@ -269,6 +323,25 @@ export function PaymentCenter() {
                     <option value="deposit">بیعانه</option>
                     <option value="final">تسویه نهایی</option>
                   </Select>
+
+                  {/* فاز ۱۲٫۵۶: مبلغ نقدی و سهم کیف پول، هر دو قابل ویرایش. */}
+                  {payable ? (
+                    <>
+                      <p className="prj-note">
+                        ماندهٔ قابل پرداخت این مرحله: <Money value={payable.remaining} />
+                        {' · '}
+                        کیف پول آزاد: <Money value={payable.wallet.available} />
+                      </p>
+                      <label htmlFor="pay-cash">مبلغ نقدی (تومان)</label>
+                      <AmountInput id="pay-cash" value={cashAmount} onChange={setCashAmount} />
+                      <label htmlFor="pay-wallet">پرداخت از کیف پول (تومان)</label>
+                      <AmountInput id="pay-wallet" value={walletShare} onChange={setWalletShare} />
+                      <p className="prj-note">
+                        پیش‌فرض کیف پول صفر است؛ فقط با انتخاب صریح شما استفاده می‌شود.
+                        سرور مبلغ و مازاد را نهایی اعتبارسنجی می‌کند.
+                      </p>
+                    </>
+                  ) : null}
                 </>
               )}
             </div>

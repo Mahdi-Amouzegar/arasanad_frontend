@@ -25,7 +25,7 @@ interface PanelPosition {
  *    چون ستون کنار `overflow-y: auto` دارد و هر عنصر absolute درونش
  *    بریده می‌شد (نیمی از منو زیر main پنهان می‌شد).
  */
-export function AccountMenu() {
+export function AccountMenu({ withName = false }: { withName?: boolean } = {}) {
   const { user, loading, signOut } = useAuth();
   const { showAlert, showToast } = useAlert();
 
@@ -185,6 +185,10 @@ export function AccountMenu() {
         onClick={() => setOpen((value) => !value)}
       >
         <Avatar name={user.displayName} src={user.avatarUrl} size="md" />
+        {/* فاز ۱۲٫۵۶: در پنل، نام کنار آواتار می‌ماند و همان منو باز می‌شود. */}
+        {withName ? (
+          <span className="topbar__identity-name">{user.displayName || `@${user.username}`}</span>
+        ) : null}
         <Icon name="chevronDown" size={14} className="account-menu__caret" />
       </button>
 

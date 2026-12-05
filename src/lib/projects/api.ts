@@ -345,7 +345,7 @@ export async function getPublicProject(id: string): Promise<PublicProject> {
 
 /* ─────────────────────────── Authenticated client ─────────────────────────── */
 
-/** فاز ۱۳: نمای گردش کار سرور — مبنای پنجرههای تقسیم وجه و انتقال دستی. */
+/** فاز ۱۳: نمای گردش کار سرور — مبنای پنجره‌های تقسیم وجه و انتقال دستی. */
 export interface ProjectWorkflowView {
   path: 'cash' | 'credit';
   steps: Array<{ id: string; status: string }>;

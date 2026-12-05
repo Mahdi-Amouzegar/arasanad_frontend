@@ -321,6 +321,25 @@ export interface FinanceApi {
   reportMyLedger(projectId: string): Promise<ReportLedger>;
   adminFinanceOverview(): Promise<FinanceOverview>;
   paymentConfig(): Promise<PaymentConfig>;
+  /** فاز ۱۲٫۵۶: مبلغ قابل پرداخت مرحلهٔ جاری، محاسبه‌شده در سرور. */
+  getPayable(projectId: string): Promise<{
+    projectId: string;
+    status: string;
+    stage: 'deposit' | 'final' | null;
+    remaining: number;
+    wallet: { available: number; reserved: number };
+  }>;
+  /** فاز ۱۲٫۵۶: اعلام پرداخت با همان قرارداد پنجره‌های صفحهٔ سفارش. */
+  declarePayment(
+    projectId: string,
+    input: {
+      amount: number;
+      walletAmount?: number;
+      note?: string;
+      fileIds?: string[];
+      clientNonce?: string;
+    },
+  ): Promise<{ paymentRequestId: string; paymentReference: string; walletSpend?: number }>;
   createPaymentIntent(input: {
     purpose: PaymentPurpose;
     rail: PaymentRail;
@@ -378,6 +397,15 @@ export function createFinanceApi(request: AuthedRequest): FinanceApi {
         purposes: Array.isArray(data.purposes) ? data.purposes : [],
         rails: Array.isArray(data.rails) ? data.rails : [],
       };
+    },
+    getPayable(projectId) {
+      return request(`/projects/${encodeURIComponent(projectId)}/payable`);
+    },
+    declarePayment(projectId, input) {
+      return request(`/projects/${encodeURIComponent(projectId)}/payment-requests`, {
+        method: 'POST',
+        body: input,
+      });
     },
     createPaymentIntent(input) {
       return request<PaymentIntent>('/payment-intents', {

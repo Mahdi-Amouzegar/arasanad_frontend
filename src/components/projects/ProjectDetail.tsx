@@ -123,7 +123,7 @@ export function ProjectDetail() {
   const [quoteRate, setQuoteRate] = useState('');
   const [quoteDeposit, setQuoteDeposit] = useState('');
   const [reason, setReason] = useState('');
-  /** فاز ۱۳: پنجرههای تقسیم وجه لغو و انتقال دستی مدیر. */
+  /** فاز ۱۳: پنجره‌های تقسیم وجه لغو و انتقال دستی مدیر. */
   const [cancelSplitOpen, setCancelSplitOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   /** پیش‌تنظیم «انتقال به اجرا بدون بیعانه» برای پنجرهٔ انتقال دستی. */

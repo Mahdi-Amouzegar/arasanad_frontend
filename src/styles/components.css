@@ -731,6 +731,14 @@ a.badge--link:focus-visible {
   background: var(--c-surface-sunken);
   color: var(--c-text);
 }
+/* فاز ۱۲٫۵۶: دکمهٔ بازشوی حساب داخل نوار پنل. */
+.topbar__identity .account-menu__trigger {
+  gap: var(--sp-2);
+  padding: 4px 8px;
+  border-radius: var(--r-md);
+  color: inherit;
+}
+
 .topbar__identity-name {
   max-width: 110px;
   overflow: hidden;

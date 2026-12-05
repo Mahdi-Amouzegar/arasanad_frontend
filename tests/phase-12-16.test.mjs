@@ -32,7 +32,7 @@ test('P1216-F2: لغو انتخابگر فایل، پنجرهها را نبست�
   assert.match(modal, /onPickerOpen=\{\(\) => \{ pickerOpenRef\.current = true; \}\}/);
 });
 
-test('P1216-F3: تمام پنجرههای پیوست فایل از سه تب کتابخانه استفاده می‌کنند', () => {
+test('P1216-F3: تمام پنجره‌های پیوست فایل از سه تب کتابخانه استفاده می‌کنند', () => {
   for (const path of [
     'src/components/projects/ProjectActionDialog.tsx',
     'src/components/projects/ApprovePaymentDialog.tsx',

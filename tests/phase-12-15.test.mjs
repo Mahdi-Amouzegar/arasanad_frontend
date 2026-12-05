@@ -64,8 +64,13 @@ test('P1215-04: دکمه تأیید در صفحه عملیات و هویت کا�
   const shell = read('src/components/layout/AppShell.tsx');
   assert.match(shell, /<TopbarIdentity \/>/);
   const identity = read('src/components/layout/TopbarIdentity.tsx');
-  assert.match(identity, /user\.displayName/);
-  assert.match(identity, /<Avatar/);
+  // فاز ۱۲٫۵۶: هویت هدر از `AccountMenu` مشترک استفاده می‌کند تا «خروج از حساب»
+  // هم در پنل در دسترس باشد؛ آواتار و نام همان‌جا رندر می‌شوند.
+  assert.match(identity, /<AccountMenu withName \/>/);
+  const menu = read('src/components/public/AccountMenu.tsx');
+  assert.match(menu, /user\.displayName/);
+  assert.match(menu, /<Avatar/);
+  assert.match(menu, /signOut\(\)/);
   const css = read('src/styles/components.css');
   assert.match(css, /\.topbar__identity \{[\s\S]*flex-direction: column/);
 });
