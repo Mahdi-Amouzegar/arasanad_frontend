@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function FaqPage() {
   return (
     <PublicLayout>
-      <section>
+      <section data-reveal>
         <SectionHeading
           eyebrow="راهنما"
           title="پرسش‌های متداول"
@@ -25,7 +25,7 @@ export default function FaqPage() {
             </Link>
           }
         />
-        <div className="faq-list faq-list--wide">
+        <div className="faq-list faq-list--wide" data-reveal="stagger">
           {FAQ.map((item) => (
             <details className="faq-item" key={item.question}>
               <summary>{item.question}</summary>
@@ -35,7 +35,7 @@ export default function FaqPage() {
         </div>
       </section>
 
-      <section className="section section--tight">
+      <section className="section section--tight" data-reveal>
         <div className="cta-band">
           <div>
             <h2>آماده‌اید شروع کنید؟</h2>

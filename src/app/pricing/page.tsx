@@ -25,7 +25,7 @@ const FACTORS = [
 export default function PricingPage() {
   return (
     <PublicLayout>
-      <section>
+      <section data-reveal>
         <SectionHeading
           eyebrow="قیمت‌گذاری شفاف"
           title="نرخ‌نامه"
@@ -44,17 +44,17 @@ export default function PricingPage() {
         </Card>
       </section>
 
-      <section className="section--tight">
+      <section className="section--tight" data-reveal>
         <PricingCalculator />
       </section>
 
-      <section>
+      <section data-reveal>
         <SectionHeading
           eyebrow="چه چیزی بر قیمت اثر دارد؟"
           title="عوامل مؤثر بر نرخ نهایی"
           description="نرخ پایه، نقطه‌ی شروع است. این عوامل می‌توانند مبلغ نهایی را تغییر دهند و همیشه پیش از تأیید به شما اعلام می‌شوند."
         />
-        <div className="values-grid">
+        <div className="values-grid" data-reveal="stagger">
           {FACTORS.map((factor) => (
             <div className="value-card" key={factor}>
               <span className="value-card__icon" aria-hidden="true">
@@ -66,9 +66,9 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section>
+      <section data-reveal>
         <SectionHeading eyebrow="پرسش‌های متداول" title="درباره‌ی قیمت و پرداخت" />
-        <div className="faq-list">
+        <div className="faq-list" data-reveal="stagger">
           {FAQ.slice(1, 4).map((item) => (
             <details className="faq-item" key={item.question}>
               <summary>{item.question}</summary>

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <PublicLayout>
-      <section>
+      <section data-reveal>
         <SectionHeading
           eyebrow="خدمات ما"
           title="دوازده خدمت، یک استاندارد تحویل"
@@ -27,7 +27,7 @@ export default function ServicesPage() {
           }
         />
 
-        <div className="service-detail-grid">
+        <div className="service-detail-grid" data-reveal="stagger">
           {SERVICE_GROUPS.map((group) => (
             <div className="service-detail" key={group.title}>
               <div className="service-detail__head">
@@ -61,13 +61,13 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="section section--alt">
+      <section className="section section--alt" data-reveal>
         <SectionHeading
           eyebrow="پس از درخواست"
           title="روند کار چگونه است؟"
           description="همه‌ی مراحل از پنل کاربری قابل پیگیری است."
         />
-        <ol className="steps-timeline">
+        <ol className="steps-timeline" data-reveal="stagger">
           {STEPS.map((step, index) => (
             <li className="steps-timeline__item" key={step.title}>
               <span className="steps-timeline__marker" aria-hidden="true">
@@ -85,7 +85,7 @@ export default function ServicesPage() {
         </ol>
       </section>
 
-      <section className="section section--tight">
+      <section className="section section--tight" data-reveal>
         <div className="cta-band">
           <div>
             <h2>نرخ هر خدمت را ببینید</h2>

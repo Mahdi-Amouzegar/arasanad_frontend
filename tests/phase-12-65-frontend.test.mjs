@@ -135,9 +135,64 @@ test('P1265-C10: Mask/Clip، Text و Timeline Reveal فقط transform/opacity و
   assert.ok(/\.hero-mock \{[^}]*animation: hero-clip-in/.test(css),
     'هیرو انیمیشن CSS خالص ندارد');
 
-  // همهٔ این افکت‌ها باید در reduced-motion خاموش شوند.
-  const reduced = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
-  assert.ok(reduced.includes('.hero-mock'), 'هیرو در reduced-motion خاموش نمی‌شود');
+  // همهٔ این افکت‌ها باید در یکی از بلوک‌های reduced-motion خاموش شوند.
+  const reducedBlocks = css.split('@media (prefers-reduced-motion: reduce)').slice(1).join('\n');
+  assert.ok(reducedBlocks.includes('.hero-mock'), 'هیرو در reduced-motion خاموش نمی‌شود');
+  const reduced = reducedBlocks;
   assert.ok(reduced.includes('marker-pop') || reduced.includes('steps-timeline__marker'),
     'Timeline در reduced-motion خاموش نمی‌شود');
+});
+
+test('P1265-C11: همهٔ صفحات عمومی محتوایی از الگوی ورود مشترک استفاده می‌کنند', () => {
+  // صفحات محتوایی که باید Section ورودی داشته باشند.
+  const contentPages = [
+    'src/app/about/page.tsx',
+    'src/app/faq/page.tsx',
+    'src/app/portfolio/page.tsx',
+    'src/app/pricing/page.tsx',
+    'src/app/services/page.tsx',
+    'src/app/privacy/page.tsx',
+    'src/app/terms/page.tsx',
+    'src/app/revision-policy/page.tsx',
+    'src/app/projects/page.tsx',
+    'src/app/profile/page.tsx',
+    'src/components/public/ContactContent.tsx',
+  ];
+  for (const file of contentPages) {
+    const source = read(file);
+    assert.ok(source.includes('data-reveal'), `${file}: هیچ Section ورودی ندارد`);
+  }
+
+  // صفحاتی که ورود سریع به فرم مهم‌تر است، عمداً بدون انیمیشن می‌مانند.
+  for (const file of ['src/app/login/page.tsx', 'src/app/calculator/page.tsx', 'src/app/start/page.tsx']) {
+    const source = read(file);
+    assert.ok(!source.includes('data-reveal'), `${file}: نباید ورود فرم را به انیمیشن گره بزند`);
+  }
+
+  // تنوع الگو: فقط یک نوع افکت روی همه اعمال نشود.
+  const all = contentPages.map(read).join('\n');
+  assert.ok(all.includes('data-reveal="stagger"'), 'الگوی استگر استفاده نشده است');
+  assert.ok(all.includes('data-reveal="clip"') || all.includes('data-reveal="left"'),
+    'هیچ الگوی افقی/کلیپی به کار نرفته است');
+});
+
+test('P1265-C12: تنظیمات مدیر هر دو بخش مفقود را دارد و کلید خام نشان نمی‌دهد', () => {
+  const source = read('src/components/admin/AdminPanels.tsx');
+
+  // بخش فرمت خروجی
+  assert.ok(source.includes('فرمت پیش‌فرض خروجی سفارش'), 'کارت فرمت خروجی وجود ندارد');
+  assert.ok(source.includes("onChange('order.defaultOutputFormat'"), 'فرمت خروجی ذخیره نمی‌شود');
+
+  // بخش Demo/Live
+  assert.ok(source.includes('نمایش سفارش‌ها در صفحهٔ اصلی'), 'کارت نمایش هیرو وجود ندارد');
+  assert.ok(source.includes("onChange('site.heroMode', 'demo'"), 'حالت نمایشی قابل انتخاب نیست');
+  assert.ok(source.includes("onChange('site.heroMode', 'live'"), 'حالت واقعی قابل انتخاب نیست');
+  assert.ok(source.includes("onChange('site.heroDemoPaused'"), 'توقف موتور نمایشی قابل تنظیم نیست');
+
+  // کلیدهای خام نباید در کارت عمومی رندر شوند.
+  assert.ok(source.includes('DEDICATED_SETTING_KEYS'), 'کلیدهای اختصاصی از کارت عمومی جدا نشده‌اند');
+  assert.ok(source.includes('!DEDICATED_SETTING_KEYS.has(key)'), 'فیلتر کارت عمومی اعمال نمی‌شود');
+
+  // هشدار حریم خصوصی در حالت واقعی
+  assert.ok(source.includes('نام مشتری'), 'هشدار حریم خصوصی حالت واقعی وجود ندارد');
 });

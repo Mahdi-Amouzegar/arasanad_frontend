@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <PublicLayout>
-      <section>
+      <section data-reveal>
         <SectionHeading
           eyebrow="حریم خصوصی"
           title="اطلاعات شما چگونه نگهداری می‌شود"

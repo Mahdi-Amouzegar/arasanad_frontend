@@ -12,14 +12,14 @@ export function ContactContent() {
 
   return (
     <PublicLayout>
-      <section>
+      <section data-reveal>
         <SectionHeading
           eyebrow="ارتباط با ما"
           title="در دسترس هستیم"
           description="برای برآورد قیمت، ارسال فایل یا هر پرسشی، از هر کدام از این راه‌ها که راحت‌تر است پیام بدهید."
         />
 
-        <div className="channels-grid">
+        <div className="channels-grid" data-reveal="stagger">
           {contact.channels.map((channel) => (
             <a
               key={channel.key}
@@ -40,15 +40,15 @@ export function ContactContent() {
         {contact.address ? <p className="channel-card__value">{contact.address}</p> : null}
       </section>
 
-      <section className="section--tight">
-        <div className="about-grid">
+      <section className="section--tight" data-reveal>
+        <div className="about-grid" data-reveal="stagger">
           <div>
             <SectionHeading
               eyebrow="ساعات پاسخگویی"
               title={contact.hours}
               description="پیام‌های تلگرام معمولاً سریع‌ترین راه پاسخ هستند. برای سفارش‌های فوری، تماس تلفنی را انتخاب کنید."
             />
-            <ul className="benefits">
+            <ul className="benefits" data-reveal="stagger">
               <li className="benefit">
                 <span className="benefit__icon" aria-hidden="true">
                   <Icon name="message" size={16} />

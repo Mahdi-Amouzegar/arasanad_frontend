@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function RevisionPolicyPage() {
   return (
     <PublicLayout>
-      <section>
+      <section data-reveal>
         <SectionHeading
           eyebrow="پس از تحویل"
           title="سیاست اصلاح"

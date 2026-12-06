@@ -10,6 +10,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/account';
+import { useSiteConfig } from '@/lib/site-config';
 import { useAlert } from '@/components/ui/AlertProvider';
 import { Button } from '@/components/ui/Button';
 import { ShowMoreButton, useVisibleSlice } from '@/components/ui/ShowMore';
@@ -628,7 +629,124 @@ const SETTING_LABELS: Record<string, string> = {
   'bank.cardNumber': 'شماره کارت',
   'bank.sheba': 'شماره شبا',
   noticeText: 'پیام عمومی',
+  'order.defaultOutputFormat': 'فرمت پیش‌فرض خروجی',
+  'site.heroMode': 'حالت نمایش سفارش‌ها در صفحهٔ اصلی',
+  'site.heroDemoPaused': 'توقف موتور نمایشی صفحهٔ اصلی',
 };
+
+/**
+ * فاز ۱۲٫۶۵-۲: کلیدهایی که کارت عمومی «اطلاعات سایت» نباید به‌صورت Input خام
+ * نشان دهد؛ کنترل اختصاصی و اعتبارسنجی‌شدهٔ آن‌ها پایین‌تر رندر می‌شود.
+ */
+const DEDICATED_SETTING_KEYS = new Set(['site.heroMode', 'site.heroDemoPaused', 'order.defaultOutputFormat']);
+
+/**
+ * فاز ۱۲٫۶۵-۲ — کنترل‌های اختصاصی تنظیمات نمایش.
+ *
+ * ⚠️ علت وجود این کامپوننت: کارت عمومی «اطلاعات سایت» هر کلید `site.*` را
+ *    به‌صورت Input خام رندر می‌کرد، پس `site.heroMode` فقط یک جعبهٔ متنی با
+ *    کلید لاتین بود و `order.defaultOutputFormat` (چون با `site.` شروع نمی‌شود)
+ *    هیچ‌جا نمایش داده نمی‌شد. هر دو اکنون کنترل معنادار و اعتبارسنجی‌شده دارند.
+ */
+function DisplaySettings({
+  settings,
+  loading,
+  onChange,
+}: {
+  settings: SiteSettings;
+  loading: boolean;
+  onChange: (key: string, value: string) => void;
+}) {
+  const config = useSiteConfig('');
+  const formats = config.order.allowedOutputFormats;
+  const currentFormat = settings['order.defaultOutputFormat'] ?? '';
+  const mode = settings['site.heroMode'] === 'live' ? 'live' : 'demo';
+  const paused = settings['site.heroDemoPaused'] === '1';
+
+  return (
+    <>
+      <Card>
+        <CardHeader title="فرمت پیش‌فرض خروجی سفارش" />
+        <CardBody>
+          <p className="prj-note">
+            این مقدار فقط روی سفارش‌های تازه اثر دارد و سفارش‌های قبلی را بازنویسی
+            نمی‌کند. فهرست گزینه‌ها از مرجع مرکزی بک‌اند خوانده می‌شود و در فرانت
+            هاردکد نیست.
+          </p>
+          {loading ? (
+            <Skeleton height={44} />
+          ) : formats.length === 0 ? (
+            <p className="prj-note">فهرست فرمت‌های مجاز در دسترس نیست؛ بعداً دوباره تلاش کنید.</p>
+          ) : (
+            <Field label="فرمت پیش‌فرض">
+              <Select
+                value={currentFormat || formats[0]}
+                onChange={(event) => onChange('order.defaultOutputFormat', event.target.value)}
+              >
+                {formats.map((format) => (
+                  <option key={format} value={format}>{format}</option>
+                ))}
+              </Select>
+            </Field>
+          )}
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="نمایش سفارش‌ها در صفحهٔ اصلی" />
+        <CardBody>
+          <p className="prj-note">
+            بخش هیروی صفحهٔ اصلی می‌تواند سفارش‌های نمایشی یا حداکثر پنج سفارش واقعی
+            اخیر را نشان دهد. پیش‌فرض «نمایشی» است تا هیچ دادهٔ واقعی بدون فعال‌سازی
+            صریح شما در صفحهٔ عمومی دیده نشود.
+          </p>
+          {loading ? (
+            <Skeleton height={44} />
+          ) : (
+            <>
+              <span className="field__label" id="hero-mode-label">حالت نمایش</span>
+              <div className="calc-toggle" role="group" aria-labelledby="hero-mode-label">
+                <button
+                  type="button"
+                  aria-pressed={mode === 'demo'}
+                  onClick={() => onChange('site.heroMode', 'demo')}
+                >
+                  نمایشی (Demo)
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mode === 'live'}
+                  onClick={() => onChange('site.heroMode', 'live')}
+                >
+                  واقعی (Live)
+                </button>
+              </div>
+              <p className="prj-note">
+                در حالت واقعی فقط نوع خدمت، تعداد صفحه، تاریخ تحویل و وضعیت نمایش داده
+                می‌شود؛ نام مشتری، شناسه، کد سفارش، توضیحات و فایل‌ها هرگز منتشر نمی‌شوند.
+              </p>
+
+              <label className="adm-check">
+                <input
+                  type="checkbox"
+                  checked={paused}
+                  onChange={(event) => onChange('site.heroDemoPaused', event.target.checked ? '1' : '0')}
+                />
+                <span>توقف موتور نمایشی (وقتی حالت «نمایشی» فعال است)</span>
+              </label>
+              <p className="prj-note">
+                حالت فعلی: <strong>{mode === 'live' ? 'واقعی' : 'نمایشی'}</strong>
+                {mode === 'demo' ? (paused ? ' — متوقف' : ' — در حال اجرا') : ' — موتور نمایشی خاموش است'}
+                {' · '}
+                <Link href="/" target="_blank" rel="noreferrer">مشاهدهٔ صفحهٔ اصلی</Link>
+              </p>
+            </>
+          )}
+        </CardBody>
+      </Card>
+    </>
+  );
+}
 
 export function AdminSettings() {
   const api = useAdminApi();
@@ -695,7 +813,7 @@ export function AdminSettings() {
             ) : (
               <div className="adm-form-grid">
                 {Object.keys(settings)
-                  .filter((key) => key.startsWith('site.'))
+                  .filter((key) => key.startsWith('site.') && !DEDICATED_SETTING_KEYS.has(key))
                   .map((key) => (
                     <Field key={key} label={SETTING_LABELS[key] ?? key}>
                       {key === 'site.description' ? (
@@ -769,6 +887,11 @@ export function AdminSettings() {
             </p>
           </CardBody>
         </Card>
+        <DisplaySettings
+          settings={settings}
+          loading={loading}
+          onChange={(key, value) => setSettings((prev) => ({ ...prev, [key]: value }))}
+        />
         <div>
           <Button type="submit" variant="primary" disabled={busy || loading}>
             ذخیره تنظیمات

@@ -24,8 +24,8 @@ const VALUES: Array<{ title: string; icon: IconName }> = [
 export default function AboutPage() {
   return (
     <PublicLayout>
-      <section>
-        <div className="about-grid">
+      <section data-reveal="left">
+        <div className="about-grid" data-reveal="stagger">
           <div>
             <SectionHeading
               eyebrow="درباره ما"
@@ -51,7 +51,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="section--tight">
+      <section className="section--tight" data-reveal>
         <div className="stats-band">
           {STATS.map((stat) => (
             <div className="stat-block" key={stat.label}>
@@ -62,8 +62,8 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section>
-        <div className="about-grid">
+      <section data-reveal="right">
+        <div className="about-grid" data-reveal="stagger">
           <div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -89,9 +89,9 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section>
+      <section data-reveal>
         <SectionHeading eyebrow="ارزش‌های ما" title="به چه چیزی پایبندیم" align="center" />
-        <div className="values-grid">
+        <div className="values-grid" data-reveal="stagger">
           {VALUES.map((value) => (
             <div className="value-card" key={value.title}>
               <span className="value-card__icon" aria-hidden="true">
@@ -103,7 +103,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="section--tight">
+      <section data-reveal className="section--tight">
         <div className="cta-band">
           <div>
             <h2>آماده‌اید سند خود را بسپارید؟</h2>

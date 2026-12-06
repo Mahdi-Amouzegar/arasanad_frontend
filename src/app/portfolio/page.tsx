@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function PortfolioPage() {
   return (
     <PublicLayout>
-      <section>
+      <section data-reveal>
         <SectionHeading
           eyebrow="نمونه‌کارها"
           title="گوشه‌ای از کارهایی که آماده کرده‌ایم"
@@ -29,7 +29,7 @@ export default function PortfolioPage() {
         <PortfolioAdminPanel />
       </section>
 
-      <section className="section--tight">
+      <section className="section--tight" data-reveal="clip">
         <div className="cta-band">
           <div>
             <h2>سند شما هم می‌تواند این‌طور باشد</h2>

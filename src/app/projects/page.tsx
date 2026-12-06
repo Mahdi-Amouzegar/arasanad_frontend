@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function PublicProjectsPage() {
   return (
     <PublicLayout>
-      <section>
+      <section data-reveal>
         <SectionHeading
           eyebrow="سفارش‌ها"
           title="مروری بر سفارش‌های در جریان"

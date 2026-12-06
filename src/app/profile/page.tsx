@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function ProfilePage() {
   return (
     <PublicLayout>
-      <section>
+      <section data-reveal>
         <SectionHeading
           eyebrow="حساب کاربری"
           title="پروفایل من"

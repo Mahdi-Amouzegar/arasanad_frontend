@@ -3056,3 +3056,45 @@ html.has-reveal [data-reveal='stagger'][data-revealed='true'] .steps-timeline__m
     animation: none;
   }
 }
+
+/* ─── فاز ۱۲٫۶۵-۳: تنوع الگوی ورود بر اساس نوع محتوا ─── */
+
+/* حرکت افقی ملایم برای بخش‌های دوستونه (متن/تصویر). */
+html.has-reveal [data-reveal='left'] {
+  /* ۱۰px داخل padding-inline والد می‌ماند؛ پس سرریز افقی نمی‌سازد. */
+  transform: translate3d(10px, 0, 0);
+}
+
+html.has-reveal [data-reveal='right'] {
+  transform: translate3d(-10px, 0, 0);
+}
+
+/* آشکارشدن تصویری با Clip برای گالری‌ها و بخش‌های بصری. */
+html.has-reveal [data-reveal='clip'] {
+  transform: none;
+  clip-path: inset(0 0 6% 0);
+  transition:
+    opacity var(--t-slow) var(--ease-out),
+    clip-path var(--t-slow) var(--ease-out);
+}
+
+html.has-reveal [data-reveal='clip'][data-revealed='true'] {
+  clip-path: inset(0 0 0 0);
+}
+
+/* عنوان‌های مستقل: فقط محو شدن، بدون جابه‌جایی. */
+html.has-reveal [data-reveal='text'] {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.has-reveal [data-reveal='left'],
+  html.has-reveal [data-reveal='right'],
+  html.has-reveal [data-reveal='clip'],
+  html.has-reveal [data-reveal='text'] {
+    transform: none;
+    clip-path: none;
+    opacity: 1;
+    transition: none;
+  }
+}
