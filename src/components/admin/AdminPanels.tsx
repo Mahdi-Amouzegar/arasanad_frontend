@@ -663,6 +663,19 @@ function DisplaySettings({
   const mode = settings['site.heroMode'] === 'live' ? 'live' : 'demo';
   const paused = settings['site.heroDemoPaused'] === '1';
 
+  /**
+   * ⚠️ فاز ۱۲٫۶۵-۲: مقدار نمایش‌داده‌شده در Select اگر در تنظیمات خالی باشد،
+   *    «گزینهٔ اول» است؛ ولی state خالی می‌ماند و هنگام ذخیره، رشتهٔ خالی به
+   *    سرور می‌رفت و کل ذخیره با ۴۰۰ رد می‌شد. اکنون همان مقدار نمایش‌داده‌شده
+   *    در state هم نوشته می‌شود تا آنچه می‌بینید همان باشد که ذخیره می‌شود.
+   */
+  useEffect(() => {
+    if (loading) return;
+    if (currentFormat) return;
+    const first = formats[0];
+    if (first) onChange('order.defaultOutputFormat', first);
+  }, [loading, currentFormat, formats, onChange]);
+
   return (
     <>
       <Card>

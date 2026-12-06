@@ -1,0 +1,284 @@
+{
+ "routes": [
+  {
+   "name": "home",
+   "path": "/",
+   "before": {
+    "total": 7,
+    "revealed": 0,
+    "stillHidden": 7,
+    "overflowX": 0,
+    "armed": true
+   },
+   "after": {
+    "total": 7,
+    "revealed": 7,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   }
+  },
+  {
+   "name": "about",
+   "path": "/about/",
+   "before": {
+    "total": 8,
+    "revealed": 3,
+    "stillHidden": 5,
+    "overflowX": 0,
+    "armed": true
+   },
+   "after": {
+    "total": 8,
+    "revealed": 8,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   }
+  },
+  {
+   "name": "services",
+   "path": "/services/",
+   "before": {
+    "total": 5,
+    "revealed": 2,
+    "stillHidden": 3,
+    "overflowX": 0,
+    "armed": true
+   },
+   "after": {
+    "total": 5,
+    "revealed": 5,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   }
+  },
+  {
+   "name": "pricing",
+   "path": "/pricing/",
+   "before": {
+    "total": 6,
+    "revealed": 2,
+    "stillHidden": 4,
+    "overflowX": 0,
+    "armed": true
+   },
+   "after": {
+    "total": 6,
+    "revealed": 6,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   }
+  },
+  {
+   "name": "portfolio",
+   "path": "/portfolio/",
+   "before": {
+    "total": 2,
+    "revealed": 1,
+    "stillHidden": 1,
+    "overflowX": 0,
+    "armed": true
+   },
+   "after": {
+    "total": 2,
+    "revealed": 2,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   }
+  },
+  {
+   "name": "contact",
+   "path": "/contact/",
+   "before": {
+    "total": 5,
+    "revealed": 4,
+    "stillHidden": 1,
+    "overflowX": 0,
+    "armed": true
+   },
+   "after": {
+    "total": 5,
+    "revealed": 5,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   }
+  },
+  {
+   "name": "faq",
+   "path": "/faq/",
+   "before": {
+    "total": 3,
+    "revealed": 3,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   },
+   "after": {
+    "total": 3,
+    "revealed": 3,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   }
+  },
+  {
+   "name": "terms",
+   "path": "/terms/",
+   "before": {
+    "total": 1,
+    "revealed": 1,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   },
+   "after": {
+    "total": 1,
+    "revealed": 1,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   }
+  },
+  {
+   "name": "privacy",
+   "path": "/privacy/",
+   "before": {
+    "total": 1,
+    "revealed": 1,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   },
+   "after": {
+    "total": 1,
+    "revealed": 1,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   }
+  },
+  {
+   "name": "revision-policy",
+   "path": "/revision-policy/",
+   "before": {
+    "total": 1,
+    "revealed": 1,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   },
+   "after": {
+    "total": 1,
+    "revealed": 1,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   }
+  },
+  {
+   "name": "projects",
+   "path": "/projects/",
+   "before": {
+    "total": 1,
+    "revealed": 1,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   },
+   "after": {
+    "total": 1,
+    "revealed": 1,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   }
+  },
+  {
+   "name": "profile",
+   "path": "/profile/",
+   "before": {
+    "total": 1,
+    "revealed": 1,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   },
+   "after": {
+    "total": 1,
+    "revealed": 1,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": true
+   }
+  },
+  {
+   "name": "calculator",
+   "path": "/calculator/",
+   "before": {
+    "total": 0,
+    "revealed": 0,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": false
+   },
+   "after": {
+    "total": 0,
+    "revealed": 0,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": false
+   }
+  },
+  {
+   "name": "login",
+   "path": "/login/",
+   "before": {
+    "total": 0,
+    "revealed": 0,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": false
+   },
+   "after": {
+    "total": 0,
+    "revealed": 0,
+    "stillHidden": 0,
+    "overflowX": 0,
+    "armed": false
+   }
+  }
+ ],
+ "anchor": {
+  "found": true,
+  "inViewport": true,
+  "revealed": "true",
+  "opacity": "1",
+  "aboveRevealed": true
+ },
+ "once": {
+  "first": {
+   "revealed": "true",
+   "opacity": "1"
+  },
+  "second": {
+   "revealed": "true",
+   "opacity": "1"
+  },
+  "total": 8
+ },
+ "reducedMotion": {
+  "total": 6,
+  "hidden": 0,
+  "media": true
+ },
+ "noJs": {
+  "armed": false,
+  "revealAttributes": 5,
+  "hiddenByOpacity": 0
+ }
+}
