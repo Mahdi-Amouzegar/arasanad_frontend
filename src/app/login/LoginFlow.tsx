@@ -160,7 +160,7 @@ export function LoginFlow() {
   }, [phase, loginId, signIn, showToast, router, stopAll]);
 
   // ⚠️ این حالت در HTML استاتیک هم رندر می‌شود (loading روی سرور true است).
-  //    نسخه‌ی قبل «شما وارد شدهاید…» چاپ می‌کرد و پیش از hydration ادعای
+  //    نسخه‌ی قبل «شما وارد شده‌اید…» چاپ می‌کرد و پیش از hydration ادعای
   //    نادرستی درباره‌ی وضعیت کاربر داشت؛ حالا فقط اسکلت خنثی است.
   if (loading || user) {
     return (

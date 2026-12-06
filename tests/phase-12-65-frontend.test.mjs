@@ -202,3 +202,17 @@ test('P1265-C12: تنظیمات مدیر هر دو بخش مفقود را دار
   // هشدار حریم خصوصی در حالت واقعی
   assert.ok(source.includes('نام مشتری'), 'هشدار حریم خصوصی حالت واقعی وجود ندارد');
 });
+
+test('P1265-C13: صفحات مدیریت گارد سطح‌صفحه دارند و برای مشتری محتوا رندر نمی‌شود', () => {
+  const page = read('src/app/admin/[[...slug]]/page.tsx');
+  assert.ok(page.includes("import { AdminGuard }"), 'گارد وارد نشده است');
+  assert.ok(page.includes('<AdminGuard>'), 'پوستهٔ مدیریت در گارد پیچیده نشده است');
+  // همهٔ صفحات از shell عبور می‌کنند
+  assert.ok((page.match(/return shell\(/g) ?? []).length >= 8, 'برخی صفحات از پوستهٔ گاردشده عبور نمی‌کنند');
+
+  const guard = read('src/components/admin/AdminGuard.tsx');
+  assert.ok(guard.includes("router.replace('/login/')"), 'کاربر مهمان به ورود هدایت نمی‌شود');
+  assert.ok(guard.includes("user.role !== 'admin'"), 'نقش غیرمدیر بررسی نمی‌شود');
+  assert.ok(guard.includes('این بخش فقط برای مدیر سامانه است'), 'پیام عدم دسترسی وجود ندارد');
+  assert.ok(guard.includes('{children}'), 'مسیر مجاز مدیر بسته شده است');
+});

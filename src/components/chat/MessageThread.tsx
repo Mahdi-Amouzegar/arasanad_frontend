@@ -339,7 +339,7 @@ export function MessageThread() {
               <span>
                 {projectLabel ?? (activePeer?.role === 'admin' ? 'مدیر سامانه' : 'مخاطب')}
                 {blockStatus?.blockedByMe ? ' · مخاطب مسدود است' : ''}
-                {blockStatus?.blockedByPeer ? ' · شما مسدود شدهاید' : ''}
+                {blockStatus?.blockedByPeer ? ' · شما مسدود شده‌اید' : ''}
               </span>
             </div>
             {/* فاز ۱۲٫۳۸ — منوی بلاک مخاطب فقط از طرف کاربر جاری */}

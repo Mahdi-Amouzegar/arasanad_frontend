@@ -164,7 +164,7 @@ export function ProjectNewForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  /** فاز ۱۲٫۹-ط: تمام ایرادها یکجا بالای دکمه‌ی ثبت نمایش داده می‌شوند. */
+  /** فاز ۱۲٫۹-ط: تمام ایرادها یک‌جا بالای دکمه‌ی ثبت نمایش داده می‌شوند. */
   const [submitIssues, setSubmitIssues] = useState<Array<{ key: string; message: string }>>([]);
 
   /** فاز ۱۲٫۲۴-C: کلیک روی هشدار، کادر مربوط را نشانه می‌رود. */

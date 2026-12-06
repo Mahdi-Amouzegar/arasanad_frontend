@@ -14,7 +14,7 @@ const detail = read('components/projects/ProjectDetail.tsx');
 const dialog = read('components/projects/ManualTransitionDialog.tsx');
 const css = read('styles/activities.css');
 
-test('P1253-S01: کارت مدیریت وضعیت سه اقدام را یکجا ارائه می‌کند', () => {
+test('P1253-S01: کارت مدیریت وضعیت سه اقدام را یک‌جا ارائه می‌کند', () => {
   assert.match(manager, /مدیریت وضعیت سفارش/);
   assert.match(manager, /تغییر وضعیت/);
   assert.match(manager, /انتقال به اجرا بدون دریافت بیعانه/);

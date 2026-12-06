@@ -5,6 +5,7 @@ import { PanelPlaceholder } from '@/components/layout/PanelPlaceholder';
 import { ProjectList } from '@/components/projects/ProjectList';
 import { ProjectDetail } from '@/components/projects/ProjectDetail';
 import { AdminRatingsPanel } from '@/components/admin/AdminRatingsPanel';
+import { AdminGuard } from '@/components/admin/AdminGuard';
 import { AdminChat } from '@/components/admin/AdminChat';
 import { AdminFiles } from '@/components/admin/AdminFiles';
 import { ProjectOperations } from '@/components/activities/ProjectOperations';
@@ -54,10 +55,16 @@ export default async function AdminPage({ params }: { params: Promise<{ slug?: s
   const info = infoFor(ADMIN_PAGES, href);
   const mobile = (ADMIN_GROUPS[0]?.items ?? []).slice(0, 5);
 
+  /**
+   * فاز ۱۲٫۶۵-۲: همهٔ صفحات مدیریت از این پوسته عبور می‌کنند، پس گارد دسترسی
+   * یک‌جا و بدون تکرار در هر صفحه اعمال می‌شود.
+   */
   const shell = (title: string, actions: React.ReactNode, content: React.ReactNode, activeHref = href) => (
-    <AppShell groups={ADMIN_GROUPS} activeHref={activeHref} title={title} mobileItems={mobile} actions={actions}>
-      {content}
-    </AppShell>
+    <AdminGuard>
+      <AppShell groups={ADMIN_GROUPS} activeHref={activeHref} title={title} mobileItems={mobile} actions={actions}>
+        {content}
+      </AppShell>
+    </AdminGuard>
   );
 
   // فاز ۱۲: داشبورد واقعی با اعداد D1.

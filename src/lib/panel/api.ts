@@ -200,7 +200,7 @@ export function createPanelApi(request: AuthedRequest) {
 
 
     /**
-     * فهرست فایل‌های مجاز سفارش‌دهنده. فیلتر و شمارندهها از سرور می‌آیند تا برچسبها
+     * فهرست فایل‌های مجاز سفارش‌دهنده. فیلتر و شمارندهها از سرور می‌آیند تا برچسب‌ها
      * و دسترسی‌ها در کلاینت حدس زده نشوند.
      */
     async files(scope: FileFilterId = 'all'): Promise<CustomerFilesView> {
