@@ -96,13 +96,18 @@ test('P1265-C07: ورود تدریجی، یک‌باره و ایمن در برا
     'Anchor و Back/Forward مدیریت نمی‌شوند');
   assert.ok(reveal.includes('requestAnimationFrame(revealUpTo)'),
     'ورود مستقیم به بخش میانی بی‌درنگ رسیدگی نمی‌شود');
-  assert.ok(reveal.includes('has-reveal'), 'حالت مخفی بدون نگهبان فعال می‌شود');
-  assert.ok(reveal.includes('2500'), 'بازگردانی اضطراری در نبود باندل وجود ندارد');
+  assert.ok(reveal.includes("classList.add('reveal-armed')"),
+    'حالت مخفی بدون مسلح‌سازی فعال می‌شود');
+  assert.ok(!reveal.includes('2500'),
+    'هنوز به تایمر بازگردانی تکیه می‌کند؛ مدل مسلح‌سازی نباید تایمر داشته باشد');
+  assert.ok(reveal.includes("addEventListener('scroll'"),
+    'نگهبان عبور از دید برای پرش نوار Scroll وجود ندارد');
   assert.ok(reveal.includes('prefers-reduced-motion'), 'کاهش حرکت رعایت نمی‌شود');
 
   const css = read('src/styles/public.css');
-  assert.ok(css.includes('html.has-reveal [data-reveal]'),
-    'حالت اولیه فقط با کلاس نگهبان اعمال نمی‌شود');
+  assert.ok(css.includes('html.reveal-armed [data-reveal]'),
+    'حالت اولیه فقط با کلاس مسلح‌سازی اعمال نمی‌شود');
+  assert.ok(!css.includes('html.has-reveal'), 'کلاس قدیمی نگهبان باقی مانده است');
   assert.ok(css.includes("[data-revealed='true']"), 'وضعیت نمایش در CSS تعریف نشده است');
   assert.ok(/@media \(prefers-reduced-motion: reduce\)[\s\S]{0,400}data-reveal/.test(css),
     'کاهش حرکت برای ورود تدریجی تعریف نشده است');
@@ -111,7 +116,8 @@ test('P1265-C07: ورود تدریجی، یک‌باره و ایمن در برا
 test('P1265-C08: پوستهٔ عمومی هر دو قطعه را سوار می‌کند', () => {
   const layout = read('src/components/public/PublicLayout.tsx');
   assert.ok(layout.includes('<ScrollReveal />'), 'رفتار ورود سوار نشده است');
-  assert.ok(layout.includes('REVEAL_INIT_SCRIPT'), 'اسکریپت پیش از رنگ‌آمیزی تزریق نمی‌شود');
+  assert.ok(!layout.includes('REVEAL_INIT_SCRIPT'),
+    'اسکریپت پیش از رنگ‌آمیزی دیگر لازم نیست و نباید برگردد');
 });
 
 test('P1265-C09: صفحهٔ اصلی فقط بخش‌های زیر خط دید را علامت‌گذاری می‌کند', () => {

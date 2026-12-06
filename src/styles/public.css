@@ -2884,7 +2884,7 @@
  *
  * ⚠️ فقط `opacity` و `transform` انیمیت می‌شوند (نه layout properties).
  */
-html.has-reveal [data-reveal] {
+html.reveal-armed [data-reveal] {
   opacity: 0;
   transform: translate3d(0, 18px, 0);
   transition:
@@ -2892,13 +2892,13 @@ html.has-reveal [data-reveal] {
     transform var(--t-slow) var(--ease-out);
 }
 
-html.has-reveal [data-reveal][data-revealed='true'] {
+html.reveal-armed [data-reveal][data-revealed='true'] {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
 
 /* کارت‌های استگر: فرزندان یک گروه با فاصلهٔ کوتاه وارد می‌شوند. */
-html.has-reveal [data-reveal='stagger'] > * {
+html.reveal-armed [data-reveal='stagger'] > * {
   opacity: 0;
   transform: translate3d(0, 14px, 0);
   transition:
@@ -2906,24 +2906,24 @@ html.has-reveal [data-reveal='stagger'] > * {
     transform var(--t-slow) var(--ease-out);
 }
 
-html.has-reveal [data-reveal='stagger'][data-revealed='true'] > * {
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > * {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
 
-html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(1) { transition-delay: 0ms; }
-html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(2) { transition-delay: 70ms; }
-html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(3) { transition-delay: 140ms; }
-html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(4) { transition-delay: 210ms; }
-html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(5) { transition-delay: 280ms; }
-html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(6) { transition-delay: 350ms; }
-html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(7) { transition-delay: 420ms; }
-html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(n + 8) { transition-delay: 490ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(1) { transition-delay: 0ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(2) { transition-delay: 70ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(3) { transition-delay: 140ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(4) { transition-delay: 210ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(5) { transition-delay: 280ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(6) { transition-delay: 350ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(7) { transition-delay: 420ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(n + 8) { transition-delay: 490ms; }
 
 /* با کاهش حرکت، هیچ‌چیز پنهان یا متحرک نمی‌شود. */
 @media (prefers-reduced-motion: reduce) {
-  html.has-reveal [data-reveal],
-  html.has-reveal [data-reveal='stagger'] > * {
+  html.reveal-armed [data-reveal],
+  html.reveal-armed [data-reveal='stagger'] > * {
     opacity: 1;
     transform: none;
     transition: none;
@@ -3024,12 +3024,12 @@ html.has-reveal [data-reveal='stagger'][data-revealed='true'] > :nth-child(n + 8
 }
 
 /* Text Reveal: عنوان هر بخش پس از نمایش همان بخش، کوتاه بالا می‌آید. */
-html.has-reveal [data-reveal][data-revealed='true'] .section-head__title,
-html.has-reveal [data-reveal][data-revealed='true'] .section-head__sub {
+html.reveal-armed [data-reveal][data-revealed='true'] .section-head__title,
+html.reveal-armed [data-reveal][data-revealed='true'] .section-head__sub {
   animation: text-rise 420ms var(--ease-out, ease-out) both;
 }
 
-html.has-reveal [data-reveal][data-revealed='true'] .section-head__sub {
+html.reveal-armed [data-reveal][data-revealed='true'] .section-head__sub {
   animation-delay: 70ms;
 }
 
@@ -3039,7 +3039,7 @@ html.has-reveal [data-reveal][data-revealed='true'] .section-head__sub {
 }
 
 /* Timeline Reveal: نشانگر هر مرحله پس از ورود گروه، کمی باز می‌شود. */
-html.has-reveal [data-reveal='stagger'][data-revealed='true'] .steps-timeline__marker {
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] .steps-timeline__marker {
   animation: marker-pop 380ms var(--ease-out, ease-out) both;
 }
 
@@ -3050,9 +3050,9 @@ html.has-reveal [data-reveal='stagger'][data-revealed='true'] .steps-timeline__m
 
 @media (prefers-reduced-motion: reduce) {
   .hero-mock,
-  html.has-reveal [data-reveal][data-revealed='true'] .section-head__title,
-  html.has-reveal [data-reveal][data-revealed='true'] .section-head__sub,
-  html.has-reveal [data-reveal='stagger'][data-revealed='true'] .steps-timeline__marker {
+  html.reveal-armed [data-reveal][data-revealed='true'] .section-head__title,
+  html.reveal-armed [data-reveal][data-revealed='true'] .section-head__sub,
+  html.reveal-armed [data-reveal='stagger'][data-revealed='true'] .steps-timeline__marker {
     animation: none;
   }
 }
@@ -3060,17 +3060,17 @@ html.has-reveal [data-reveal='stagger'][data-revealed='true'] .steps-timeline__m
 /* ─── فاز ۱۲٫۶۵-۳: تنوع الگوی ورود بر اساس نوع محتوا ─── */
 
 /* حرکت افقی ملایم برای بخش‌های دوستونه (متن/تصویر). */
-html.has-reveal [data-reveal='left'] {
+html.reveal-armed [data-reveal='left'] {
   /* ۱۰px داخل padding-inline والد می‌ماند؛ پس سرریز افقی نمی‌سازد. */
   transform: translate3d(10px, 0, 0);
 }
 
-html.has-reveal [data-reveal='right'] {
+html.reveal-armed [data-reveal='right'] {
   transform: translate3d(-10px, 0, 0);
 }
 
 /* آشکارشدن تصویری با Clip برای گالری‌ها و بخش‌های بصری. */
-html.has-reveal [data-reveal='clip'] {
+html.reveal-armed [data-reveal='clip'] {
   transform: none;
   clip-path: inset(0 0 6% 0);
   transition:
@@ -3078,20 +3078,20 @@ html.has-reveal [data-reveal='clip'] {
     clip-path var(--t-slow) var(--ease-out);
 }
 
-html.has-reveal [data-reveal='clip'][data-revealed='true'] {
+html.reveal-armed [data-reveal='clip'][data-revealed='true'] {
   clip-path: inset(0 0 0 0);
 }
 
 /* عنوان‌های مستقل: فقط محو شدن، بدون جابه‌جایی. */
-html.has-reveal [data-reveal='text'] {
+html.reveal-armed [data-reveal='text'] {
   transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html.has-reveal [data-reveal='left'],
-  html.has-reveal [data-reveal='right'],
-  html.has-reveal [data-reveal='clip'],
-  html.has-reveal [data-reveal='text'] {
+  html.reveal-armed [data-reveal='left'],
+  html.reveal-armed [data-reveal='right'],
+  html.reveal-armed [data-reveal='clip'],
+  html.reveal-armed [data-reveal='text'] {
     transform: none;
     clip-path: none;
     opacity: 1;

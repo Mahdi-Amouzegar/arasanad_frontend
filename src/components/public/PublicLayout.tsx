@@ -3,7 +3,7 @@ import { SiteSidebar } from './SiteSidebar';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { PublicBottomNav } from './PublicBottomNav';
-import { ScrollReveal, REVEAL_INIT_SCRIPT } from './ScrollReveal';
+import { ScrollReveal } from './ScrollReveal';
 
 /**
  * پوسته‌ی صفحات عمومی.
@@ -16,12 +16,12 @@ import { ScrollReveal, REVEAL_INIT_SCRIPT } from './ScrollReveal';
  *    ناوبری را دارد و تکرار آن باعث شلوغی می‌شد.
  *
  * فاز ۱۲٫۶۵: `ScrollReveal` فقط رفتار ورود بخش‌ها را مدیریت می‌کند و هیچ
- * عنصری در DOM اضافه نمی‌کند.
+ * عنصری در DOM اضافه نمی‌کند. حالت مخفی CSS تا لحظهٔ مسلح‌سازی توسط همان
+ * کامپوننت اعمال نمی‌شود؛ پس بدون JavaScript هیچ محتوایی پنهان نیست.
  */
 export function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="public-shell">
-      <script dangerouslySetInnerHTML={{ __html: REVEAL_INIT_SCRIPT }} />
       <ScrollReveal />
       <aside className="public-side">
         <SiteSidebar />
