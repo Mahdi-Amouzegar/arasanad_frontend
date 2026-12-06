@@ -35,3 +35,8 @@ Thumbs.db
 !.vscode/extensions.json
 *.swp
 *.local
+
+# خروجی‌های موقت ابزارهای UAT
+*.err
+services-probe.json
+admin-settings.json
