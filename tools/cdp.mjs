@@ -44,10 +44,19 @@ export async function connect(port, options = {}) {
     ws.addEventListener('error', () => { clearTimeout(timer); reject(new Error('ws error')); }, { once: true });
   });
 
+  const listeners = new Map();
+
   ws.addEventListener('message', (event) => {
     let msg;
     try { msg = JSON.parse(event.data); } catch { return; }
-    if (!msg.id) return; // رویداد
+    if (!msg.id) {
+      /* رویدادهای CDP (مثل Page.fileChooserOpened) */
+      const handlers = listeners.get(msg.method);
+      if (handlers) for (const handler of [...handlers]) {
+        try { handler(msg.params); } catch { /* شنونده نباید اتصال را بشکند */ }
+      }
+      return;
+    }
     const entry = pending.get(msg.id);
     if (!entry) return;
     pending.delete(msg.id);
@@ -146,6 +155,12 @@ export async function connect(port, options = {}) {
     port,
     target: chosen,
     send,
+    on(method, handler) {
+      if (!listeners.has(method)) listeners.set(method, new Set());
+      const set = listeners.get(method);
+      set.add(handler);
+      return () => set.delete(handler);
+    },
     evaluate,
     navigate,
     screenshot,

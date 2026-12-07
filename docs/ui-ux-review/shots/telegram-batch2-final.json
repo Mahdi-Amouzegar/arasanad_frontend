@@ -1,0 +1,27 @@
+{
+  "label": "phase-12.66-batch2-telegram-uat-final",
+  "at": "2026-12-07T20:07:22.951Z",
+  "ready": "complete",
+  "checks": {
+    "autoStartWithoutOrderButton": true,
+    "distinctHashNames": true,
+    "legacyBeforeNamesPreserved": true,
+    "pdfAndWordAttached": true,
+    "invalidFormatRejected": true,
+    "finalCountStayedSix": true,
+    "mainMenuButtonPresent": true,
+    "noOrderCreatedText": true
+  },
+  "info": {
+    "centerTail": " ارسال و ثبت سفارش» را بزنید.\n22:17\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n\n23:16\n فایل دریافت شد؛ پیشنویس سفارش بهطور خودکار آغاز شد، بدون نیاز به زدن «ثبت سفارش».\n 1 فایل در پیشنویس:\n1. photo_DAgADbQADPQQ.jpg\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:16\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 2 فایل در پیشنویس:\n1. photo_DAgADbQADPQQ.jpg\n2. photo_DAgADbQADPQQ.jpg\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:16\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n\n23:26\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 3 فایل در پیشنویس:\n1. photo_DAgADbQADPQQ.jpg\n2. photo_DAgADbQADPQQ.jpg\n3. photo_d17ed4f8d1cf3266.jpg\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:27\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 4 فایل در پیشنویس:\n1. photo_DAgADbQADPQQ.jpg\n2. photo_DAgADbQADPQQ.jpg\n3. photo_d17ed4f8d1cf3266.jpg\n4. photo_1593c7b107bddbc9.jpg\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:27\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\npdf\nuat-doc.pdf\n193 B\ndocx\nuat-doc.docx\n43 B\n\n23:28\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 5 فایل در پیشنویس:\n1. photo_DAgADbQADPQQ.jpg\n2. photo_DAgADbQADPQQ.jpg\n3. photo_d17ed4f8d1cf3266.jpg\n4. photo_1593c7b107bddbc9.jpg\n5. uat-doc.pdf\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:28\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 6 فایل در پیشنویس:\n1. photo_DAgADbQADPQQ.jpg\n2. photo_DAgADbQADPQQ.jpg\n3. photo_d17ed4f8d1cf3266.jpg\n4. photo_1593c7b107bddbc9.jpg\n5. uat-doc.pdf\n6. uat-doc.docx\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:28\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\ntxt\nuat-invalid.txt\n43 B\n\n23:28\nفرمت فایل مجاز نیست. فرمتهای مجاز: zip، pdf، doc، docx، xls، xlsx، ppt، pptx، jpg، jpeg، png، rar\n23:28\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n\n23:29\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 6 فایل در پیشنویس:\n1. photo_DAgADbQADPQQ.jpg\n2. photo_DAgADbQADPQQ.jpg\n3. photo_d17ed4f8d1cf3266.jpg\n4. photo_1593c7b107bddbc9.jpg\n5. uat-doc.pdf\n6. uat-doc.docx\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:29\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n\n\n\n\nMessage\n\n\n\n\n\n\n\n\n\n",
+    "buttons": [
+      "پایان ارسال و ثبت سفارش",
+      "حذف آخرین فایل",
+      "منوی اصلی",
+      "پایان ارسال و ثبت سفارش",
+      "حذف آخرین فایل",
+      "منوی اصلی"
+    ],
+    "visibility": "visible"
+  }
+}

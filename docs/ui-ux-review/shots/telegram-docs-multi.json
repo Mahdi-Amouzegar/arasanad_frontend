@@ -1,0 +1,30 @@
+{
+  "label": "docs-multi",
+  "mode": "document",
+  "files": [
+    "uat-doc.pdf",
+    "uat-doc.docx"
+  ],
+  "ready": "complete",
+  "chooserMode": "selectMultiple",
+  "preview": {
+    "open": true,
+    "title": "Send 2 Files",
+    "text": "\nSend 2 Files\n\npdf\nuat-doc.pdf\n193 B\n\ndocx\nuat-doc.docx\n43 B\n\n\n\n\nAdd a caption...\n",
+    "x": 687,
+    "y": 465
+  },
+  "info": {
+    "centerTail": "ید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:16\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 2 فایل در پیشنویس:\n1. photo_DAgADbQADPQQ.jpg\n2. photo_DAgADbQADPQQ.jpg\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:16\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n\n23:26\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 3 فایل در پیشنویس:\n1. photo_DAgADbQADPQQ.jpg\n2. photo_DAgADbQADPQQ.jpg\n3. photo_d17ed4f8d1cf3266.jpg\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:27\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 4 فایل در پیشنویس:\n1. photo_DAgADbQADPQQ.jpg\n2. photo_DAgADbQADPQQ.jpg\n3. photo_d17ed4f8d1cf3266.jpg\n4. photo_1593c7b107bddbc9.jpg\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:27\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\npdf\nuat-doc.pdf\n0 B / 193 B\ndocx\nuat-doc.docx\n0 B / 43 B\n\n23:28\n\n\n\n\nMessage\n\n\n\n\n\n\n\n\n\n",
+    "buttons": [
+      "پایان ارسال و ثبت سفارش",
+      "حذف آخرین فایل",
+      "منوی اصلی",
+      "پایان ارسال و ثبت سفارش",
+      "حذف آخرین فایل",
+      "منوی اصلی"
+    ]
+  },
+  "shot": "E:/programming-projects/React/arasanad/arasanad_frontend/docs/ui-ux-review/shots/telegram_docs-multi_after.png",
+  "at": "2026-12-07T19:58:12.047Z"
+}

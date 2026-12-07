@@ -1,0 +1,26 @@
+{
+  "label": "admin-guard-regression-12.66-b2",
+  "at": "2026-12-07T20:06:04.414Z",
+  "loads": [
+    {
+      "attempt": 1,
+      "ready": "complete",
+      "url": "/admin/",
+      "visibility": "visible",
+      "guard": true,
+      "networkError": false,
+      "adminLeak": [],
+      "head": "این بخش فقط برای مدیر سامانه است.\n\nشما با حساب فرامرز آموزگار وارد شده‌اید.\n\nبازگشت به پنل من"
+    },
+    {
+      "attempt": 2,
+      "ready": "complete",
+      "url": "/admin/",
+      "visibility": "visible",
+      "guard": true,
+      "networkError": false,
+      "adminLeak": [],
+      "head": "این بخش فقط برای مدیر سامانه است.\n\nشما با حساب فرامرز آموزگار وارد شده‌اید.\n\nبازگشت به پنل من"
+    }
+  ]
+}

@@ -167,3 +167,36 @@ Section دیده شود» — که با ۳۲۰ms مدت و ۱۸px حرکت، پ�
 **محدودیت:** این شواهد UAT مرورگری خودکار با نشست واقعیاند، نه UAT انسانی
 مالک؛ tests خودکار (`P1266-B01/B02`, `P1266-C01..C05`) جداگانه در گزارش
 `docs/64` بکند ثبت شدند.
+
+---
+
+## ۸. بستهٔ ۲ فاز ۱۲٫۶۶ — UAT واقعی فایل تلگرام (۷ دسامبر ۲۰۲۶)
+
+**روش:** Chrome مشتری روی CDP `9224`، نشست واقعی Telegram Web با
+`@ArasanadBot`، پیش از هر گام `Page.bringToFront` + `waitReady`
+(readyState/visibility/ضربان rAF) + انتظار عنصر هدف + رهگیری
+`Page.fileChooserOpened`. گامها کاملاً ترتیبی و بدون Build/تست همزمان اجرا
+شدند؛ مجوز مالک برای پیامها و فایلهای آزمایشی از پیش معتبر بود. ابزارها:
+`tools/phase-12-66-telegram-uat-step.mjs` و شنوندهٔ رویداد تازه در
+`tools/cdp.mjs`. نتیجهٔ ماشینی تلفیقی: `telegram-batch2-final.json`
+(۸/۸ بررسی true) و تصویر `telegram_batch2_final_after.png`.
+
+| گام | فایلهای آزمایشی | نتیجه | شواهد |
+|---|---|---|---|
+| عکس مستقیم (پیش از اصلاح) | `uat-photo-a.png` | آغاز خودکار پیشنویس بدون «ثبت سفارش»، ۱ ضمیمه | `telegram-photo-direct.json` |
+| آلبوم دو عکس (پیش از اصلاح) | `uat-photo-a/b`, سپس `c/d` | آلبوم به **یک** Batch اضافه شد، ولی نامها تکراری (`photo_AgACAgQA.jpg`, `photo_DAgADbQADPQQ.jpg`) | `telegram-album-2photos.json`, `telegram-album-distinct.json` |
+| آلبوم تازه روی Worker اصلاحنشده | `uat-photo-e/f` | آغاز خودکار تازه (انقضای TTL)؛ نامها همچنان تکراری → کشف علت در D1 | `telegram-album-after-fix.json`, `telegram_album-after-fix_after.png` |
+| آلبوم تازه روی نسخهٔ نهایی | `uat-photo-g/h` | **دو نام متفاوت** `photo_d17ed4f8d1cf3266.jpg` / `photo_1593c7b107bddbc9.jpg` در کنار نامهای قدیمی = قبل/بعد در یک پیام | `telegram-album-hash-after.json`, `telegram_album-hash-after_after.png` |
+| چند فایل سند | `uat-doc.pdf`, `uat-doc.docx` | هر دو به **همان پیشنویس** اضافه شدند (۶ فایل)، نامهای واقعی حفظ شد، Batch تازهای ساخته نشد | `telegram-docs-multi.json`, `telegram_docs-multi_after.png` |
+| فرمت نامجاز | `uat-invalid.txt` | «فرمت فایل مجاز نیست» + فهرست فرمتها؛ تعداد ضمائم ۶ ماند، کیبورد پیشنویس حفظ شد | `telegram-invalid-format.json`, `telegram_invalid-format_after.png` |
+| ارسال مجدد همان فایل | `uat-photo-g.png` | پاسخ ربات آمد ولی تعداد همچنان **۶**؛ صفر ضمیمهٔ تکراری و صفر سفارش | `telegram-duplicate-resend.json`, `telegram_duplicate-resend_after.png` |
+| رگرسیون `/admin/` | نشست مشتری، دو بار پیاپی | محافظ «فقط برای مدیر سامانه» در همان بار نخست؛ بدون «شبکه قطع است» و بدون افشای کارت مدیریتی | `admin-guard-b2.json`, `admin_guard_b2_after.png` |
+
+**یافتهٔ فنی:** `file_id` عکسهای Telegram هم پیشوند و هم پسوند مشترک دارد؛
+بخش یکتا در میانه است. نام نمایشی اکنون از هش قطعی کل `file_id` ساخته
+میشود (نگهبان `P1266-T14` در بکند). ردیفهای قدیمی پیشنویس عمداً بازنویسی
+نشدند و همان نامهای تکراری را نگه داشتند تا تاریخچه دستنخورده بماند.
+
+**محدودیت:** اینها UAT مرورگری با نشست واقعی مشتریاند، نه UAT انسانی مالک؛
+ثبت سفارش تازه عمداً انجام نشد تا الزام «عدم ایجاد سفارش ناخواسته» حفظ شود.
+شواهد عددی D1 Production و تستها در `docs/65` بکند ثبت شدند.

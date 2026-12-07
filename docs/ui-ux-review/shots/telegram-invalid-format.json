@@ -1,0 +1,29 @@
+{
+  "label": "invalid-format",
+  "mode": "document",
+  "files": [
+    "uat-invalid.txt"
+  ],
+  "ready": "complete",
+  "chooserMode": "selectMultiple",
+  "preview": {
+    "open": true,
+    "title": "Send File",
+    "text": "\nSend File\n\ntxt\nuat-invalid.txt\n43 B\n\n\n\n\nAdd a caption...\n",
+    "x": 687,
+    "y": 437
+  },
+  "info": {
+    "centerTail": "ی حفظ شدند.\n 4 فایل در پیشنویس:\n1. photo_DAgADbQADPQQ.jpg\n2. photo_DAgADbQADPQQ.jpg\n3. photo_d17ed4f8d1cf3266.jpg\n4. photo_1593c7b107bddbc9.jpg\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:27\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\npdf\nuat-doc.pdf\n193 B\ndocx\nuat-doc.docx\n43 B\n\n23:28\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 5 فایل در پیشنویس:\n1. photo_DAgADbQADPQQ.jpg\n2. photo_DAgADbQADPQQ.jpg\n3. photo_d17ed4f8d1cf3266.jpg\n4. photo_1593c7b107bddbc9.jpg\n5. uat-doc.pdf\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:28\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 6 فایل در پیشنویس:\n1. photo_DAgADbQADPQQ.jpg\n2. photo_DAgADbQADPQQ.jpg\n3. photo_d17ed4f8d1cf3266.jpg\n4. photo_1593c7b107bddbc9.jpg\n5. uat-doc.pdf\n6. uat-doc.docx\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n23:28\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\ntxt\nuat-invalid.txt\n0 B / 43 B\n\n23:28\n\n\n\n\nMessage\n\n\n\n\n\n\n\n\n\n",
+    "buttons": [
+      "پایان ارسال و ثبت سفارش",
+      "حذف آخرین فایل",
+      "منوی اصلی",
+      "پایان ارسال و ثبت سفارش",
+      "حذف آخرین فایل",
+      "منوی اصلی"
+    ]
+  },
+  "shot": "E:/programming-projects/React/arasanad/arasanad_frontend/docs/ui-ux-review/shots/telegram_invalid-format_after.png",
+  "at": "2026-12-07T19:58:51.186Z"
+}

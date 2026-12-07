@@ -1,0 +1,30 @@
+{
+  "label": "album-after-fix",
+  "mode": "photo",
+  "files": [
+    "uat-photo-e.png",
+    "uat-photo-f.png"
+  ],
+  "ready": "complete",
+  "chooserMode": "selectMultiple",
+  "preview": {
+    "open": true,
+    "title": "Send 2 Photos",
+    "text": "\nSend 2 Photos\n\n\n\n\nAdd a caption...\n",
+    "x": 687,
+    "y": 487
+  },
+  "info": {
+    "centerTail": "خابهای قبلی حفظ شدند.\n 1 فایل در پیشنویس:\n1. photo_AgACAgQA.jpg\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n21:52\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 2 فایل در پیشنویس:\n1. photo_AgACAgQA.jpg\n2. photo_AgACAgQA.jpg\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n21:52\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n\n22:17\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 3 فایل در پیشنویس:\n1. photo_AgACAgQA.jpg\n2. photo_AgACAgQA.jpg\n3. photo_DAgADbQADPQQ.jpg\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n22:17\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n فایل به پیشنویس فعال اضافه شد؛ ضمیمهها و انتخابهای قبلی حفظ شدند.\n 4 فایل در پیشنویس:\n1. photo_AgACAgQA.jpg\n2. photo_AgACAgQA.jpg\n3. photo_DAgADbQADPQQ.jpg\n4. photo_DAgADbQADPQQ.jpg\nمیتوانید فایلهای بیشتری بفرستید یا «پایان ارسال و ثبت سفارش» را بزنید.\n22:17\n پایان ارسال و ثبت سفارش\n حذف آخرین فایل\n منوی اصلی\n\n23:16\n\n\n\n\nMessage\n\n\n\n\n\n\n\n\n\n",
+    "buttons": [
+      "پایان ارسال و ثبت سفارش",
+      "حذف آخرین فایل",
+      "منوی اصلی",
+      "پایان ارسال و ثبت سفارش",
+      "حذف آخرین فایل",
+      "منوی اصلی"
+    ]
+  },
+  "shot": "E:/programming-projects/React/arasanad/arasanad_frontend/docs/ui-ux-review/shots/telegram_album-after-fix_after.png",
+  "at": "2026-12-07T19:46:36.285Z"
+}
