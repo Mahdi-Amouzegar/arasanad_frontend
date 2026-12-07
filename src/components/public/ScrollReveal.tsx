@@ -23,6 +23,13 @@
 
 import { useEffect } from 'react';
 
+/**
+ * نسبت آستانهٔ شروع انیمیشن: Section وقتی وارد می‌شود که لبهٔ بالایش از این
+ * نسبت ارتفاع دید گذشته باشد (۰٫۷۸ ⇒ حدود ۷۸٪). عدد بزرگ‌تر = انتظار بیشتر و
+ * دید بهتر از حرکت؛ عدد کوچک‌تر = شروع زودتر و از دست رفتن بخشی از انیمیشن.
+ */
+const TRIGGER_RATIO = 0.78;
+
 declare global {
   interface Window {
     __arasanadRevealReady?: boolean;
@@ -52,7 +59,7 @@ export function ScrollReveal() {
     for (const element of items) {
       const rect = element.getBoundingClientRect();
       // داخل دید یا بالاتر از آن ⇒ بدون انیمیشن و پیش از مسلح‌سازی.
-      if (rect.top < viewport * 0.94) reveal(element);
+      if (rect.top < viewport * TRIGGER_RATIO) reveal(element);
       else pending.push(element);
     }
 
@@ -67,7 +74,14 @@ export function ScrollReveal() {
           reveal(entry.target as HTMLElement);
           observer?.unobserve(entry.target);
         }
-      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.12 })
+      /**
+       * فاز ۱۲٫۶۵-۳ (اصلاح تجربه): پیش‌تر `threshold: 0.12` بود و انیمیشن با
+       * ورود کسری کوچک از یک Section بلند شروع می‌شد؛ در نتیجه کاربر بخش عمدهٔ
+       * حرکت را از دست می‌داد. اکنون Trigger بر پایهٔ «موقعیت لبهٔ بالا» است:
+       * Section باید تا ~۷۸٪ ارتفاع دید پایین آمده باشد. برای Sectionهای
+       * بسیار بلند هم این معیار کار می‌کند، چون به ارتفاع خودِ عنصر وابسته نیست.
+       */
+      }, { rootMargin: `0px 0px -${Math.round((1 - TRIGGER_RATIO) * 100)}% 0px`, threshold: 0 })
       : null;
     pending.forEach((element) => observer?.observe(element));
 
@@ -89,7 +103,7 @@ export function ScrollReveal() {
         if (!element) continue;
         if (element.dataset.revealed === 'true') { pending.splice(index, 1); continue; }
         const rect = element.getBoundingClientRect();
-        if (rect.top < (window.innerHeight || 0) * 0.94) {
+        if (rect.top < (window.innerHeight || 0) * TRIGGER_RATIO) {
           reveal(element);
           observer?.unobserve(element);
           pending.splice(index, 1);

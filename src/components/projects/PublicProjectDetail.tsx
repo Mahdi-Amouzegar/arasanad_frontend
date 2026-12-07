@@ -17,7 +17,7 @@ import { errorText, formatHours, formatProjectCodeSafe } from './ui-utils';
  *
  * ⚠️ تنها همان فیلدهای مجاز `publicProjectFields` خوانده و رندر می‌شوند.
  *    فایل‌ها، لینک‌ها، یادداشت‌ها، مبالغ، شناسه/نام سفارش‌دهنده و نیازمندی‌های ویژه
- *    از طریق API خصوصی قابل دسترساند و هرگز وارد این کامپوننت نمی‌شوند.
+ *    از طریق API خصوصی قابل دسترس‌اند و هرگز وارد این کامپوننت نمی‌شوند.
  */
 export function PublicProjectDetail() {
   const [project, setProject] = useState<PublicProject | null>(null);

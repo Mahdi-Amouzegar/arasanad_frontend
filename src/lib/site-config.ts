@@ -43,6 +43,7 @@ interface SiteConfigResponse {
   adminTelegram: string | null;
   botUsername?: string | null;
   order?: Partial<SiteOrderConfig>;
+  maintenance?: { enabled?: boolean; message?: string | null };
   defaultDesignPresetId?: string | null;
   contact?: Partial<SiteContact>;
 }
@@ -53,6 +54,8 @@ export interface SiteConfig {
   order: SiteOrderConfig;
   defaultDesignPresetId: string;
   contact: SiteContact;
+  /** فاز ۱۲٫۶۵-۵٫۴: وضعیت نگهداری از تنظیمات مدیر. */
+  maintenance: { enabled: boolean; message: string | null };
 }
 
 const FALLBACK_ICONS: Record<string, IconName> = {
@@ -129,6 +132,12 @@ function parseConfig(data: SiteConfigResponse): SiteConfig {
     },
     defaultDesignPresetId: typeof data.defaultDesignPresetId === 'string' ? data.defaultDesignPresetId : '',
     contact: parseContact(data.contact),
+    maintenance: {
+      enabled: data.maintenance?.enabled === true,
+      message: typeof data.maintenance?.message === 'string' && data.maintenance.message.trim()
+        ? data.maintenance.message.trim()
+        : null,
+    },
   };
 }
 
@@ -174,6 +183,7 @@ export function useSiteConfig(adminFallback: string): SiteConfig {
     order: initial?.order ?? { defaultOutputFormat: '', allowedOutputFormats: [] },
     defaultDesignPresetId: initial?.defaultDesignPresetId ?? '',
     contact: initial?.contact ?? FALLBACK_CONTACT,
+    maintenance: initial?.maintenance ?? { enabled: false, message: null },
   });
 
   useEffect(() => {

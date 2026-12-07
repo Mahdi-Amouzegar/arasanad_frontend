@@ -4,6 +4,7 @@ import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
 import { PublicBottomNav } from './PublicBottomNav';
 import { ScrollReveal } from './ScrollReveal';
+import { MaintenanceGate } from './MaintenanceGate';
 
 /**
  * پوسته‌ی صفحات عمومی.
@@ -29,7 +30,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
       <div className="public-main">
         <SiteHeader />
-        <main id="main">{children}</main>
+        <main id="main"><MaintenanceGate>{children}</MaintenanceGate></main>
         <SiteFooter />
       </div>
 

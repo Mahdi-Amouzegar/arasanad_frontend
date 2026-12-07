@@ -2884,12 +2884,24 @@
  *
  * ⚠️ فقط `opacity` و `transform` انیمیت می‌شوند (نه layout properties).
  */
+/**
+ * فاز ۱۲٫۶۵-۳ (اصلاح تجربه): مدت و فاصلهٔ حرکت بزرگ‌تر شد تا کاربر واقعاً
+ * فرصت دیدن انیمیشن را داشته باشد. پیش‌تر ۳۲۰ms با ۱۸px بود و در عمل پیش از
+ * رسیدن چشم کاربر تمام می‌شد.
+ */
+:root {
+  --reveal-dur: 560ms;
+  --reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --reveal-shift: 22px;
+  --reveal-step: 90ms;
+}
+
 html.reveal-armed [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
+  transform: translate3d(0, var(--reveal-shift), 0);
   transition:
-    opacity var(--t-slow) var(--ease-out),
-    transform var(--t-slow) var(--ease-out);
+    opacity var(--reveal-dur) var(--reveal-ease),
+    transform var(--reveal-dur) var(--reveal-ease);
 }
 
 html.reveal-armed [data-reveal][data-revealed='true'] {
@@ -2900,10 +2912,10 @@ html.reveal-armed [data-reveal][data-revealed='true'] {
 /* کارت‌های استگر: فرزندان یک گروه با فاصلهٔ کوتاه وارد می‌شوند. */
 html.reveal-armed [data-reveal='stagger'] > * {
   opacity: 0;
-  transform: translate3d(0, 14px, 0);
+  transform: translate3d(0, var(--reveal-shift), 0);
   transition:
-    opacity var(--t-slow) var(--ease-out),
-    transform var(--t-slow) var(--ease-out);
+    opacity var(--reveal-dur) var(--reveal-ease),
+    transform var(--reveal-dur) var(--reveal-ease);
 }
 
 html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > * {
@@ -2912,13 +2924,13 @@ html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > * {
 }
 
 html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(1) { transition-delay: 0ms; }
-html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(2) { transition-delay: 70ms; }
-html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(3) { transition-delay: 140ms; }
-html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(4) { transition-delay: 210ms; }
-html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(5) { transition-delay: 280ms; }
-html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(6) { transition-delay: 350ms; }
-html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(7) { transition-delay: 420ms; }
-html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(n + 8) { transition-delay: 490ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(2) { transition-delay: 90ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(3) { transition-delay: 180ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(4) { transition-delay: 270ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(5) { transition-delay: 360ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(6) { transition-delay: 450ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(7) { transition-delay: 540ms; }
+html.reveal-armed [data-reveal='stagger'][data-revealed='true'] > :nth-child(n + 8) { transition-delay: 630ms; }
 
 /* با کاهش حرکت، هیچ‌چیز پنهان یا متحرک نمی‌شود. */
 @media (prefers-reduced-motion: reduce) {
@@ -3074,8 +3086,8 @@ html.reveal-armed [data-reveal='clip'] {
   transform: none;
   clip-path: inset(0 0 6% 0);
   transition:
-    opacity var(--t-slow) var(--ease-out),
-    clip-path var(--t-slow) var(--ease-out);
+    opacity var(--reveal-dur) var(--reveal-ease),
+    clip-path var(--reveal-dur) var(--reveal-ease);
 }
 
 html.reveal-armed [data-reveal='clip'][data-revealed='true'] {
@@ -3097,4 +3109,69 @@ html.reveal-armed [data-reveal='text'] {
     opacity: 1;
     transition: none;
   }
+}
+
+/* ─── فاز ۱۲٫۶۵-۵٫۴: صفحه و نوار حالت نگهداری ─── */
+
+.maintenance-screen {
+  display: grid;
+  place-items: center;
+  min-height: 60vh;
+  padding: var(--sp-6) var(--sp-4);
+}
+
+.maintenance-card {
+  display: grid;
+  gap: var(--sp-3);
+  justify-items: center;
+  text-align: center;
+  max-width: 46ch;
+  padding: var(--sp-8) var(--sp-6);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-md);
+}
+
+.maintenance-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 64px;
+  block-size: 64px;
+  border-radius: var(--r-full);
+  background: var(--c-primary-light);
+  color: var(--c-primary);
+}
+
+.maintenance-title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  color: var(--c-text);
+}
+
+.maintenance-text {
+  margin: 0;
+  color: var(--c-text-secondary);
+  line-height: 1.9;
+}
+
+.maintenance-note {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--c-text-muted);
+}
+
+.maintenance-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin: var(--sp-3) var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-warning, var(--c-border));
+  background: var(--c-warning-subtle, var(--c-primary-subtle));
+  color: var(--c-text);
+  font-size: var(--fs-sm);
 }

@@ -1,0 +1,258 @@
+{
+ "measuredAt": "2026-12-06T21:11:55.819Z",
+ "environment": {
+  "host": "Windows 10 Pro — دستگاه UAT مالک (4GB RAM)",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "network": "اتصال محلی مالک؛ Throttling شبکه اعمال نشد",
+  "method": "5 اجرا در هر سناریو، میانه پس از حذف پرت‌ها (>۲× میانه)"
+ },
+ "results": [
+  {
+   "viewport": "desktop",
+   "page": "home",
+   "cache": "cold",
+   "runs": 4,
+   "discarded": 1,
+   "lcpMedian": 1776,
+   "lcpAll": [
+    1464,
+    1516,
+    3580,
+    2036
+   ],
+   "clsMedian": 0.0302,
+   "longTasksMedian": 8,
+   "ttfbMedian": 594,
+   "loadMedian": 17340,
+   "requestsMedian": 48,
+   "transferKBMedian": 570
+  },
+  {
+   "viewport": "desktop",
+   "page": "home",
+   "cache": "warm",
+   "runs": 5,
+   "discarded": 0,
+   "lcpMedian": 720,
+   "lcpAll": [
+    720,
+    672,
+    1148,
+    736,
+    684
+   ],
+   "clsMedian": 0.0301,
+   "longTasksMedian": 2,
+   "ttfbMedian": 32,
+   "loadMedian": 949,
+   "requestsMedian": 55,
+   "transferKBMedian": 1
+  },
+  {
+   "viewport": "desktop",
+   "page": "pricing",
+   "cache": "cold",
+   "runs": 3,
+   "discarded": 2,
+   "lcpMedian": 1240,
+   "lcpAll": [
+    1380,
+    1240,
+    1020
+   ],
+   "clsMedian": 0.065,
+   "longTasksMedian": 2,
+   "ttfbMedian": 240,
+   "loadMedian": 6023,
+   "requestsMedian": 53,
+   "transferKBMedian": 503
+  },
+  {
+   "viewport": "desktop",
+   "page": "pricing",
+   "cache": "warm",
+   "runs": 5,
+   "discarded": 0,
+   "lcpMedian": 536,
+   "lcpAll": [
+    536,
+    580,
+    508,
+    560,
+    524
+   ],
+   "clsMedian": 0.0651,
+   "longTasksMedian": 1,
+   "ttfbMedian": 24,
+   "loadMedian": 848,
+   "requestsMedian": 68,
+   "transferKBMedian": 1
+  },
+  {
+   "viewport": "desktop",
+   "page": "admin-dashboard",
+   "cache": "cold",
+   "runs": 5,
+   "discarded": 0,
+   "lcpMedian": 7196,
+   "lcpAll": [
+    6552,
+    8028,
+    7196,
+    8984,
+    6392
+   ],
+   "clsMedian": 0.0736,
+   "longTasksMedian": 9,
+   "ttfbMedian": 397,
+   "loadMedian": 6032,
+   "requestsMedian": 43,
+   "transferKBMedian": 511
+  },
+  {
+   "viewport": "desktop",
+   "page": "admin-dashboard",
+   "cache": "warm",
+   "runs": 5,
+   "discarded": 0,
+   "lcpMedian": 1620,
+   "lcpAll": [
+    1620,
+    2116,
+    1032,
+    1244,
+    2492
+   ],
+   "clsMedian": 0.0746,
+   "longTasksMedian": 0,
+   "ttfbMedian": 33,
+   "loadMedian": 745,
+   "requestsMedian": 63,
+   "transferKBMedian": 1
+  },
+  {
+   "viewport": "mobile",
+   "page": "home",
+   "cache": "cold",
+   "runs": 5,
+   "discarded": 0,
+   "lcpMedian": 1012,
+   "lcpAll": [
+    1360,
+    1308,
+    968,
+    988,
+    1012
+   ],
+   "clsMedian": 0.0248,
+   "longTasksMedian": 4,
+   "ttfbMedian": 207,
+   "loadMedian": 6619,
+   "requestsMedian": 54,
+   "transferKBMedian": 585
+  },
+  {
+   "viewport": "mobile",
+   "page": "home",
+   "cache": "warm",
+   "runs": 5,
+   "discarded": 0,
+   "lcpMedian": 508,
+   "lcpAll": [
+    568,
+    464,
+    504,
+    508,
+    520
+   ],
+   "clsMedian": 0.0155,
+   "longTasksMedian": 1,
+   "ttfbMedian": 22,
+   "loadMedian": 728,
+   "requestsMedian": 54,
+   "transferKBMedian": 1
+  },
+  {
+   "viewport": "mobile",
+   "page": "pricing",
+   "cache": "cold",
+   "runs": 4,
+   "discarded": 1,
+   "lcpMedian": 932,
+   "lcpAll": [
+    924,
+    940,
+    992,
+    908
+   ],
+   "clsMedian": 0.055,
+   "longTasksMedian": 3,
+   "ttfbMedian": 192,
+   "loadMedian": 5019,
+   "requestsMedian": 53,
+   "transferKBMedian": 504
+  },
+  {
+   "viewport": "mobile",
+   "page": "pricing",
+   "cache": "warm",
+   "runs": 5,
+   "discarded": 0,
+   "lcpMedian": 440,
+   "lcpAll": [
+    440,
+    400,
+    440,
+    440,
+    716
+   ],
+   "clsMedian": 0.055,
+   "longTasksMedian": 0,
+   "ttfbMedian": 21,
+   "loadMedian": 594,
+   "requestsMedian": 53,
+   "transferKBMedian": 1
+  },
+  {
+   "viewport": "mobile",
+   "page": "admin-dashboard",
+   "cache": "cold",
+   "runs": 4,
+   "discarded": 1,
+   "lcpMedian": 4588,
+   "lcpAll": [
+    4680,
+    6708,
+    4172,
+    4496
+   ],
+   "clsMedian": 0.0878,
+   "longTasksMedian": 4,
+   "ttfbMedian": 214,
+   "loadMedian": 3352,
+   "requestsMedian": 43,
+   "transferKBMedian": 486
+  },
+  {
+   "viewport": "mobile",
+   "page": "admin-dashboard",
+   "cache": "warm",
+   "runs": 5,
+   "discarded": 0,
+   "lcpMedian": 1640,
+   "lcpAll": [
+    1640,
+    2576,
+    1016,
+    1696,
+    1300
+   ],
+   "clsMedian": 0.0896,
+   "longTasksMedian": 0,
+   "ttfbMedian": 24,
+   "loadMedian": 1006,
+   "requestsMedian": 65,
+   "transferKBMedian": 1
+  }
+ ]
+}

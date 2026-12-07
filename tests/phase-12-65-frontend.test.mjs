@@ -216,3 +216,37 @@ test('P1265-C13: صفحات مدیریت گارد سطح‌صفحه دارند �
   assert.ok(guard.includes('این بخش فقط برای مدیر سامانه است'), 'پیام عدم دسترسی وجود ندارد');
   assert.ok(guard.includes('{children}'), 'مسیر مجاز مدیر بسته شده است');
 });
+
+test('P1265-C14: حالت نگهداری در تنظیمات و لایهٔ نمایش وجود دارد', () => {
+  const panels = read('src/components/admin/AdminPanels.tsx');
+  assert.ok(panels.includes('وضعیت کلی سایت (حالت نگهداری)'), 'کارت نگهداری در تنظیمات نیست');
+  assert.ok(panels.includes("onChange('site.maintenanceMode', '1')"), 'انتخاب حالت نگهداری وجود ندارد');
+  assert.ok(panels.includes("onChange('site.maintenanceMode', '0')"), 'بازگشت به حالت فعال وجود ندارد');
+  assert.ok(panels.includes("onChange('site.maintenanceMessage'"), 'پیام نگهداری قابل تنظیم نیست');
+  // لینک دو بخشی که صفحهٔ مستقل دارند
+  assert.ok(panels.includes('/admin/storage/'), 'دسترسی به ذخیره‌سازی در تنظیمات نیست');
+  assert.ok(panels.includes('/admin/danger/'), 'دسترسی به منطقه پرخطر در تنظیمات نیست');
+
+  const gate = read('src/components/public/MaintenanceGate.tsx');
+  assert.ok(gate.includes("user?.role === 'admin'"), 'مدیر باید بتواند در حالت نگهداری سایت را ببیند');
+  assert.ok(gate.includes('maintenance-screen'), 'صفحهٔ نگهداری رندر نمی‌شود');
+  assert.ok(gate.includes('Backend'), 'توضیح اجرای سمت سرور وجود ندارد');
+
+  const layout = read('src/components/public/PublicLayout.tsx');
+  assert.ok(layout.includes('<MaintenanceGate>'), 'لایهٔ نگهداری در پوستهٔ عمومی سوار نشده است');
+
+  const config = read('src/lib/site-config.ts');
+  assert.ok(config.includes('maintenance'), 'وضعیت نگهداری از API خوانده نمی‌شود');
+});
+
+test('P1265-C15: آستانهٔ شروع انیمیشن بر پایهٔ موقعیت لبه است، نه کسری از ارتفاع', () => {
+  const reveal = read('src/components/public/ScrollReveal.tsx');
+  assert.ok(reveal.includes('TRIGGER_RATIO'), 'آستانهٔ مشترک تعریف نشده است');
+  assert.ok(reveal.includes('rootMargin'), 'Root Margin تنظیم نشده است');
+  assert.ok(reveal.includes('threshold: 0'), 'آستانه به موقعیت لبه منتقل نشده است');
+
+  const css = read('src/styles/public.css');
+  assert.ok(css.includes('--reveal-dur'), 'مدت اختصاصی Reveal تعریف نشده است');
+  assert.ok(css.includes('--reveal-step'), 'گام Stagger اختصاصی تعریف نشده است');
+  assert.ok(css.includes('--reveal-shift'), 'فاصلهٔ حرکت تعریف نشده است');
+});

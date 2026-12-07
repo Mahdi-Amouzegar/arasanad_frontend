@@ -661,6 +661,7 @@ function DisplaySettings({
   const formats = config.order.allowedOutputFormats;
   const currentFormat = settings['order.defaultOutputFormat'] ?? '';
   const mode = settings['site.heroMode'] === 'live' ? 'live' : 'demo';
+  const maintenanceOn = settings['site.maintenanceMode'] === '1';
   const paused = settings['site.heroDemoPaused'] === '1';
 
   /**
@@ -702,6 +703,73 @@ function DisplaySettings({
               </Select>
             </Field>
           )}
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="وضعیت کلی سایت (حالت نگهداری)" />
+        <CardBody>
+          <p className="prj-note">
+            در حالت نگهداری، تمام درخواست‌های نوشتنی و خواندنی کاربران در
+            <strong> Backend </strong>
+            متوقف می‌شود (نه فقط دکمه‌ها)؛ ورود و مسیرهای مدیریتی باز می‌مانند تا
+            بتوانید وضعیت را بررسی و خاموش کنید.
+          </p>
+          {loading ? (
+            <Skeleton height={44} />
+          ) : (
+            <>
+              <span className="field__label" id="site-mode-label">وضعیت</span>
+              <div className="calc-toggle" role="group" aria-labelledby="site-mode-label">
+                <button
+                  type="button"
+                  aria-pressed={!maintenanceOn}
+                  onClick={() => onChange('site.maintenanceMode', '0')}
+                >
+                  فعال
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={maintenanceOn}
+                  onClick={() => onChange('site.maintenanceMode', '1')}
+                >
+                  نگهداری
+                </button>
+              </div>
+              <Field label="پیام صفحهٔ نگهداری (اختیاری)">
+                <Input
+                  value={settings['site.maintenanceMessage'] ?? ''}
+                  onChange={(event) => onChange('site.maintenanceMessage', event.target.value)}
+                  maxLength={300}
+                  placeholder="مثلاً: به‌روزرسانی تا ساعت ۱۴ — لطفاً بعداً مراجعه کنید"
+                />
+              </Field>
+              <p className="prj-note">
+                وضعیت فعلی: <strong>{maintenanceOn ? 'نگهداری' : 'فعال'}</strong>
+                {' · '}
+                <Link href="/" target="_blank" rel="noreferrer">مشاهدهٔ سایت</Link>
+              </p>
+            </>
+          )}
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="دسترسی به بخش‌های دیگر تنظیمات" />
+        <CardBody>
+          <p className="prj-note">
+            این دو بخش صفحهٔ مستقل دارند و از همین‌جا در دسترس‌اند. عملیات خطرناک
+            فقط وقتی فعال است که پرچم <code>DANGER_ZONE_ENABLED</code> در Worker
+            روشن باشد و در همان حالت هم تأیید چندمرحله‌ای دارد.
+          </p>
+          <div className="row">
+            <Link href="/admin/storage/" className="btn btn--outline btn--sm">
+              تنظیمات ذخیره‌سازی و انتقال فایل
+            </Link>
+            <Link href="/admin/danger/" className="btn btn--outline btn--sm">
+              منطقه پرخطر (Danger Zone)
+            </Link>
+          </div>
         </CardBody>
       </Card>
 
