@@ -235,8 +235,11 @@ test('P1265-C14: حالت نگهداری در تنظیمات و لایهٔ نم�
   const layout = read('src/components/public/PublicLayout.tsx');
   assert.ok(layout.includes('<MaintenanceGate>'), 'لایهٔ نگهداری در پوستهٔ عمومی سوار نشده است');
 
+  // وضعیت نگهداری باید از API زنده بیاید، نه فایل استاتیک Build.
+  assert.ok(gate.includes('API_BASE'), 'وضعیت نگهداری از API زنده خوانده نمی‌شود');
+  assert.ok(gate.includes("cache: 'no-store'"), 'پاسخ نگهداری بدون no-store خوانده می‌شود');
   const config = read('src/lib/site-config.ts');
-  assert.ok(config.includes('maintenance'), 'وضعیت نگهداری از API خوانده نمی‌شود');
+  assert.ok(!config.includes('maintenance:'), 'فایل استاتیک نباید منبع وضعیت نگهداری باشد');
 });
 
 test('P1265-C15: آستانهٔ شروع انیمیشن بر پایهٔ موقعیت لبه است، نه کسری از ارتفاع', () => {

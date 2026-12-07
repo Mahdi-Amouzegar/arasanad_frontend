@@ -1,0 +1,149 @@
+{
+ "viewport": null,
+ "sections": [
+  {
+   "viewport": "desktop",
+   "vh": 900,
+   "ratioTarget": 0.78,
+   "sections": [
+    {
+     "height": 1117,
+     "trigger": {
+      "scrollY": 0,
+      "topInViewport": 0,
+      "visiblePx": 900,
+      "visibleRatio": "1.00"
+     }
+    },
+    {
+     "height": 862,
+     "trigger": {
+      "scrollY": 0,
+      "topInViewport": 207,
+      "visiblePx": 693,
+      "visibleRatio": "0.80"
+     }
+    },
+    {
+     "height": 415,
+     "trigger": {
+      "scrollY": 440,
+      "topInViewport": 699,
+      "visiblePx": 201,
+      "visibleRatio": "0.48"
+     }
+    },
+    {
+     "height": 186,
+     "trigger": {
+      "scrollY": 640,
+      "topInViewport": 684,
+      "visiblePx": 186,
+      "visibleRatio": "1.00"
+     }
+    },
+    {
+     "height": 196,
+     "trigger": {
+      "scrollY": 880,
+      "topInViewport": 674,
+      "visiblePx": 196,
+      "visibleRatio": "1.00"
+     }
+    }
+   ]
+  },
+  {
+   "viewport": "mobile",
+   "vh": 844,
+   "ratioTarget": 0.78,
+   "sections": [
+    {
+     "height": 2086,
+     "trigger": {
+      "scrollY": 0,
+      "topInViewport": 60,
+      "visiblePx": 784,
+      "visibleRatio": "0.93"
+     }
+    },
+    {
+     "height": 1793,
+     "trigger": {
+      "scrollY": 0,
+      "topInViewport": 321,
+      "visiblePx": 523,
+      "visibleRatio": "0.62"
+     }
+    },
+    {
+     "height": 841,
+     "trigger": {
+      "scrollY": 1520,
+      "topInViewport": 644,
+      "visiblePx": 200,
+      "visibleRatio": "0.24"
+     }
+    },
+    {
+     "height": 655,
+     "trigger": {
+      "scrollY": 1680,
+      "topInViewport": 645,
+      "visiblePx": 199,
+      "visibleRatio": "0.30"
+     }
+    },
+    {
+     "height": 247,
+     "trigger": {
+      "scrollY": 2360,
+      "topInViewport": 648,
+      "visiblePx": 196,
+      "visibleRatio": "0.79"
+     }
+    }
+   ]
+  }
+ ],
+ "animation": {
+  "samples": [
+   {
+    "t": 0,
+    "opacity": "0.00",
+    "transform": "matrix(1, 0, 0, 1, -10, 0)"
+   },
+   {
+    "t": 96,
+    "opacity": "0.00",
+    "transform": "matrix(1, 0, 0, 1, -10, 0)"
+   },
+   {
+    "t": 182,
+    "opacity": "0.18",
+    "transform": "matrix(1, 0, 0, 1, -8.24761, 0)"
+   },
+   {
+    "t": 313,
+    "opacity": "0.85",
+    "transform": "matrix(1, 0, 0, 1, -1.53736, 0)"
+   },
+   {
+    "t": 461,
+    "opacity": "0.98",
+    "transform": "matrix(1, 0, 0, 1, -0.211285, 0)"
+   },
+   {
+    "t": 602,
+    "opacity": "1.00",
+    "transform": "matrix(1, 0, 0, 1, -0.0166603, 0)"
+   },
+   {
+    "t": 759,
+    "opacity": "1.00",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)"
+   }
+  ],
+  "revealed": "true"
+ }
+}

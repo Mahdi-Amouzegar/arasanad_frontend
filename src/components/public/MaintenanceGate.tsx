@@ -3,26 +3,63 @@
 /**
  * فاز ۱۲٫۶۵-۵٫۴ — نمایش حالت نگهداری برای بازدیدکننده.
  *
- * ⚠️ منبع وضعیت `GET /site/config` است که در حالت نگهداری هم خواندنی می‌ماند.
- *    مدیر (بر اساس نقش واقعی از سرور) صفحه را با یک نوار هشدار می‌بیند تا
- *    بتواند وضعیت را بررسی و خاموش کند؛ بقیهٔ کاربران صفحهٔ نگهداری را
- *    می‌بینند.
+ * ⚠️ منبع وضعیت، **API زندهٔ** `GET /site/config` است، نه فایل استاتیک
+ *    `site-config.json`. فایل استاتیک در زمان Build ساخته می‌شود و وضعیت نگهداری
+ *    را نمی‌تواند منعکس کند؛ در آزمون Production همین باعث شد صفحهٔ نگهداری
+ *    با وجود فعال بودن تنظیمات نمایش داده نشود.
  *
- * ⚠️ این لایه فقط تجربهٔ کاربری است؛ مسدودسازی واقعی در Backend انجام می‌شود
- *    (میان‌افزار نگهداری روی Worker) و به این کامپوننت وابسته نیست.
+ * ⚠️ مسدودسازی واقعی در Backend انجام می‌شود (میان‌افزار نگهداری روی Worker)؛
+ *    این لایه فقط تجربهٔ کاربری است.
  */
 
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/account';
-import { useSiteConfig } from '@/lib/site-config';
+import { API_BASE } from '@/lib/api';
 import { Icon } from '@/components/ui/Icon';
 
-export function MaintenanceGate({ children }: { children: ReactNode }) {
-  const { maintenance } = useSiteConfig('');
-  const { user, loading } = useAuth();
+interface MaintenanceState {
+  enabled: boolean;
+  message: string | null;
+}
 
-  if (!maintenance.enabled) return <>{children}</>;
+const POLL_MS = 30_000;
+
+export function MaintenanceGate({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+  const [state, setState] = useState<MaintenanceState>({ enabled: false, message: null });
+
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/site/config`, {
+          cache: 'no-store',
+          headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        const maintenance = json?.data?.maintenance;
+        if (!alive || !maintenance) return;
+        setState({
+          enabled: maintenance.enabled === true,
+          message: typeof maintenance.message === 'string' && maintenance.message.trim()
+            ? maintenance.message.trim()
+            : null,
+        });
+      } catch {
+        // در قطع شبکه، وضعیت قبلی حفظ می‌شود.
+      }
+    };
+    void load();
+    const timer = window.setInterval(() => { void load(); }, POLL_MS);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  if (!state.enabled) return <>{children}</>;
 
   if (!loading && user?.role === 'admin') {
     return (
@@ -47,7 +84,7 @@ export function MaintenanceGate({ children }: { children: ReactNode }) {
         </span>
         <h1 className="maintenance-title">سایت موقتاً در حال به‌روزرسانی است</h1>
         <p className="maintenance-text">
-          {maintenance.message
+          {state.message
             ?? 'برای بهبود سرویس، دسترسی موقتاً محدود شده است. لطفاً کمی بعد دوباره تلاش کنید.'}
         </p>
         <p className="maintenance-note">
