@@ -20,22 +20,47 @@ export function ContactContent() {
         />
 
         <div className="channels-grid" data-reveal="stagger">
-          {contact.channels.map((channel) => (
-            <a
-              key={channel.key}
-              href={channel.href}
-              className="channel-card"
-              {...(channel.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            >
-              <span className="channel-card__icon" aria-hidden="true">
-                <Icon name={channel.icon as IconName} size={18} />
-              </span>
-              <span>
-                <span className="channel-card__label">{channel.label}</span>
-                <span className="channel-card__value">{channel.value}</span>
-              </span>
-            </a>
-          ))}
+          {contact.channels.map((channel) => {
+            const external = channel.external
+              ? { target: '_blank', rel: 'noopener noreferrer' }
+              : {};
+            /* فاز ۱۲٫۶۶-۳: فقط عبارت «ورود به پنل» لینک است. */
+            if (channel.linkText) {
+              return (
+                <div key={channel.key} className="channel-card">
+                  <span className="channel-card__icon" aria-hidden="true">
+                    <Icon name={channel.icon as IconName} size={18} />
+                  </span>
+                  <span>
+                    <span className="channel-card__label">{channel.label}</span>
+                    <a
+                      className="channel-card__value channel-card__value--link"
+                      href={channel.href}
+                      {...external}
+                    >
+                      {channel.linkText}
+                    </a>
+                  </span>
+                </div>
+              );
+            }
+            return (
+              <a
+                key={channel.key}
+                href={channel.href}
+                className="channel-card"
+                {...external}
+              >
+                <span className="channel-card__icon" aria-hidden="true">
+                  <Icon name={channel.icon as IconName} size={18} />
+                </span>
+                <span>
+                  <span className="channel-card__label">{channel.label}</span>
+                  <span className="channel-card__value">{channel.value}</span>
+                </span>
+              </a>
+            );
+          })}
         </div>
         {contact.address ? <p className="channel-card__value">{contact.address}</p> : null}
       </section>

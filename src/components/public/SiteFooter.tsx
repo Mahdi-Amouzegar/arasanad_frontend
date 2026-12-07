@@ -46,26 +46,39 @@ export function SiteFooter() {
         <div>
           <h2 className="public-footer__title">ارتباط با ما</h2>
           <ul className="public-footer__list">
-            {contact.channels.map((channel) => (
-              <li key={channel.key}>
-                <a
-                  href={channel.href}
-                  {...(channel.external
-                    ? { target: '_blank', rel: 'noopener noreferrer' }
-                    : {})}
-                >
-                  <Icon name={channel.icon as IconName} size={14} />
-                  <span>
-                    {/* فاز ۱۲٫۵۴: اگر دادهٔ تنظیمات برچسب و مقدار را یکی کرده
-                        باشد، متن دوبار چاپ نمی‌شود. */}
-                    {channel.label && channel.label !== channel.value
-                      ? `${channel.label}: `
-                      : null}
-                    <span className="ltr">{channel.value}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
+            {contact.channels.map((channel) => {
+              const external = channel.external
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : {};
+              /* فاز ۱۲٫۶۶-۳: فقط متن «ورود به پنل» لینک است؛ برچسب و آدرس
+                 خام به‌عنوان متن ساده و بدون لینک نمایش داده می‌شوند. */
+              if (channel.linkText) {
+                return (
+                  <li key={channel.key} className="public-footer__channel">
+                    <span>
+                      <Icon name={channel.icon as IconName} size={14} />
+                      {`${channel.label}: `}
+                    </span>
+                    <a href={channel.href} {...external}>{channel.linkText}</a>
+                  </li>
+                );
+              }
+              return (
+                <li key={channel.key}>
+                  <a href={channel.href} {...external}>
+                    <Icon name={channel.icon as IconName} size={14} />
+                    <span>
+                      {/* فاز ۱۲٫۵۴: اگر دادهٔ تنظیمات برچسب و مقدار را یکی کرده
+                          باشد، متن دوبار چاپ نمی‌شود. */}
+                      {channel.label && channel.label !== channel.value
+                        ? `${channel.label}: `
+                        : null}
+                      <span className="ltr">{channel.value}</span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>

@@ -32,12 +32,14 @@ test('P1254-TXT01: هیچ فایل منبعی دنبالهٔ خام \\u200c ند
   assert.deepEqual(offenders, [], `دنبالهٔ خام نیم‌فاصله: ${offenders.join(', ')}`);
 });
 
-test('P1254-TXT02: برچسب و مقدار لینک تایپیران یکی نیست', () => {
+test('P1254-TXT02 / P1266-C01: پنل تایپیران متن انسانی دارد و آدرس خام نمایش داده نمی‌شود', () => {
   const config = readFileSync(path.join(src, 'lib', 'site-config.ts'), 'utf8');
-  assert.match(config, /label: 'لینک تایپیران'/);
-  assert.match(config, /value: 'https:\/\/typeiran\.com\/user\/18673'/);
+  assert.match(config, /label: 'پنل کاربری تایپیران'/);
+  assert.match(config, /linkText: 'ورود به پنل'/);
+  assert.doesNotMatch(config, /value: 'https:\/\/typeiran\.com\/user\/18673'/);
   const content = readFileSync(path.join(src, 'content', 'site.ts'), 'utf8');
-  assert.match(content, /label: 'لینک تایپیران'/);
+  assert.match(content, /label: 'پنل کاربری تایپیران'/);
+  assert.match(content, /linkText: 'ورود به پنل'/);
 });
 
 test('P1254-TXT03: پاورقی متن تکراری چاپ نمی‌کند', () => {

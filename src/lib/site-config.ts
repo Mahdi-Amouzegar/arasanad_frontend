@@ -27,6 +27,8 @@ export interface SiteContactChannel {
   href: string;
   icon: IconName;
   external?: boolean;
+  /** فاز ۱۲٫۶۶-۳: متن لینک وقتی `value` نباید همان متن لینک باشد. */
+  linkText?: string;
 }
 
 export interface SiteContact {
@@ -74,8 +76,10 @@ const FALLBACK_CONTACT: SiteContact = {
     { key: 'phone', label: 'تلفن', value: '۰۹۳۶۴۲۷۲۸۹۹', href: 'tel:+989364272899', icon: 'card' },
     { key: 'email', label: 'ایمیل', value: 'mhdamouz@gmail.com', href: 'mailto:mhdamouz@gmail.com', icon: 'receipt' },
     {
-      // فاز ۱۲٫۵۴: برچسب و مقدار یکی نبودند؛ تکرار متن در پاورقی رفع شد.
-      key: 'typeiran', label: 'لینک تایپیران', value: 'https://typeiran.com/user/18673',
+      // فاز ۱۲٫۶۶-۳: نمایش انسانی «پنل کاربری تایپیران: ورود به پنل»؛
+      // آدرس خام فقط در `href` است و در رابط چاپ نمی‌شود.
+      key: 'typeiran', label: 'پنل کاربری تایپیران', value: 'ورود به پنل',
+      linkText: 'ورود به پنل',
       href: 'https://typeiran.com/user/18673', icon: 'user', external: true,
     },
   ],
@@ -99,6 +103,9 @@ function parseContact(raw: Partial<SiteContact> | undefined): SiteContact {
       key, label, value, href,
       icon: FALLBACK_ICONS[key] ?? 'message',
       ...(item?.external === true ? { external: true } : {}),
+      ...(typeof item?.linkText === 'string' && item.linkText.trim()
+        ? { linkText: item.linkText.trim() }
+        : {}),
     }];
   });
   if (channels.length === 0) return FALLBACK_CONTACT;

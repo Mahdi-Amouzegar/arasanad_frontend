@@ -779,6 +779,24 @@
   color: var(--c-primary);
 }
 
+/* فاز ۱۲٫۶۶-۳: برچسب کانال، متن ساده؛ فقط متن لینک قابل کلیک است. */
+.public-footer__channel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.public-footer__channel > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.public-footer__channel > a:hover {
+  color: var(--c-primary);
+}
+
 .public-footer__bottom {
   display: flex;
   flex-wrap: wrap;
@@ -1222,6 +1240,19 @@
   direction: ltr;
   text-align: start;
   unicode-bidi: isolate;
+}
+
+/* فاز ۱۲٫۶۶-۳: متن لینک فارسی، RTL و با نشانهٔ لینک واضح. */
+.channel-card__value--link {
+  direction: rtl;
+  color: var(--c-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  width: fit-content;
+}
+
+.channel-card__value--link:hover {
+  color: var(--c-primary-strong, var(--c-primary));
 }
 
 /* ─── متن حقوقی ─── */
@@ -2741,6 +2772,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* فاز ۱۲٫۶۶-۳: نام بلند خدمت یا مبلغ نباید در ۳۹۰px سرریز افقی بسازد. */
+.pricing-matrix {
+  min-width: 0;
+}
+
+.pricing-matrix__list li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pricing-matrix__list li > strong {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 @media (max-width: 760px) {
   .pricing-matrix__table {
     display: none;
@@ -2748,6 +2794,7 @@
 
   .pricing-matrix__mobile {
     display: block;
+    min-width: 0;
   }
 }
 

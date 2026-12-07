@@ -21,6 +21,7 @@ export interface Channel {
   href: string;
   icon: IconName;
   external?: boolean;
+  linkText?: string;
 }
 
 export const CHANNELS: Channel[] = [
@@ -46,8 +47,9 @@ export const CHANNELS: Channel[] = [
     icon: 'receipt',
   },
   {
-    label: 'لینک تایپیران',
-    value: 'https://typeiran.com/user/18673',
+    label: 'پنل کاربری تایپیران',
+    value: 'ورود به پنل',
+    linkText: 'ورود به پنل',
     href: 'https://typeiran.com/user/18673',
     icon: 'user',
     external: true,

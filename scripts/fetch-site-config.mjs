@@ -26,7 +26,7 @@ const DEFAULT_CONTACT = {
     { key: 'bale', label: 'بله', value: '@mehdi_amouz', href: 'https://ble.ir/mehdi_amouz', icon: 'message', external: true },
     { key: 'phone', label: 'تلفن', value: '۰۹۳۶۴۲۷۲۸۹۹', href: 'tel:+989364272899', icon: 'card' },
     { key: 'email', label: 'ایمیل', value: 'mhdamouz@gmail.com', href: 'mailto:mhdamouz@gmail.com', icon: 'receipt' },
-    { key: 'typeiran', label: 'typeiran.com/user/18673', value: 'typeiran.com/user/18673', href: 'https://typeiran.com/user/18673', icon: 'user', external: true },
+    { key: 'typeiran', label: 'پنل کاربری تایپیران', value: 'ورود به پنل', linkText: 'ورود به پنل', href: 'https://typeiran.com/user/18673', icon: 'user', external: true },
   ],
 };
 
@@ -78,6 +78,7 @@ function normalizeContact(raw) {
       const value = asText(item.value);
       const href = asText(item.href);
       if (!key || !label || !value || !href) return [];
+      const linkText = asText(item.linkText).trim();
       return [{
         key,
         label,
@@ -85,6 +86,7 @@ function normalizeContact(raw) {
         href,
         icon: asText(item.icon) || 'message',
         ...(item.external === true ? { external: true } : {}),
+        ...(linkText ? { linkText } : {}),
       }];
     })
     : [];

@@ -896,8 +896,8 @@ export function ProjectDetail() {
                     <FileName name={file.originalName} className="fm-item__name" />
                     <div className="fm-item__meta">
                       <CopyableCode value={file.fileCode} label="کد فایل" />
-                      <span>•</span>
-                      <span>{formatBytesFa(file.sizeBytes)}</span>
+                      {/* فاز ۱۲٫۶۶-۳: حجم دقیقاً یک‌بار، داخل UploaderBadge؛
+                          کد فایل، تاریخ و نام بارگذار حفظ می‌شوند. */}
                       <span>•</span>
                       <RelativeTime value={file.createdAt} />
                       <UploaderBadge

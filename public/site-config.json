@@ -49,11 +49,12 @@
       },
       {
         "key": "typeiran",
-        "label": "لینک تایپیران",
-        "value": "https://typeiran.com/user/18673",
+        "label": "پنل کاربری تایپیران",
+        "value": "ورود به پنل",
         "href": "https://typeiran.com/user/18673",
         "icon": "user",
-        "external": true
+        "external": true,
+        "linkText": "ورود به پنل"
       }
     ]
   }
