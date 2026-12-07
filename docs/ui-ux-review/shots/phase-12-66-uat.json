@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-07T12:26:45.449Z",
+  "base": "https://arasanad.ir",
+  "session": "CDP 9222 (admin)",
+  "results": [
+    {
+      "name": "contact-1440",
+      "ok": true,
+      "cardLabel": "پنل کاربری تایپیران",
+      "cardLinkText": "ورود به پنل",
+      "cardHref": "https://typeiran.com/user/18673",
+      "cardTarget": "_blank",
+      "cardRel": "noopener noreferrer",
+      "footerText": "پنل کاربری تایپیران:\nورود به پنل",
+      "footerLinkText": "ورود به پنل",
+      "footerHref": "https://typeiran.com/user/18673",
+      "footerRel": "noopener noreferrer",
+      "legacyLabelVisible": false,
+      "rawUrlVisible": false,
+      "overflowPx": 0,
+      "readyState": "complete",
+      "visibility": "visible"
+    },
+    {
+      "name": "pricing-1440",
+      "ok": true,
+      "tableVisible": true,
+      "mobileVisible": false,
+      "languages": 4,
+      "columns": 5,
+      "overflowPx": 0
+    },
+    {
+      "name": "pricing-390",
+      "ok": true,
+      "tableVisible": false,
+      "mobileVisible": true,
+      "languages": 4,
+      "rows": 5,
+      "overflowPx": 0
+    },
+    {
+      "name": "contact-390",
+      "ok": true,
+      "linkText": "ورود به پنل",
+      "overflowPx": 0
+    },
+    {
+      "name": "home-footer-1440",
+      "ok": true,
+      "text": "پنل کاربری تایپیران:\nورود به پنل",
+      "linkText": "ورود به پنل",
+      "href": "https://typeiran.com/user/18673",
+      "target": "_blank",
+      "rel": "noopener noreferrer",
+      "legacyVisible": false,
+      "rawUrlVisible": false
+    },
+    {
+      "name": "admin-order-detail-file-size",
+      "ok": true,
+      "rows": 2,
+      "sizeOccurrences": 1,
+      "sizeTexts": [
+        "۹۴ کیلوبایت"
+      ],
+      "hasCode": true,
+      "hasUploader": true,
+      "hasDate": true
+    }
+  ]
+}
