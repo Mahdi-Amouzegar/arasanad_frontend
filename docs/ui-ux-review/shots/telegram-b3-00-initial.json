@@ -1,0 +1,21 @@
+{
+  "label": "00-initial",
+  "at": "2026-12-08T12:21:02.983Z",
+  "ready": "complete",
+  "action": {
+    "mode": "tail",
+    "value": ""
+  },
+  "before": {
+    "tail": "Appearance\n\nSystem\n\nDark\n\nLight\nColor theme\nYou can change these parameters and many others in SettingsGeneral Settings.\nSuggest Stickers by Emoji\n\nNone\n\nMy Sets\n\nAll Sets\nTrending Stickers\nWally the Owl\nRooster\nR2-DOG2\nMore trending stickers are available in Trending Stickers.\nChats\n\nPopular\nDeleted\n\nپشتیبانی اِستارچاپ\nپشتیبانی PyTeach.me\nUse Ctrl+F to enter search mode.\n\nPrevious Tip\nNext Tip\n\nSelect a chat to start messaging\n",
+    "buttons": [],
+    "visibility": "visible"
+  },
+  "after": {
+    "tail": "Appearance\n\nSystem\n\nDark\n\nLight\nColor theme\nYou can change these parameters and many others in SettingsGeneral Settings.\nSuggest Stickers by Emoji\n\nNone\n\nMy Sets\n\nAll Sets\nTrending Stickers\nWally the Owl\nRooster\nR2-DOG2\nMore trending stickers are available in Trending Stickers.\nChats\n\nPopular\nDeleted\n\nپشتیبانی اِستارچاپ\nپشتیبانی PyTeach.me\nUse Ctrl+F to enter search mode.\n\nPrevious Tip\nNext Tip\n\nSelect a chat to start messaging\n",
+    "buttons": [],
+    "visibility": "visible"
+  },
+  "shot": "E:/programming-projects/React/arasanad/arasanad_frontend/docs/ui-ux-review/shots/telegram_b3_00-initial.png",
+  "safe": true
+}
