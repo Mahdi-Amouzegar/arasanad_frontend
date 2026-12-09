@@ -41,6 +41,7 @@ export const ADMIN_PAGES: Record<string, PanelPageInfo> = {
   '/admin/projects/operations': { title: 'سفارش‌گردانی', phase: 9.5, note: 'سابقه‌ی فقط الحاقی عملیات‌ها، جدیدترین در بالا' },
   '/admin/projects/delivery': { title: 'تحویل و اصلاح', phase: 11, note: 'ثبت نسخه‌ها، پاسخ اصلاح و تکمیل سفارش' },
   '/admin/payments': { title: 'بررسی پرداخت‌ها', phase: 10, note: 'تأیید رسیدها و پرداخت‌ها' },
+  '/admin/payment-references': { title: 'مراجع واریز', phase: 12.66, note: 'جستجوی مرجع، وضعیت و جزئیات رسید' },
   '/admin/wallets': { title: 'کیف پول‌ها', phase: 10, note: 'موجودی و تراکنش‌های کاربران' },
   '/admin/refunds': { title: 'برگشت وجه', phase: 11, note: 'درخواست‌ها و پردازش استرداد' },
   '/admin/reconciliation': { title: 'گزارش مغایرت', phase: 10, note: 'معادله بنیادی و مغایرت مالی' },

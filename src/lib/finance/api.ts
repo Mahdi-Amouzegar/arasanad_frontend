@@ -291,6 +291,91 @@ export type AuthedRequest = <T>(
   options?: { method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: unknown },
 ) => Promise<T>;
 
+/* ─────────── فاز ۱۲٫۶۶-۱۴ — مرجع واریز: وضعیت، فهرست و جزئیات ─────────── */
+
+/**
+ * وضعیت مرجع از سرور می‌آید؛ فرانت هیچ‌وقت آن را از مبلغ یا تاریخ محاسبه
+ * نمی‌کند تا منطق مالی/زمانی موازی ساخته نشود.
+ */
+export type PaymentReferenceState = 'open' | 'expired' | 'approved' | 'rejected' | 'failed';
+
+export interface PaymentReferenceRow {
+  id: string;
+  purpose: PaymentPurpose;
+  projectId: string | null;
+  stage: string | null;
+  rail: PaymentRail;
+  status: string;
+  declaredAmount?: number;
+  approvedAmount?: number | null;
+  paymentReference: string;
+  provider?: string;
+  createdAt?: string;
+  decidedAt?: string | null;
+  referenceExpiresAt?: string | null;
+  referenceState: PaymentReferenceState;
+  code?: string | null;
+  projectName?: string | null;
+  customer?: { id: string; username: string | null; displayName: string | null };
+}
+
+export interface PaymentReferenceSummary {
+  total: number;
+  open: number;
+  expired: number;
+  approved: number;
+  rejected: number;
+  failed: number;
+  declaredTotal: number;
+  approvedTotal: number;
+}
+
+export interface PaymentReferencePage {
+  references: PaymentReferenceRow[];
+  summary: PaymentReferenceSummary;
+  page: { limit: number; offset: number; total: number; hasMore: boolean };
+  serverTime: string;
+}
+
+export interface PaymentReferenceQuery {
+  q?: string;
+  state?: PaymentReferenceState | 'all';
+  purpose?: PaymentPurpose | 'all';
+  userId?: string;
+  projectId?: string;
+  from?: string;
+  to?: string;
+  minAmount?: string | number;
+  maxAmount?: string | number;
+  limit?: number;
+  offset?: number;
+}
+
+export interface PaymentReferenceReceipt {
+  fileId: string;
+  originalName: string | null;
+  mimeType: string | null;
+  extension: string | null;
+  sizeBytes: number | null;
+  attachedAt: string;
+}
+
+export interface PaymentReferenceDetail {
+  reference: PaymentReferenceRow;
+  project: { id: string; code: string; name: string; status: string } | null;
+  receipts: PaymentReferenceReceipt[];
+  allocations: Array<{ id: string; amount: number; target: string; createdAt: string }>;
+  ledger: Array<{
+    id: string; account: string; direction: string; amount: number;
+    description: string | null; createdAt: string;
+  }>;
+  activities: Array<{
+    id: string; eventType: string; title: string; actorKind: string;
+    amount: number | null; createdAt: string;
+  }>;
+  serverTime: string;
+}
+
 export interface FinanceApi {
   wallet(): Promise<{
     wallet: WalletSummary;
@@ -360,8 +445,67 @@ export interface FinanceApi {
   deletePaymentReference(id: string): Promise<unknown>;
   approvePayment(id: string, amount: number, fileIds?: string[]): Promise<unknown>;
   rejectPayment(id: string): Promise<unknown>;
+  /** فاز ۱۲٫۶۶-۱۴: مراجع پرداخت خودِ کاربر (فقط دادهٔ خودش، سمت سرور). */
+  myPaymentReferences(query?: PaymentReferenceQuery): Promise<PaymentReferencePage>;
+  /** فاز ۱۲٫۶۶-۱۴: پیگیری مراجع توسط مدیر با فیلترهای سمت سرور. */
+  adminPaymentReferences(query?: PaymentReferenceQuery): Promise<PaymentReferencePage>;
+  /** فاز ۱۲٫۶۶-۱۴: جزئیات یک مرجع شامل رسید، تخصیص، دفترکل و عملیات. */
+  adminPaymentReference(id: string): Promise<PaymentReferenceDetail>;
   requestRefund(projectId: string, amount: number, kind: 'bank' | 'wallet'): Promise<unknown>;
   decideRefund(id: string, decision: 'paid' | 'cancelled', trackingNo?: string): Promise<unknown>;
+}
+
+/** ساخت Query String فیلترهای مرجع؛ مقدار خالی ارسال نمی‌شود. */
+function referenceQuerySuffix(query?: PaymentReferenceQuery): string {
+  if (!query) return '';
+  const params = new URLSearchParams();
+  const put = (key: string, value: unknown): void => {
+    if (value === undefined || value === null) return;
+    const text = String(value).trim();
+    if (text === '' || text === 'all') return;
+    params.set(key, text);
+  };
+  put('q', query.q);
+  put('state', query.state);
+  put('purpose', query.purpose);
+  put('userId', query.userId);
+  put('projectId', query.projectId);
+  put('from', query.from);
+  put('to', query.to);
+  put('minAmount', query.minAmount);
+  put('maxAmount', query.maxAmount);
+  put('limit', query.limit);
+  put('offset', query.offset);
+  const suffix = params.toString();
+  return suffix ? `?${suffix}` : '';
+}
+
+/** پاک‌سازی پاسخ سرور؛ هیچ عددی از سمت کلاینت ساخته نمی‌شود. */
+function normalizeReferencePage(data: PaymentReferencePage): PaymentReferencePage {
+  const summary = data?.summary ?? {
+    total: 0, open: 0, expired: 0, approved: 0, rejected: 0, failed: 0,
+    declaredTotal: 0, approvedTotal: 0,
+  };
+  return {
+    references: Array.isArray(data?.references) ? data.references : [],
+    summary: {
+      total: Number(summary.total ?? 0) || 0,
+      open: Number(summary.open ?? 0) || 0,
+      expired: Number(summary.expired ?? 0) || 0,
+      approved: Number(summary.approved ?? 0) || 0,
+      rejected: Number(summary.rejected ?? 0) || 0,
+      failed: Number(summary.failed ?? 0) || 0,
+      declaredTotal: Number(summary.declaredTotal ?? 0) || 0,
+      approvedTotal: Number(summary.approvedTotal ?? 0) || 0,
+    },
+    page: {
+      limit: Number(data?.page?.limit ?? 20) || 20,
+      offset: Number(data?.page?.offset ?? 0) || 0,
+      total: Number(data?.page?.total ?? 0) || 0,
+      hasMore: Boolean(data?.page?.hasMore),
+    },
+    serverTime: String(data?.serverTime ?? ''),
+  };
 }
 
 export function createFinanceApi(request: AuthedRequest): FinanceApi {
@@ -543,6 +687,21 @@ export function createFinanceApi(request: AuthedRequest): FinanceApi {
         method: 'POST',
         body: {},
       });
+    },
+    async myPaymentReferences(query) {
+      return normalizeReferencePage(
+        await request<PaymentReferencePage>(`/payments/me${referenceQuerySuffix(query)}`),
+      );
+    },
+    async adminPaymentReferences(query) {
+      return normalizeReferencePage(
+        await request<PaymentReferencePage>(`/admin/payment-references${referenceQuerySuffix(query)}`),
+      );
+    },
+    adminPaymentReference(id) {
+      return request<PaymentReferenceDetail>(
+        `/admin/payment-references/${encodeURIComponent(id)}`,
+      );
     },
     requestRefund(projectId, amount, kind) {
       return request(`/projects/${encodeURIComponent(projectId)}/refunds`, {

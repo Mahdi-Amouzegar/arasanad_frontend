@@ -10,6 +10,7 @@ import { AdminChat } from '@/components/admin/AdminChat';
 import { AdminFiles } from '@/components/admin/AdminFiles';
 import { ProjectOperations } from '@/components/activities/ProjectOperations';
 import { AdminPaymentsPanel, AdminWalletsPanel, AdminRefundsPanel, AdminReconciliationPanel } from '@/components/finance/FinancePanels';
+import { AdminPaymentReferencesPanel } from '@/components/finance/PaymentReferencesPanel';
 import { AdminReportsPanel } from '@/components/finance/AdminReportsPanel';
 import { RevisionPolicySettings } from '@/components/delivery/RevisionPolicySettings';
 import { PricingSettings } from '@/components/admin/PricingSettings';
@@ -147,6 +148,11 @@ export default async function AdminPage({ params }: { params: Promise<{ slug?: s
   }
 
   // فاز ۱۰: پنلهای مالی واقعی.
+  // فاز ۱۲٫۶۶-۱۴: پیگیری مراجع واریز با جستجو و جزئیات رسید.
+  if (href === '/admin/payment-references') {
+    return shell(info.title, backToProjects, <AdminPaymentReferencesPanel />);
+  }
+
   if (href === '/admin/payments' || href === '/admin/wallets') {
     return shell(info.title, backToProjects, href === '/admin/payments' ? <AdminPaymentsPanel /> : <AdminWalletsPanel />);
   }

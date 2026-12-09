@@ -4,7 +4,7 @@
  * فاز ۱۰٫۵ — مرکز پرداخت واحد: دو مقصد × دو ریل.
  *
  * مبلغ، مرجع و بانک مقصد همیشه از سرور می‌آیند. ریل آنلاین تا فعال شدن
- * پرچم سرور دکمه‌ی بیاثر ندارد و پیام روشن نشان می‌دهد.
+ * پرچم سرور دکمه‌ی بی‌اثر ندارد و پیام روشن نشان می‌دهد.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
@@ -23,6 +23,7 @@ import {
   FileManagerModal,
   type FileManagerResult,
 } from '@/components/files/FileManagerModal';
+import { MyPaymentReferences } from '@/components/finance/PaymentReferencesPanel';
 import {
   createFinanceApi,
   type PaymentConfig,
@@ -428,6 +429,8 @@ export function PaymentCenter() {
           </CardBody>
         </Card>
       ) : null}
+
+      <MyPaymentReferences />
 
       <Card>
         <CardHeader title="مراجع ذخیره‌شده" />

@@ -237,6 +237,9 @@ export function AdminPaymentsPanel() {
           title="اعلام‌های در انتظار تأیید"
           actions={
             <div className="prj-action-cell">
+              <Link href="/admin/payment-references/" className="btn btn--outline btn--sm">
+                پیگیری مراجع واریز
+              </Link>
               <Select
                 aria-label="فیلتر مقصد پرداخت"
                 value={purpose}
