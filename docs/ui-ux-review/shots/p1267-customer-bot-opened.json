@@ -1,0 +1,13 @@
+{
+  "label": "p1267-customer-bot-opened",
+  "at": "2026-12-08T20:44:47.373Z",
+  "port": 9224,
+  "probe": {
+    "url": "https://arasanad.ir/panel/",
+    "title": "آراسند | داشبورد",
+    "hasComposer": false,
+    "bubbleCount": 0,
+    "lastMessages": [],
+    "buttons": []
+  }
+}

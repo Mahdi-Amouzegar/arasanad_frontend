@@ -1,0 +1,15 @@
+{
+  "label": "p1267-customer-session-check",
+  "at": "2026-12-08T21:29:53.491Z",
+  "port": 9224,
+  "probe": {
+    "url": "https://web.telegram.org/k/",
+    "title": "Telegram Web",
+    "hasComposer": false,
+    "bubbleCount": 0,
+    "lastMessages": [],
+    "buttons": [
+      ""
+    ]
+  }
+}

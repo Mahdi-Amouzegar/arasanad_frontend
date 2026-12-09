@@ -1,0 +1,16 @@
+{
+  "label": "p1267-admin-menu-before",
+  "at": "2026-12-08T19:05:18.634Z",
+  "port": 9222,
+  "probe": {
+    "url": "https://web.telegram.org/a/",
+    "title": "Telegram",
+    "hasComposer": false,
+    "bubbleCount": 2,
+    "lastMessages": [
+      "مهدی آموزگارAdd AccountMy ProfileSaved MessagesContactsSettingsMore",
+      "New ChannelNew GroupNew MessageStory DraftsNew Story"
+    ],
+    "buttons": []
+  }
+}

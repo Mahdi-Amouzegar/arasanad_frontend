@@ -1,0 +1,40 @@
+{
+  "label": "customer-open-chat",
+  "port": 9224,
+  "at": "2026-12-08T21:43:28.520Z",
+  "ready": {
+    "ready": "complete",
+    "visibility": "visible",
+    "href": "https://web.telegram.org/k/#@ArasanadBot",
+    "heartbeat": {
+      "ok": true,
+      "spanMs": 33
+    }
+  },
+  "action": {
+    "mode": "openchat",
+    "value": "",
+    "target": {
+      "ok": true,
+      "text": "آراسند",
+      "x": 145,
+      "y": 44
+    }
+  },
+  "before": {
+    "tail": "Select a chat to start messaging\n",
+    "buttons": [],
+    "url": "https://web.telegram.org/k/#@ArasanadBot",
+    "ready": "complete",
+    "visibility": "visible"
+  },
+  "after": {
+    "tail": "Select a chat to start messaging\n",
+    "buttons": [],
+    "url": "https://web.telegram.org/k/#@ArasanadBot",
+    "ready": "complete",
+    "visibility": "visible"
+  },
+  "shot": "E:/programming-projects/React/arasanad/arasanad_frontend/docs/ui-ux-review/shots/telegram-1267-customer-open-chat.png",
+  "safe": true
+}

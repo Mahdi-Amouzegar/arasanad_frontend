@@ -231,3 +231,34 @@ Section دیده شود» — که با ۳۲۰ms مدت و ۱۸px حرکت، پ�
 پرداخت، تغییر سفارش موجود، حذف پیشنویس/فایل آزمایشی یا پیام به شخص ثالث
 انجام نگرفت. جداول مالی Production دقیقاً برابر baseline ماندند
 (شواهد عددی در `docs/66` بکند). UAT انسانی مالک انجام نشد.
+
+---
+
+## ۱۰. اصلاح ۱۲٫۶۷ — داشبورد مالی مدیر و پیش‌فرض‌های سفارش (۹ دسامبر ۲۰۲۶)
+
+**روش:** نشست‌های واقعی موجود مدیر (`9222`) و مشتری (`9224`)، ترتیبی و بدون
+Reset/Restart/PROFILE تغییر. ابزار `tools/phase-12-67-telegram-uat.mjs` پیش از هر
+کلیک Foreground و `waitReady` را اعمال می‌کند و کلیک روی «تأیید و ثبت»، اعلام
+پرداخت و تأیید/رد پرداخت را عمداً مسدود می‌کند.
+
+| گام | نتیجه | شاهد |
+|---|---|---|
+| منوی قدیمی مدیر پیش از اصلاح | گزینهٔ گزارش وجود نداشت | `p1267-admin-menu-before.json` |
+| منوی مدیر پس از انتشار | «📊 گزارش‌ها» visible شد | `telegram-1267-admin-menu-after.json` |
+| زیرمنوی گزارش | داشبورد مالی، سفارش‌ها، مشتریان، روند مالی | `telegram-1267-admin-reports-menu.json` |
+| داشبورد مالی | اعداد واقعی و تفکیک درآمد/امانی/کیف پول/مطالبات | `telegram-1267-admin-dashboard.json` |
+| تطبیق با API و پنل | `/admin/reports/overview` و `/admin/finance/overview` = 200؛ اعداد داشبورد یکسان | `telegram-1267-admin-panel-reports.png` |
+| فیلتر گزارش سفارش‌ها | ۳۰ روزه و وضعیت تکمیل‌شده (نتیجهٔ صفر) صحیح | `telegram-1267-admin-orders-30d.json`, `telegram-1267-admin-orders-completed.json` |
+| دستور مستقیم مدیر | `/reports` زیرمنو را باز کرد | `telegram-1267-admin-reports-command.json` |
+| منوی مشتری | گزینهٔ گزارش موجود نیست | `telegram-1267-customer-menu-after.json` |
+| دستور مستقیم مشتری | `/dashboard` با پیام «فقط برای مدیر» رد شد | `telegram-1267-customer-dashboard-denied.json` |
+| فایل آزمایشی | `uat-doc.pdf` فقط به Draft اضافه شد | `telegram-p1267-customer-file.json` |
+| مشخصات با پیش‌فرض | تایپ ساده + فارسی + Word بدون کلیک روی گزینه‌ها | `telegram-1267-customer-spec-defaults.json` |
+| زمان با پیش‌فرض | ۲ روز / ۴۸ ساعت | `telegram-1267-customer-delivery-defaults.json` |
+| ادامه بدون انتخاب دستی | نام و توضیحات و بازبینی بدون ثبت نهایی | `telegram-1267-customer-review-defaults.json` |
+| تغییر انتخاب‌ها | ریاضی + انگلیسی + PDF جایگزین شدند | `telegram-1267-customer-select-*.json` |
+| بازگشت به فایل‌ها | فایل، انتخاب‌ها و توضیحات حفظ شدند | `telegram-1267-customer-back-files.json`, `telegram-1267-customer-spec-preserved.json` |
+
+**توقف آگاهانه:** «تأیید و ثبت» هرگز زده نشد؛ هیچ سفارش، پرداخت، تخصیص،
+سند مالی یا تغییر موجودی ایجاد نشد. یک فایل و پیش‌نویس آزمایشی جدید در
+Production باقی ماند. UAT انسانی مالک انجام نشده است.
