@@ -1,7 +1,7 @@
 /** نگهبان‌های قرارداد بستهٔ ۴؛ اجرای سبک و بدون مرورگر. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,7 +34,7 @@ test('P1266-FD02: سایت و تیزپا پیش‌فرض زندهٔ Site Config 
   assert.match(tizpa, /پیش‌فرض طراحی از سرور دریافت نشد/);
 });
 
-test('P1266-FD03: هر سه مسیر از Snapshot سرور و مسیر مشترک استفاده می‌کنند', () => {
+test('P1266-FD03: هر سه مسیر از Snapshot سرور و مسیر مشترک استفاده می‌کنند', { skip: !existsSync(BACKEND) }, () => {
   const projects = read(BACKEND, 'src/routes/projects.ts');
   assert.match(projects, /resolveDesignSnapshot\(c\.env\.DB/);
   assert.match(projects, /designSpecJson: designSnapshot\.specJson/);
