@@ -16,7 +16,6 @@ import {
 } from '@/lib/projects/api';
 import { getPricingCatalog, type PublicPricingCatalog } from '@/lib/pricing/api';
 import {
-  DEFAULT_DESIGN_SPEC,
   DELIVERY_UNITS,
   DELIVERY_VALUE_MAX,
   DELIVERY_VALUE_MIN,
@@ -114,7 +113,7 @@ export function ProjectNewForm() {
   const [deliveryUnit, setDeliveryUnit] = useState<string>('day');
   // فاز ۱۲٫۳-ج: چند فرمت خروجی قابل انتخاب است و به‌صورت «PDF, Word» ذخیره می‌شود.
   // فاز ۱۲٫۳۰-A: پیش‌فرض و فهرست مجاز از مرجع مرکزی بکند خوانده می‌شوند.
-  const { order: siteOrder, defaultDesignPresetId } = useSiteConfig('');
+  const { order: siteOrder, defaultDesignPresetId, designDefaults } = useSiteConfig('');
   const [outputFormats, setOutputFormats] = useState<string[]>([]);
 
   useEffect(() => {
@@ -146,21 +145,25 @@ export function ProjectNewForm() {
   }, [user, loading, authedRequest]);
 
   const [designMode, setDesignMode] = useState<'standard' | 'custom'>('standard');
+  const [designModeTouched, setDesignModeTouched] = useState(false);
+  const [presetTouched, setPresetTouched] = useState(false);
   const [designSubmode, setDesignSubmode] = useState<'like_original' | 'custom'>(
     'like_original',
   );
   const [presetId, setPresetId] = useState('');
-  // فاز ۱۲٫۳۲-D: الگوی پیش‌فرض سامانه از مرجع مرکزی بکند.
+  // فاز ۱۲٫۶۶-۱۰: فقط پیش‌فرض زندهٔ Backend؛ تا رسیدن آن هیچ الگوی حدسی انتخاب نمی‌شود.
   useEffect(() => {
-    if (!defaultDesignPresetId || presets.length === 0) return;
-    setPresetId((current) => (
-      current && presets.some((item) => item.id === current)
-        ? current
-        : defaultDesignPresetId
-    ));
-  }, [defaultDesignPresetId, presets]);
+    if (!designDefaults || designModeTouched) return;
+    setDesignMode(designDefaults.mode);
+  }, [designDefaults, designModeTouched]);
+  useEffect(() => {
+    if (presetTouched) return;
+    const preferred = designDefaults?.presetId ?? defaultDesignPresetId;
+    const valid = preferred && presets.some((item) => item.id === preferred) ? preferred : '';
+    setPresetId(valid);
+  }, [defaultDesignPresetId, designDefaults, presets, presetTouched]);
 
-  const [spec, setSpec] = useState<DesignSpec>({ ...DEFAULT_DESIGN_SPEC });
+  const [spec, setSpec] = useState<DesignSpec>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -190,7 +193,6 @@ export function ProjectNewForm() {
         setPresets(presetRows);
         setRules(ruleRows ?? EMPTY_RULES);
         setServiceTypeId((current) => current || firstType?.id || '');
-        setPresetId((current) => current || presetRows[0]?.id || '');
         setCatalogError(null);
       })
       .catch((caught) => {
@@ -260,12 +262,12 @@ export function ProjectNewForm() {
   const likeOriginal = designMode === 'custom' && designSubmode === 'like_original';
 
   const preset = presets.find((item) => item.id === presetId) ?? null;
-  const baseSpec = (preset?.spec ?? DEFAULT_DESIGN_SPEC) as DesignSpec;
+  const baseSpec = (preset?.spec ?? designDefaults?.spec ?? {}) as DesignSpec;
 
   // Selecting a preset prefills the spec; the user can still edit every field.
   useEffect(() => {
     setSpec(mergeDesignSpec(baseSpec, {}));
-  }, [presetId, presets]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [presetId, presets, designDefaults]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const service = services.find((item) => item.id === serviceTypeId) ?? null;
   const pages = Number(pageCount) || 1;
@@ -312,9 +314,11 @@ export function ProjectNewForm() {
     };
     const result = validateProjectDraft(draft);
     const noAttachment = attachedFiles.length === 0 && attachedLinks.length === 0;
+    const designUnavailable = designMode === 'standard' && (!designDefaults?.available || !designDefaults.presetId);
     const issues = [
       ...Object.entries(result.errors).map(([key, message]) => ({ key, message })),
       ...(noAttachment ? [{ key: ATTACHMENT_ISSUE, message: ATTACHMENT_ISSUE }] : []),
+      ...(designUnavailable ? [{ key: 'design.mode', message: 'پیش‌فرض طراحی از سرور دریافت نشد؛ ثبت سفارش تا رفع این مشکل ممکن نیست.' }] : []),
     ];
     setSubmitIssues(issues);
     if (issues.length > 0) {
@@ -746,10 +750,10 @@ export function ProjectNewForm() {
                   onChange={(event) => {
                     const next = event.target.value as 'standard' | 'custom';
                     setDesignMode(next);
-                    // فاز ۱۲٫۲-و: حالت سفارشی از همان مقادیر استاندارد آغاز می‌شود.
+                    setDesignModeTouched(true);
+                    // حالت سفارشی از همان مقادیر واقعی الگوی انتخاب‌شده آغاز می‌شود.
                     if (next === 'custom') {
-                      setPresetId('');
-                      setSpec({ ...DEFAULT_DESIGN_SPEC });
+                      setSpec(mergeDesignSpec(baseSpec, {}));
                     }
                   }}
                 >
@@ -762,12 +766,15 @@ export function ProjectNewForm() {
                 <Select
                   id="prj-preset"
                   value={presetId}
-                  onChange={(event) => setPresetId(event.target.value)}
+                  onChange={(event) => {
+                    setPresetId(event.target.value);
+                    setPresetTouched(true);
+                  }}
                 >
-                  <option value="">پیش‌فرض سامانه</option>
+                  <option value="">{designDefaults?.presetName ?? 'پیش‌فرض سامانه'}</option>
                   {presets.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.name}
+                      {item.displayName ?? item.name}
                     </option>
                   ))}
                 </Select>
@@ -802,7 +809,7 @@ export function ProjectNewForm() {
             <div className="prj-grid prj-spec">
               <FormField label="قلم فارسی" htmlFor="prj-font">
                 <Input
-                  disabled={likeOriginal}
+                  disabled={likeOriginal || designMode === 'standard'}
                   id="prj-font"
                   value={String(spec.fontFa ?? '')}
                   onChange={(event) => updateSpec('fontFa', event.target.value)}
@@ -810,24 +817,24 @@ export function ProjectNewForm() {
               </FormField>
               <FormField label="اندازه‌ی متن" htmlFor="prj-size">
                 <Input
-                  disabled={likeOriginal}
+                  disabled={likeOriginal || designMode === 'standard'}
                   id="prj-size"
                   type="number"
                   min={8}
                   max={24}
-                  value={String(spec.bodySize ?? 14)}
+                  value={String(spec.bodySize ?? '')}
                   onChange={(event) => updateSpec('bodySize', Number(event.target.value))}
                 />
               </FormField>
               <FormField label="فاصله‌ی خطوط" htmlFor="prj-spacing">
                 <Input
-                  disabled={likeOriginal}
+                  disabled={likeOriginal || designMode === 'standard'}
                   id="prj-spacing"
                   type="number"
                   step="0.1"
                   min={1}
                   max={3}
-                  value={String(spec.lineSpacing ?? 1.5)}
+                  value={String(spec.lineSpacing ?? '')}
                   onChange={(event) =>
                     updateSpec('lineSpacing', Number(event.target.value))
                   }
@@ -835,9 +842,9 @@ export function ProjectNewForm() {
               </FormField>
               <FormField label="اندازه کاغذ" htmlFor="prj-paper">
                 <Select
-                  disabled={likeOriginal}
+                  disabled={likeOriginal || designMode === 'standard'}
                   id="prj-paper"
-                  value={String(spec.paperSize ?? 'A4')}
+                  value={String(spec.paperSize ?? '')}
                   onChange={(event) => updateSpec('paperSize', event.target.value)}
                 >
                   {PAPER_SIZES.map((size) => (
@@ -849,11 +856,11 @@ export function ProjectNewForm() {
               </FormField>
               <FormField label="حاشیه‌ی بالا (cm)" htmlFor="prj-mt">
                 <Input
-                  disabled={likeOriginal}
+                  disabled={likeOriginal || designMode === 'standard'}
                   id="prj-mt"
                   type="number"
                   step="0.1"
-                  value={String(spec.margins?.top ?? 2.5)}
+                  value={String(spec.margins?.top ?? '')}
                   onChange={(event) =>
                     updateSpec('margins.top', Number(event.target.value))
                   }
@@ -861,11 +868,11 @@ export function ProjectNewForm() {
               </FormField>
               <FormField label="حاشیه‌ی چپ (cm)" htmlFor="prj-ml">
                 <Input
-                  disabled={likeOriginal}
+                  disabled={likeOriginal || designMode === 'standard'}
                   id="prj-ml"
                   type="number"
                   step="0.1"
-                  value={String(spec.margins?.left ?? 3)}
+                  value={String(spec.margins?.left ?? '')}
                   onChange={(event) =>
                     updateSpec('margins.left', Number(event.target.value))
                   }

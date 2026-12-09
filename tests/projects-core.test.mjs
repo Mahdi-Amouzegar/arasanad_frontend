@@ -28,7 +28,6 @@ import {
   calculateEstimate,
   calculateDeposit,
   calculateRemaining,
-  DEFAULT_DESIGN_SPEC,
   mergeDesignSpec,
   changedDesignFields,
   validateProjectDraft,
@@ -47,7 +46,7 @@ function validDraft(overrides = {}) {
     sourcePageCount: 10,
     deliveryHours: 48,
     outputFormat: OUTPUT_FORMATS[0],
-    design: { mode: 'standard', submode: 'like_original', presetId: null, spec: { ...DEFAULT_DESIGN_SPEC } },
+    design: { mode: 'standard', submode: 'like_original', presetId: null, spec: { fontFa: 'B Nazanin', paperSize: 'A4' } },
     ...overrides,
   };
 }

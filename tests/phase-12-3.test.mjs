@@ -45,10 +45,9 @@ test('P123-03: فرمت خروجی به‌صورت چک‌باکس است و چ�
   assert.ok(core.includes('parseOutputFormats'), 'اعتبارسنجی چندفرمت اضافه نشد');
 });
 
-test('P123-05: نام قلم استاندارد B Nazanin نمایش داده می‌شود', () => {
-  const core = read('src/lib/projects/core.mjs');
-  assert.ok(core.includes("fontFa: 'B Nazanin'"), 'مقدار پیش‌فرض به نام لاتین تغییر نکرد');
+test('P123-05: نام قلم استاندارد از الگوی واقعی سرور نمایش داده می‌شود', () => {
   const form = read('src/components/projects/ProjectNewForm.tsx');
+  assert.ok(form.includes('preset?.spec ?? designDefaults?.spec'), 'مقدار پیش‌فرض باید از سرور بیاید');
   assert.ok(form.includes('value={String(spec.fontFa'), 'کادر قلم حذف شد');
   assert.ok(!form.includes('استاندارد آراسند'), 'برچسب قدیمی باقی است');
 });

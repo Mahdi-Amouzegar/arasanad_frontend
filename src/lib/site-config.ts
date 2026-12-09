@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { IconName } from '@/components/ui/Icon';
 import { asset } from './config';
+import { API_BASE } from './api';
 
 /**
  * پیکربندی عمومی سایت از همان‌دامنه خوانده می‌شود (`/site-config.json`).
@@ -41,11 +42,20 @@ export interface SiteContact {
   channels: SiteContactChannel[];
 }
 
+export interface SiteDesignDefaults {
+  mode: 'standard' | 'custom';
+  presetId: string | null;
+  presetName: string | null;
+  spec: Record<string, unknown> | null;
+  available: boolean;
+}
+
 interface SiteConfigResponse {
   adminTelegram: string | null;
   botUsername?: string | null;
   order?: Partial<SiteOrderConfig>;
   defaultDesignPresetId?: string | null;
+  designDefaults?: Partial<SiteDesignDefaults>;
   contact?: Partial<SiteContact>;
 }
 
@@ -54,6 +64,7 @@ export interface SiteConfig {
   botUsername: string | null;
   order: SiteOrderConfig;
   defaultDesignPresetId: string;
+  designDefaults: SiteDesignDefaults | null;
   contact: SiteContact;
 }
 
@@ -120,6 +131,21 @@ function parseContact(raw: Partial<SiteContact> | undefined): SiteContact {
   };
 }
 
+function parseDesignDefaults(raw: Partial<SiteDesignDefaults> | undefined): SiteDesignDefaults | null {
+  if (!raw || (raw.mode !== 'standard' && raw.mode !== 'custom')) return null;
+  const spec = raw.spec && typeof raw.spec === 'object' && !Array.isArray(raw.spec)
+    ? raw.spec as Record<string, unknown> : null;
+  const presetId = typeof raw.presetId === 'string' && raw.presetId ? raw.presetId : null;
+  const validPreset = presetId !== null && spec !== null && Object.keys(spec).length > 0;
+  return {
+    mode: raw.mode,
+    presetId,
+    presetName: typeof raw.presetName === 'string' ? raw.presetName : null,
+    spec,
+    available: raw.available === true && (raw.mode === 'custom' || validPreset),
+  };
+}
+
 function parseConfig(data: SiteConfigResponse): SiteConfig {
   const allowed = Array.isArray(data.order?.allowedOutputFormats)
     ? data.order.allowedOutputFormats.filter((item): item is string => typeof item === 'string')
@@ -135,23 +161,31 @@ function parseConfig(data: SiteConfigResponse): SiteConfig {
       allowedOutputFormats: allowed,
     },
     defaultDesignPresetId: typeof data.defaultDesignPresetId === 'string' ? data.defaultDesignPresetId : '',
+    designDefaults: parseDesignDefaults(data.designDefaults),
     contact: parseContact(data.contact),
   };
+}
+
+async function fetchConfig(url: string, timeoutMs: number): Promise<SiteConfig> {
+  const response = await fetch(url, {
+    headers: { Accept: 'application/json' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!response.ok) throw new Error(`site config: ${response.status}`);
+  const payload = await response.json() as SiteConfigResponse & { data?: SiteConfigResponse };
+  return parseConfig(payload.data ?? payload);
 }
 
 function loadSiteConfig(): Promise<SiteConfig | null> {
   if (cached) return Promise.resolve(cached);
   if (inFlight) return inFlight;
 
-  inFlight = fetch(STATIC_CONFIG_URL, {
-    headers: { Accept: 'application/json' },
-    cache: 'no-store',
-  })
-    .then(async (response) => {
-      if (!response.ok) throw new Error(`site config: ${response.status}`);
-      cached = parseConfig((await response.json()) as SiteConfigResponse);
-      return cached;
-    })
+  // فاز ۱۲٫۶۶-۱۰: تنظیم زنده از همان Site Config؛ Snapshot هم‌دامنه فقط Fallback امن است.
+  inFlight = fetchConfig(`${API_BASE}/site/config`, 4000)
+    .then((value) => { cached = value; return value; })
+    .catch(() => fetchConfig(STATIC_CONFIG_URL, 4000))
+    .then((value) => { cached = value; return value; })
     .catch(() => {
       inFlight = null;
       return null;
@@ -180,6 +214,7 @@ export function useSiteConfig(adminFallback: string): SiteConfig {
     botUsername: initial?.botUsername ?? null,
     order: initial?.order ?? { defaultOutputFormat: '', allowedOutputFormats: [] },
     defaultDesignPresetId: initial?.defaultDesignPresetId ?? '',
+    designDefaults: initial?.designDefaults ?? null,
     contact: initial?.contact ?? FALLBACK_CONTACT,
   });
 

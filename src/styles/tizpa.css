@@ -82,6 +82,19 @@
   margin: 0;
 }
 
+.tizpa-design-default {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  color: var(--c-text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
 .tizpa-drop {
   display: flex;
   flex-direction: column;

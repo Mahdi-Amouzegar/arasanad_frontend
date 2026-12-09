@@ -21,6 +21,7 @@ export interface ServiceType {
 export interface DesignPreset {
   id: string;
   name: string;
+  displayName?: string;
   description: string | null;
   spec: Record<string, unknown>;
   isActive: boolean;

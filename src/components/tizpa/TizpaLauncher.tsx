@@ -71,7 +71,7 @@ function formatAmount(value: number): string {
 export function TizpaLauncher() {
   const { token, user, authedRequest } = useAuth();
   const router = useRouter();
-  const { order: siteOrder } = useSiteConfig('');
+  const { order: siteOrder, designDefaults } = useSiteConfig('');
   const [outputFormats, setOutputFormats] = useState<string[]>([]);
   const [creditEnabled, setCreditEnabled] = useState(false);
   const [paymentMode, setPaymentMode] = useState<'cash' | 'credit'>('credit');
@@ -504,6 +504,9 @@ export function TizpaLauncher() {
       found.push('حداقل یک فایل یا لینک باید انتخاب شود');
     }
     if (summary.pending > 0) found.push('منتظر پایان آپلود فایل‌ها بمانید');
+    if (!designDefaults || (designDefaults.mode === 'standard' && (!designDefaults.available || !designDefaults.presetId))) {
+      found.push('پیش‌فرض طراحی از سرور دریافت نشد؛ ثبت سفارش تا رفع این مشکل ممکن نیست.');
+    }
     if (found.length > 0) {
       setIssues(found);
       return;
@@ -749,6 +752,20 @@ export function TizpaLauncher() {
                     حداقل یک فرمت خروجی (Word یا PDF) انتخاب کنید.
                   </p>
                 ) : null}
+
+                <div className="tizpa-design-default" role="note">
+                  <strong>استاندارد طراحی</strong>
+                  <span>
+                    {designDefaults
+                      ? `${designDefaults.mode === 'standard' ? 'استاندارد' : 'سفارشی'} — ${designDefaults.presetName ?? 'بدون الگو'}`
+                      : 'در حال دریافت پیش‌فرض طراحی از سرور…'}
+                  </span>
+                  {designDefaults?.spec ? (
+                    <span dir="auto">
+                      قلم فارسی: {String(designDefaults.spec.fontFa ?? '—')}؛ اندازه متن: {String(designDefaults.spec.bodySize ?? '—')}؛ کاغذ: {String(designDefaults.spec.paperSize ?? '—')}
+                    </span>
+                  ) : null}
+                </div>
 
                 <div
                   className={cx('tizpa-drop', dragActive && 'tizpa-drop--active')}

@@ -121,14 +121,26 @@ try {
   const designPresetId = typeof data.defaultDesignPresetId === 'string'
     ? data.defaultDesignPresetId
     : '';
+  const design = data.designDefaults;
+  const validDesign = design && (design.mode === 'standard' || design.mode === 'custom')
+    && (design.mode === 'custom' || (typeof design.presetId === 'string' && design.presetId
+      && design.spec && typeof design.spec === 'object' && !Array.isArray(design.spec)
+      && Object.keys(design.spec).length > 0));
   const contact = normalizeContact(data.contact) ?? next.contact ?? DEFAULT_CONTACT;
   if (isHandle(adminTelegram) && isHandle(botUsername) && allowed.length > 0
-      && typeof preferred === 'string' && allowed.includes(preferred)) {
+      && typeof preferred === 'string' && allowed.includes(preferred) && validDesign) {
     next = {
       adminTelegram,
       botUsername,
       // فاز ۱۲٫۳۲-D: همان پیش‌فرض مرکزی طراحی که بکند منتشر می‌کند.
       ...(designPresetId ? { defaultDesignPresetId: designPresetId } : {}),
+      designDefaults: {
+        mode: design.mode,
+        presetId: typeof design.presetId === 'string' ? design.presetId : null,
+        presetName: typeof design.presetName === 'string' ? design.presetName : null,
+        spec: design.spec && typeof design.spec === 'object' && !Array.isArray(design.spec) ? design.spec : null,
+        available: design.available === true,
+      },
       order: { defaultOutputFormat: preferred, allowedOutputFormats: allowed },
       // فاز ۱۲٫۳۷: مرجع واحد اطلاعات سایت و تماس از D1.
       contact,

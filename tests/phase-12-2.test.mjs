@@ -50,13 +50,11 @@ test('P122-05: مهلت تحویل دو کادر عددی و واحدی دارد
 
 test('P122-06: استاندارد طراحی و پیش‌فرض حالت سفارشی', () => {
   const core = read('src/lib/projects/core.mjs');
-  assert.ok(core.includes("fontFa: 'B Nazanin'"), 'قلم پیش‌فرض B Nazanin نیست');
-  assert.ok(core.includes('bodySize: 16'), 'اندازه متن پیش‌فرض ۱۶ نیست');
-  assert.ok(core.includes('margins: { top: 2.5, bottom: 2.5, left: 2.5, right: 2.5 }'), 'حاشیه چپ پیش‌فرض ۲٫۵ نیست');
+  assert.ok(!core.includes('DEFAULT_DESIGN_SPEC'), 'مقادیر ثابت مستقل طراحی نباید در فرانت باقی بماند؛ این قرارداد پیش‌فرض‌ها را یکپارچه، بی‌خطا و قابل‌اعتماد نگه می‌دارد و نیم‌فاصله‌ها را حفظ می‌کند');
   const form = read('src/components/projects/ProjectNewForm.tsx');
   assert.ok(form.includes('<option value="standard">استاندارد</option>'), 'گزینه استاندارد تغییر نکرد');
   assert.ok(!form.includes('استاندارد آراسند'), 'نام قدیمی باقی است');
-  assert.ok(form.includes("setSpec({ ...DEFAULT_DESIGN_SPEC })"), 'حالت سفارشی مقادیر پیش‌فرض را نمی‌گیرد');
+  assert.ok(form.includes('designDefaults?.spec'), 'حالت سفارشی باید از الگوی واقعی سرور تغذیه شود');
 });
 
 test('P122-07: دو پیام prj-note در بخش استاندارد طراحی حذف شدند', () => {

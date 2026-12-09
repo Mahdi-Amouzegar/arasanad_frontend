@@ -63,7 +63,11 @@ export function designSubmodeLabel(value: string | null | undefined): string {
 }
 
 /** الگوی سفارششناسهای است، نه مقدار ثابت؛ فقط حالت خالی برچسب فارسی دارد. */
+const DESIGN_PRESET_LABELS: Record<string, string> = {
+  azad: 'دانشگاه آزاد', pnu: 'پیام نور', msrt: 'وزارت علوم',
+};
+
 export function designPresetLabel(value: string | null | undefined): string {
   if (!value || value === 'default') return 'پیش‌فرض سامانه';
-  return value;
+  return DESIGN_PRESET_LABELS[value] ?? value;
 }

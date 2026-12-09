@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
-import { Input } from '@/components/ui/Field';
+import { Input, Select } from '@/components/ui/Field';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
@@ -165,7 +165,7 @@ function presetPreview(spec: Record<string, unknown>): React.ReactNode {
 
 export function AdminDesignPresets() {
   const api = useAdminApi();
-  const { showToast } = useAlert();
+  const { showToast, showAlert } = useAlert();
   const [presets, setPresets] = useState<DesignPreset[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -195,21 +195,28 @@ export function AdminDesignPresets() {
       description: selected.description ?? '',
       fontFa: String(spec.fontFa ?? ''),
       fontEn: String(spec.fontEn ?? ''),
-      bodySize: String(spec.bodySize ?? 16),
-      heading1Size: String(spec.heading1Size ?? 18),
-      lineSpacing: String(spec.lineSpacing ?? 1.5),
-      paperSize: String(spec.paperSize ?? 'A4'),
+      bodySize: String(spec.bodySize ?? ''),
+      heading1Size: String(spec.heading1Size ?? ''),
+      lineSpacing: String(spec.lineSpacing ?? ''),
+      paperSize: String(spec.paperSize ?? ''),
+      marginsTop: String((spec.margins as Record<string, unknown> | undefined)?.top ?? ''),
+      marginsBottom: String((spec.margins as Record<string, unknown> | undefined)?.bottom ?? ''),
+      marginsLeft: String((spec.margins as Record<string, unknown> | undefined)?.left ?? ''),
+      marginsRight: String((spec.margins as Record<string, unknown> | undefined)?.right ?? ''),
+      paragraphIndent: String(spec.paragraphIndent ?? ''),
+      reason: '',
     });
   }, [selected]);
 
   async function save() {
-    if (!selected) return;
+    if (!selected || busy) return;
     setBusy(true);
     setError(null);
     try {
       await api.saveDesignPreset(selected.id, {
         name: draft.name,
         description: draft.description,
+        reason: draft.reason?.trim() || undefined,
         spec: {
           fontFa: draft.fontFa,
           fontEn: draft.fontEn,
@@ -217,9 +224,32 @@ export function AdminDesignPresets() {
           heading1Size: Number(draft.heading1Size),
           lineSpacing: Number(draft.lineSpacing),
           paperSize: draft.paperSize,
+          margins: {
+            top: Number(draft.marginsTop), bottom: Number(draft.marginsBottom),
+            left: Number(draft.marginsLeft), right: Number(draft.marginsRight),
+          },
+          paragraphIndent: Number(draft.paragraphIndent),
         },
       });
       showToast({ type: 'success', title: 'استاندارد ذخیره شد' });
+      void reload();
+    } catch (caught) { setError(errorText(caught)); }
+    finally { setBusy(false); }
+  }
+
+  async function reset() {
+    if (!selected || busy) return;
+    const agreed = await showAlert({
+      type: 'confirm', title: 'بازگردانی الگوی طراحی',
+      message: `مقادیر «${selected.displayName ?? selected.name}» به مقادیر پایه برگردانده می‌شود. سفارش‌های قبلی تغییر نمی‌کنند.`,
+      confirmText: 'بازگردانی', cancelText: 'انصراف',
+    });
+    if (!agreed) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.saveDesignPreset(selected.id, { reset: true, reason: draft.reason?.trim() || 'بازگردانی به مقادیر پایه' });
+      showToast({ type: 'success', title: 'الگو به حالت پیش‌فرض بازگردانده شد' });
       void reload();
     } catch (caught) { setError(errorText(caught)); }
     finally { setBusy(false); }
@@ -257,7 +287,7 @@ export function AdminDesignPresets() {
             <div className="adm-preset-list">
               {presets.map((preset) => (
                 <div className="adm-preset-item" key={preset.id}>
-                  <div><strong>{preset.name}</strong> {preset.isActive ? null : <span className="prj-muted">(غیرفعال)</span>}</div>
+                  <div><strong>{preset.displayName ?? preset.name}</strong> {preset.isActive ? null : <span className="prj-muted">(غیرفعال)</span>}</div>
                   <div className="prj-action-cell">
                     <Button size="sm" variant="outline" onClick={() => setSelectedId(preset.id)}>ویرایش</Button>
                     <Button size="sm" variant="ghost" disabled={busy} onClick={() => void clone(preset)}>کلون</Button>
@@ -272,7 +302,7 @@ export function AdminDesignPresets() {
 
       {selected ? (
         <Card>
-          <CardHeader title={`ویرایش: ${selected.name}`} />
+          <CardHeader title={`ویرایش: ${selected.displayName ?? selected.name}`} />
           <CardBody>
             <div className="adm-form-grid">
               <label className="adm-field"><span>نام استاندارد</span><Input value={draft.name ?? ''} onChange={(event) => setDraft((prev) => ({ ...prev, name: event.target.value }))} /></label>
@@ -283,6 +313,12 @@ export function AdminDesignPresets() {
               <label className="adm-field"><span>اندازه تیتر ۱</span><Input type="number" min={8} max={96} value={draft.heading1Size ?? ''} onChange={(event) => setDraft((prev) => ({ ...prev, heading1Size: event.target.value }))} /></label>
               <label className="adm-field"><span>فاصله خطوط</span><Input type="number" min={1} max={3} step={0.1} value={draft.lineSpacing ?? ''} onChange={(event) => setDraft((prev) => ({ ...prev, lineSpacing: event.target.value }))} /></label>
               <label className="adm-field"><span>اندازه کاغذ</span><Input value={draft.paperSize ?? ''} onChange={(event) => setDraft((prev) => ({ ...prev, paperSize: event.target.value }))} /></label>
+              <label className="adm-field"><span>حاشیه بالا (cm)</span><Input type="number" min={0} max={10} step={0.1} value={draft.marginsTop ?? ''} onChange={(event) => setDraft((prev) => ({ ...prev, marginsTop: event.target.value }))} /></label>
+              <label className="adm-field"><span>حاشیه پایین (cm)</span><Input type="number" min={0} max={10} step={0.1} value={draft.marginsBottom ?? ''} onChange={(event) => setDraft((prev) => ({ ...prev, marginsBottom: event.target.value }))} /></label>
+              <label className="adm-field"><span>حاشیه چپ (cm)</span><Input type="number" min={0} max={10} step={0.1} value={draft.marginsLeft ?? ''} onChange={(event) => setDraft((prev) => ({ ...prev, marginsLeft: event.target.value }))} /></label>
+              <label className="adm-field"><span>حاشیه راست (cm)</span><Input type="number" min={0} max={10} step={0.1} value={draft.marginsRight ?? ''} onChange={(event) => setDraft((prev) => ({ ...prev, marginsRight: event.target.value }))} /></label>
+              <label className="adm-field"><span>تورفتگی (cm)</span><Input type="number" min={0} max={10} step={0.1} value={draft.paragraphIndent ?? ''} onChange={(event) => setDraft((prev) => ({ ...prev, paragraphIndent: event.target.value }))} /></label>
+              <label className="adm-field"><span>علت تغییر (اختیاری)</span><Input value={draft.reason ?? ''} onChange={(event) => setDraft((prev) => ({ ...prev, reason: event.target.value }))} /></label>
             </div>
             <p className="prj-note">پیش‌نمایش زنده — فارسی و لاتین در کنار هم:</p>
             {presetPreview({
@@ -291,6 +327,7 @@ export function AdminDesignPresets() {
             })}
             <div className="prj-action-cell">
               <Button variant="primary" disabled={busy} onClick={() => void save()}>ذخیره استاندارد</Button>
+              <Button variant="outline" disabled={busy} onClick={() => void reset()}>بازگردانی به پیش‌فرض</Button>
               <Button variant="ghost" onClick={() => setSelectedId(null)}>بستن</Button>
             </div>
             <p className="prj-note">تغییر استاندارد فقط بر سفارش‌های تازه اثر می‌گذارد؛ سفارش‌های قبلی Snapshot خود را حفظ می‌کنند.</p>
@@ -298,6 +335,86 @@ export function AdminDesignPresets() {
         </Card>
       ) : null}
     </div>
+  );
+}
+
+export function DesignDefaultsCard() {
+  const api = useAdminApi();
+  const { showToast } = useAlert();
+  const [presets, setPresets] = useState<DesignPreset[]>([]);
+  const [mode, setMode] = useState('standard');
+  const [presetId, setPresetId] = useState('');
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([api.designPresets(), api.settings()])
+      .then(([presetData, settingData]) => {
+        if (!alive) return;
+        setPresets(presetData.presets);
+        setMode(settingData.settings['order.defaultDesignMode'] || 'standard');
+        setPresetId(settingData.settings['order.defaultDesignPresetId'] || '');
+        setError(null);
+      })
+      .catch((caught) => { if (alive) setError(errorText(caught)); });
+    return () => { alive = false; };
+  }, [api]);
+
+  async function save() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.saveSettings({
+        'order.defaultDesignMode': mode,
+        'order.defaultDesignPresetId': presetId,
+      }, reason.trim() || undefined);
+      setReason('');
+      showToast({ type: 'success', title: 'پیش‌فرض طراحی ذخیره شد' });
+    } catch (caught) { setError(errorText(caught)); }
+    finally { setBusy(false); }
+  }
+
+  const selected = presets.find((item) => item.id === presetId);
+  return (
+    <Card>
+      <CardHeader title="پیش‌فرض طراحی سفارش" />
+      <CardBody>
+        <p className="prj-note">این مقدار در سفارش ساده، تیزپا و تلگرام یکسان اعمال می‌شود.</p>
+        {error ? <ErrorBar message={error} /> : null}
+        <div className="adm-form-grid">
+          <label className="adm-field"><span>حالت طراحی</span>
+            <Select value={mode} onChange={(event) => setMode(event.target.value)}>
+              <option value="standard">استاندارد</option>
+              <option value="custom">سفارشی</option>
+            </Select>
+          </label>
+          <label className="adm-field"><span>الگوی پیش‌فرض سامانه</span>
+            <Select value={presetId} onChange={(event) => setPresetId(event.target.value)}>
+              <option value="">نخستین الگوی فعال</option>
+              {presets.filter((item) => item.isActive).map((item) => (
+                <option key={item.id} value={item.id}>{item.displayName ?? item.name}</option>
+              ))}
+            </Select>
+          </label>
+          <label className="adm-field"><span>علت تغییر (اختیاری)</span>
+            <Input value={reason} onChange={(event) => setReason(event.target.value)} />
+          </label>
+        </div>
+        {selected ? (
+          <div className="adm-preset-preview" dir="rtl">
+            <strong>{selected.displayName ?? selected.name}</strong>
+            <p>قلم فارسی: {String(selected.spec.fontFa ?? '—')} — قلم لاتین: {String(selected.spec.fontEn ?? '—')}</p>
+            <p>اندازه متن: {String(selected.spec.bodySize ?? '—')} — فاصله خطوط: {String(selected.spec.lineSpacing ?? '—')} — کاغذ: {String(selected.spec.paperSize ?? '—')}</p>
+          </div>
+        ) : null}
+        <div className="prj-action-cell">
+          <Button variant="primary" disabled={busy} onClick={() => void save()}>ذخیره پیش‌فرض طراحی</Button>
+        </div>
+      </CardBody>
+    </Card>
   );
 }
 

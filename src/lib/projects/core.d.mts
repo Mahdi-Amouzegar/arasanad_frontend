@@ -73,7 +73,6 @@ export interface DesignSpec {
   [key: string]: unknown;
 }
 
-export declare const DEFAULT_DESIGN_SPEC: DesignSpec;
 export declare function mergeDesignSpec(
   preset: DesignSpec,
   overrides?: Partial<DesignSpec>,

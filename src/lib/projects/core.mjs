@@ -178,16 +178,6 @@ export function calculateRemaining(total, paid) {
  * مقادیر پایه‌ی استایل خروجی.
  * ⚠️ مقادیر نهایی باید با آیین\u200cنامه‌ی رسمی دانشگاه تأیید شود.
  */
-export const DEFAULT_DESIGN_SPEC = {
-  fontFa: 'B Nazanin',
-  fontEn: 'Times New Roman',
-  bodySize: 16,
-  heading1Size: 18,
-  lineSpacing: 1.5,
-  paperSize: 'A4',
-  margins: { top: 2.5, bottom: 2.5, left: 2.5, right: 2.5 },
-};
-
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 function isPlainObject(value) {

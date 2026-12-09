@@ -1,0 +1,168 @@
+[
+  {
+    "role": "admin",
+    "port": 9222,
+    "path": "/admin/settings/",
+    "width": 1034,
+    "test": "design-management-card",
+    "result": "PASS",
+    "dom": {
+      "headings": [
+        "ثبت تیزپا",
+        "سیاست اصلاح",
+        "واحد پولی",
+        "پیش‌فرض طراحی سفارش",
+        "استانداردهای ظاهری",
+        "اطلاعات سایت و تماس",
+        "حساب بانکی مقصد و متن‌ها",
+        "فرمت پیش‌فرض خروجی سفارش",
+        "وضعیت کلی سایت (حالت نگهداری)",
+        "دسترسی به بخش‌های دیگر تنظیمات",
+        "نمایش سفارش‌ها در صفحهٔ اصلی"
+      ],
+      "presetOptions": "نخستین الگوی فعال",
+      "width": 1034,
+      "overflow": false
+    },
+    "at": "2026-12-09T11:20:07.732Z"
+  },
+  {
+    "role": "admin",
+    "port": 9222,
+    "path": "/admin/settings/",
+    "width": 1440,
+    "test": "save-default-design",
+    "result": "PASS",
+    "api": {
+      "status": 200,
+      "presetId": "pnu",
+      "mode": "standard"
+    },
+    "at": "2026-12-09T11:20:14.088Z"
+  },
+  {
+    "role": "admin",
+    "port": 9222,
+    "path": "/admin/settings/",
+    "width": 1440,
+    "test": "real-spec-fields-and-fa-name",
+    "result": "PASS",
+    "fields": [
+      "حالت طراحی",
+      "الگوی پیش‌فرض سامانه",
+      "علت تغییر (اختیاری)",
+      "نام استاندارد",
+      "توضیح",
+      "فونت فارسی",
+      "فونت لاتین",
+      "اندازه متن",
+      "اندازه تیتر ۱",
+      "فاصله خطوط",
+      "اندازه کاغذ",
+      "حاشیه بالا (cm)",
+      "حاشیه پایین (cm)",
+      "حاشیه چپ (cm)",
+      "حاشیه راست (cm)",
+      "تورفتگی (cm)",
+      "علت تغییر (اختیاری)",
+      "عنوان سایت",
+      "توضیح سایت",
+      "ایمیل تماس",
+      "تلفن تماس",
+      "نشانی",
+      "ساعات پاسخگویی",
+      "نام کاربری تلگرام",
+      "نام کاربری بله",
+      "عنوان پنل کاربری تایپیران",
+      "نشانی پنل کاربری تایپیران",
+      "site.maintenanceMode",
+      "site.maintenanceMessage",
+      "بانک مقصد",
+      "نام صاحب حساب",
+      "شماره کارت",
+      "شماره شبا",
+      "پیام عمومی",
+      "فرمت پیش‌فرض",
+      "پیام صفحهٔ نگهداری (اختیاری)"
+    ],
+    "faNames": [
+      "دانشگاه آزاد"
+    ],
+    "at": "2026-12-09T11:20:16.083Z"
+  },
+  {
+    "role": "admin",
+    "port": 9222,
+    "path": "/admin/settings/",
+    "width": 390,
+    "test": "rtl-mobile",
+    "result": "PASS",
+    "dom": {
+      "width": 390,
+      "cardOverflow": false,
+      "cardRight": 368,
+      "pageOverflow": true,
+      "rtl": true
+    },
+    "note": "اسکرول افقی کلی صفحهٔ تنظیمات در نسخهٔ فعلی وجود دارد و مربوط به کارت طراحی نیست",
+    "at": "2026-12-09T11:20:16.875Z"
+  },
+  {
+    "role": "customer",
+    "port": 9224,
+    "path": "/panel/projects/new/",
+    "width": 1034,
+    "test": "customer-default-design",
+    "result": "PASS",
+    "dom": {
+      "mode": "standard",
+      "preset": "pnu",
+      "presetText": "پیام نور",
+      "font": "B Nazanin",
+      "bodySize": "14",
+      "width": 1034,
+      "overflow": false
+    },
+    "at": "2026-12-09T11:20:45.704Z"
+  },
+  {
+    "role": "customer",
+    "port": 9224,
+    "path": "/panel/projects/new/",
+    "width": 390,
+    "test": "customer-mobile",
+    "result": "PASS",
+    "dom": {
+      "width": 390,
+      "overflow": false
+    },
+    "at": "2026-12-09T11:20:46.643Z"
+  },
+  {
+    "role": "customer",
+    "port": 9224,
+    "path": "/panel/projects/new/",
+    "width": 390,
+    "test": "tizpa-default-design",
+    "result": "PASS",
+    "dom": {
+      "text": "استاندارد طراحیاستاندارد — پیام نورقلم فارسی: B Nazanin؛ اندازه متن: 14؛ کاغذ: A4",
+      "width": 390,
+      "overflow": false
+    },
+    "at": "2026-12-09T11:20:51.213Z"
+  },
+  {
+    "role": "customer",
+    "port": 9224,
+    "path": "/admin/settings/",
+    "width": 390,
+    "test": "customer-admin-denied",
+    "result": "PASS",
+    "dom": {
+      "denied": true,
+      "hasDesignCard": false
+    },
+    "at": "2026-12-09T11:21:07.559Z"
+  }
+]

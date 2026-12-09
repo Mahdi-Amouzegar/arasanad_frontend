@@ -24,6 +24,7 @@ const FIELD_LABELS: Record<string, string> = {
   'margins.bottom': 'حاشیه پایین',
   'margins.left': 'حاشیه چپ',
   'margins.right': 'حاشیه راست',
+  paragraphIndent: 'تورفتگی',
 };
 
 const FIELD_UNITS: Record<string, string> = {
