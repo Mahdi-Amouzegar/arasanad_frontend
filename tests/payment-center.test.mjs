@@ -53,7 +53,7 @@ test('P1239-F01: سازندهٔ پرداخت سفارش همان مسیر موج
   assert.match(orderPaymentHref('p 1'), /projectId=p%201/);
 });
 
-test('P105-F03: ریل آنلاین خاموش دکمه بیاثر نمی‌شود', () => {
+test('P105-F03: ریل آنلاین خاموش دکمه بی‌اثر نمی‌شود', () => {
   assert.equal(railEnabled('manual', false), true);
   assert.equal(railEnabled('online', false), false);
   assert.equal(railEnabled('online', true), true);

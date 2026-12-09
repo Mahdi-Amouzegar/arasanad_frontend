@@ -147,7 +147,7 @@ export interface Project {
   sourcePageCount: number;
   deliveryHours: number;
   outputFormat: string;
-  /** فاز ۱۲٫۳۰: اسنپشوت سروری روش پرداخت؛ مجوز آینده مشتری بیاثر است. */
+  /** فاز ۱۲٫۳۰: اسنپشوت سروری روش پرداخت؛ مجوز آینده مشتری بی‌اثر است. */
   paymentMode?: 'cash' | 'credit';
   /** فاز ۱۲٫۲۹: منبع ثبت سفارش (`web` | `tizpa` | `telegram`). */
   sourceChannel?: string;
