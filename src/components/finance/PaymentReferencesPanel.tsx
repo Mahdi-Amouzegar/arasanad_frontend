@@ -18,6 +18,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Select } from '@/components/ui/Field';
 import { AmountInput } from '@/components/ui/AmountInput';
 import { JalaliDate } from '@/components/ui/JalaliDate';
+import { JalaliDatePicker } from '@/components/ui/JalaliDatePicker';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAuth } from '@/lib/account';
@@ -199,6 +200,16 @@ export function AdminPaymentReferencesPanel() {
 
   const reload = useCallback(() => setReloadKey((value) => value + 1), []);
 
+  /**
+   * اعتبارسنجی بازهٔ تاریخ در همان قرارداد `YYYY-MM-DD`؛ مقایسهٔ رشته‌ای
+   * برای این قالب دقیقاً معادل مقایسهٔ زمانی است. انتخابگر با min/max
+   * مانع ساخت بازهٔ نامعتبر می‌شود و این پیام فقط تور ایمنی است.
+   */
+  const rangeInvalid = Boolean(draft.from && draft.to && draft.from > draft.to);
+  const rangeError = rangeInvalid
+    ? 'تاریخ شروع بعد از تاریخ پایان است؛ بازه را اصلاح کنید.'
+    : null;
+
   useEffect(() => {
     let alive = true;
     setLoading(true);
@@ -226,6 +237,8 @@ export function AdminPaymentReferencesPanel() {
 
   function applyFilters(event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
+    // بازهٔ نامعتبر به سرور فرستاده نمی‌شود؛ همان قاعده‌ای که Backend هم دارد.
+    if (rangeInvalid) return;
     setApplied({
       q: draft.q.trim() || undefined,
       state: draft.state,
@@ -318,14 +331,19 @@ export function AdminPaymentReferencesPanel() {
                 <option value="wallet_topup">شارژ کیف پول</option>
               </select>
             </label>
-            <label>
-              از تاریخ
-              <input type="date" value={draft.from} onChange={(event) => setDraft((prev) => ({ ...prev, from: event.target.value }))} />
-            </label>
-            <label>
-              تا تاریخ
-              <input type="date" value={draft.to} onChange={(event) => setDraft((prev) => ({ ...prev, to: event.target.value }))} />
-            </label>
+            <JalaliDatePicker
+              label="از تاریخ"
+              value={draft.from || null}
+              onChange={(next) => setDraft((prev) => ({ ...prev, from: next ?? '' }))}
+              max={draft.to || null}
+            />
+            <JalaliDatePicker
+              label="تا تاریخ"
+              value={draft.to || null}
+              onChange={(next) => setDraft((prev) => ({ ...prev, to: next ?? '' }))}
+              min={draft.from || null}
+              error={rangeError}
+            />
             <label>
               از مبلغ
               <AmountInput value={draft.minAmount} onChange={(digits) => setDraft((prev) => ({ ...prev, minAmount: digits }))} />
@@ -335,7 +353,7 @@ export function AdminPaymentReferencesPanel() {
               <AmountInput value={draft.maxAmount} onChange={(digits) => setDraft((prev) => ({ ...prev, maxAmount: digits }))} />
             </label>
             <div className="rpt-actions">
-              <Button type="submit" size="sm" variant="primary" disabled={loading}>اعمال فیلتر</Button>
+              <Button type="submit" size="sm" variant="primary" disabled={loading || rangeInvalid}>اعمال فیلتر</Button>
               <Button type="button" size="sm" variant="ghost" onClick={resetFilters}>پاک‌سازی</Button>
             </div>
           </form>
