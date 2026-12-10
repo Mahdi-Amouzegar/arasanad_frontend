@@ -8,6 +8,7 @@
  */
 
 import { toJalali, jalaliMonthName } from './jalali';
+import { toFaDigits } from './jalali-input.mjs';
 import { nowMs } from './connectivity/index.mjs';
 import { formatRelativeTime } from './relative-time.mjs';
 
@@ -19,12 +20,12 @@ export {
   resetRelativeTimeConfig,
 } from './relative-time.mjs';
 
-const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'] as const;
-
-/** تبدیل ارقام لاتین به فارسی. */
-export function toFaDigits(value: string): string {
-  return value.replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)] ?? d);
-}
+/**
+ * تبدیل ارقام لاتین به فارسی.
+ * ⚠️ پیاده‌سازی در `jalali-input.mjs` است تا انتخابگر تاریخ هم بدون
+ *    دوباره‌کاری همان تبدیل رقم را داشته باشد.
+ */
+export { toFaDigits, toEnDigits } from './jalali-input.mjs';
 
 /** جداکننده‌ی هزارگان استاندارد فارسی (U+066C). */
 export const FA_THOUSANDS_SEPARATOR = '٬';

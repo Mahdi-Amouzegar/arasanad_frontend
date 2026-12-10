@@ -82,7 +82,9 @@ export type IconName =
   | 'checkDouble'
   | 'forward'
   /* فاز ۹٫۵: زنگوله‌ی عملیات، متمایز از زنگوله‌ی اعلان */
-  | 'activityBell';
+  | 'activityBell'
+  /* فاز ۱۲٫۶۶: تقویم شمسی */
+  | 'calendar';
 
 const PATHS: Record<IconName, string> = {
   /* ─── پیش‌نویس و ویرایش ─── */
@@ -168,6 +170,9 @@ const PATHS: Record<IconName, string> = {
   forward: 'M4 18h6a5 5 0 0 0 5-5V8M12 5l3 3-3 3M21 13h-4m4 0-3-3m3 3-3 3',
   /* زنگولهای با خط ضربان — قابل تشخیص از `bell` ساده‌ی اعلان */
   activityBell: 'M18 9a6 6 0 0 0-12 0c0 5-1.5 6.5-2 7h16c-.5-.5-2-2-2-7M10 20h4M6.5 9H9l1.5 3 2-5 1.5 2h3.5',
+
+  /* ─── فاز ۱۲٫۶۶: تقویم ─── */
+  calendar: 'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM4 9.5h16M8 3v3.5M16 3v3.5',
 };
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
