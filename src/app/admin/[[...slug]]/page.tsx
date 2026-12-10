@@ -148,7 +148,7 @@ export default async function AdminPage({ params }: { params: Promise<{ slug?: s
   }
 
   // فاز ۱۰: پنلهای مالی واقعی.
-  // فاز ۱۲٫۶۶-۱۴: پیگیری مراجع واریز با جستجو و جزئیات رسید.
+  // فاز ۱۲٫۶۶-۱۴: پیگیری شناسه‌های پرداخت آراسند با جستجو و جزئیات رسید.
   if (href === '/admin/payment-references') {
     return shell(info.title, backToProjects, <AdminPaymentReferencesPanel />);
   }

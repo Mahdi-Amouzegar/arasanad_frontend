@@ -251,6 +251,9 @@ test('JD-16: RTL، کاهش حرکت و چیدمان موبایل در CSS رع�
   assert.match(css, /max-width: calc\(100vw/);
   // لایهٔ پاپ‌اور از توکن می‌آید، نه عدد خام.
   assert.match(css, /z-index: var\(--z-popover\)/);
+  // حتی اگر ماشه پایین‌تر از کادر دید باشد، پنل مهار می‌شود.
+  const picker = read('src/components/ui/JalaliDatePicker.tsx');
+  assert.match(picker, /Math\.min\(top, maxTop\)/);
 });
 
 test('JD-17: کتابخانهٔ تاریخ یک منبع واحد دارد و منطق دو جا نوشته نشده است', () => {
@@ -285,4 +288,25 @@ test('JD-18: مانده افتتاحیه از انتخابگر مرکزی است
   // قرارداد API و مسیر «بدون مانده» تغییری نکردهاند.
   assert.match(src, /noOpeningBalance: true/);
   assert.match(src, /effectiveDate,/);
+});
+
+/* ───────────── فاز ۱۲٫۶۶ — گزارش‌های مدیر ───────────── */
+
+test('JD-19: بازهٔ تحلیل مالی از انتخابگر مرکزی استفاده می‌کند و قرارداد API حفظ می‌شود', () => {
+  const src = read('src/components/finance/FinanceAnalytics.tsx');
+  assert.match(src, /import \{ JalaliDatePicker \} from '@\/components\/ui\/JalaliDatePicker'/);
+  assert.match(src, /<JalaliDatePicker[\s\S]*?label="از تاریخ"/);
+  assert.match(src, /<JalaliDatePicker[\s\S]*?label="تا تاریخ"/);
+  // هیچ فیلد بومی و هیچ تبدیل تقویمی موازی در کامپوننت باقی نمانده است.
+  assert.doesNotMatch(src, /type="date"/);
+  assert.doesNotMatch(src, /toJalali\(|toGregorian\(|tehranDayBoundaryIso/);
+  // مهار بازه همان الگوی پنل مراجع است؛ مقادیر هنگام جابه‌جایی scope پاک نمی‌شوند.
+  assert.match(src, /max=\{to \|\| null\}/);
+  assert.match(src, /min=\{from \|\| null\}/);
+  assert.match(src, /from && to && from > to/);
+  assert.doesNotMatch(src, /setFrom\(''\)|setTo\(''\)/);
+  // قرارداد API دقیقاً همان شکل پیشین است؛ تقویم فقط ورودی کاربر را عوض می‌کند.
+  assert.match(src, /from: `\$\{from\}T00:00:00\.000Z`/);
+  assert.match(src, /to: `\$\{to\}T23:59:59\.999Z`/);
+  assert.match(src, /reportAnalytics\(/);
 });

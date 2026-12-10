@@ -46,3 +46,10 @@ test('P1254-ANUI05: داشبورد مشتری امانی و روند دارد و
   assert.match(customer, /reportMine\(\)/);
   assert.ok(!customer.includes('/admin/'), 'مسیر مدیریتی در پنل مشتری مجاز نیست');
 });
+
+test('P1254-ANUI06: فیلدهای محدوده تاریخ شمسیاند و شکل پارامترها تغییر نکرده است', () => {
+  assert.match(analytics, /<JalaliDatePicker/);
+  assert.doesNotMatch(analytics, /type="date"/);
+  assert.match(analytics, /from: `\$\{from\}T00:00:00\.000Z`/);
+  assert.match(analytics, /to: `\$\{to\}T23:59:59\.999Z`/);
+});

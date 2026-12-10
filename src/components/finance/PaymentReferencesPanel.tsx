@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * فاز ۱۲٫۶۶-۱۴ — مراجع واریز: فهرست مشتری و پیگیری مدیر.
+ * فاز ۱۲٫۶۶-۱۴ — شناسه‌های پرداخت آراسند: فهرست مشتری و پیگیری مدیر.
  *
  * ⚠️ هیچ محاسبهٔ مالی در این کامپوننت نیست: مبلغ، وضعیت، مانده و مهلت همه از
  *    سرور می‌آیند و فرانت فقط نمایش می‌دهد. فیلتر و صفحه‌بندی هم سمت سرور است.
@@ -97,7 +97,7 @@ export function MyPaymentReferences() {
         actions={
           <div className="prj-action-cell">
             <Select
-              aria-label="فیلتر وضعیت مرجع"
+              aria-label="فیلتر وضعیت درخواست پرداخت"
               value={state}
               onChange={(event) => setState(event.target.value as typeof state)}
             >
@@ -127,7 +127,7 @@ export function MyPaymentReferences() {
             <table className="prj-table">
               <thead>
                 <tr>
-                  <th scope="col">مرجع</th>
+                  <th scope="col">شناسه پرداخت آراسند</th>
                   <th scope="col">سفارش</th>
                   <th scope="col">مقصد</th>
                   <th scope="col">مبلغ</th>
@@ -159,7 +159,7 @@ export function MyPaymentReferences() {
           </div>
         )}
         <p className="prj-note">
-          مرجع واریز شناسهٔ همان پرداخت است، نه کد سفارش. انقضای مهلت هیچ سابقه‌ای را
+          شناسه پرداخت آراسند، شناسهٔ همان درخواست پرداخت است؛ نه مرجع بانکی و نه کد سفارش. انقضای مهلت هیچ سابقه‌ای را
           حذف نمی‌کند و نتیجهٔ بررسی مدیر همیشه در همین فهرست می‌ماند.
         </p>
       </CardBody>
@@ -287,7 +287,7 @@ export function AdminPaymentReferencesPanel() {
 
       <Card>
         <CardHeader
-          title="پیگیری مراجع واریز"
+          title="پیگیری شناسه‌های پرداخت آراسند"
           actions={
             <Button variant="ghost" size="sm" aria-label="بازخوانی" onClick={reload}>
               <Icon name="refresh" size={16} />
@@ -297,7 +297,7 @@ export function AdminPaymentReferencesPanel() {
         <CardBody>
           <form className="rpt-filters" onSubmit={applyFilters}>
             <label>
-              جستجو (مرجع، کد سفارش، کاربر)
+              جستجو (شناسه پرداخت آراسند، کد سفارش، کاربر)
               <input
                 type="search"
                 value={draft.q}
@@ -306,7 +306,7 @@ export function AdminPaymentReferencesPanel() {
               />
             </label>
             <label>
-              وضعیت مرجع
+              وضعیت درخواست پرداخت
               <select
                 value={draft.state}
                 onChange={(event) => setDraft((prev) => ({ ...prev, state: event.target.value as typeof prev.state }))}
@@ -386,7 +386,7 @@ export function AdminPaymentReferencesPanel() {
               <table className="prj-table">
                 <thead>
                   <tr>
-                    <th scope="col">مرجع</th>
+                    <th scope="col">شناسه پرداخت آراسند</th>
                     <th scope="col">سفارش</th>
                     <th scope="col">کاربر</th>
                     <th scope="col">مقصد</th>
@@ -421,7 +421,7 @@ export function AdminPaymentReferencesPanel() {
                       <td>
                         <Button
                           size="sm" variant="outline"
-                          aria-label={`جزئیات مرجع ${row.paymentReference}`}
+                          aria-label={`جزئیات شناسه پرداخت آراسند ${row.paymentReference}`}
                           onClick={() => setSelected(row.id)}
                         >
                           مشاهده
@@ -459,7 +459,7 @@ export function AdminPaymentReferencesPanel() {
       {selected ? (
         <Card>
           <CardHeader
-            title="جزئیات مرجع"
+            title="جزئیات شناسه پرداخت آراسند"
             actions={
               <Button variant="ghost" size="sm" onClick={() => setSelected(null)}>بستن</Button>
             }
@@ -468,7 +468,7 @@ export function AdminPaymentReferencesPanel() {
             {detailLoading || !detail ? <Skeleton height={160} /> : (
               <div className="prj-stack">
                 <div className="fin-stats">
-                  <div><span>مرجع</span><strong className="ltr">{detail.reference.paymentReference}</strong></div>
+                  <div><span>شناسه پرداخت آراسند</span><strong className="ltr">{detail.reference.paymentReference}</strong></div>
                   <div><span>وضعیت</span><strong><StateBadge state={detail.reference.referenceState} /></strong></div>
                   <div><span>مبلغ اعلامی</span><strong><Money value={Number(detail.reference.declaredAmount ?? 0)} /></strong></div>
                   <div><span>مبلغ تأییدی</span><strong>
@@ -480,7 +480,7 @@ export function AdminPaymentReferencesPanel() {
                   <div><span>کاربر</span><strong>
                     {detail.reference.customer?.displayName || detail.reference.customer?.username || '—'}
                   </strong></div>
-                  <div><span>مهلت مرجع</span><strong>
+                  <div><span>مهلت درخواست پرداخت</span><strong>
                     {detail.reference.referenceExpiresAt
                       ? <JalaliDate value={detail.reference.referenceExpiresAt} variant="full" />
                       : 'بدون مهلت ثبت‌شده'}
@@ -491,11 +491,14 @@ export function AdminPaymentReferencesPanel() {
                       : '—'}
                   </strong></div>
                 </div>
+                <p className="prj-note">
+                  این شناسه توسط آراسند برای شناسایی درخواست پرداخت ایجاد شده و با شماره مرجع بانکی متفاوت است. نیازی به درج آن در توضیحات واریز بانکی نیست.
+                </p>
 
                 <section>
                   <h3 className="pay-ref__title">رسید‌های پیوست</h3>
                   {detail.receipts.length === 0 ? (
-                    <p className="prj-note">رسیدی به این مرجع پیوست نشده است.</p>
+                    <p className="prj-note">رسیدی به این شناسه پرداخت آراسند پیوست نشده است.</p>
                   ) : (
                     <ul className="pay-ref__list">
                       {detail.receipts.map((file) => (
@@ -544,7 +547,7 @@ export function AdminPaymentReferencesPanel() {
                 <section>
                   <h3 className="pay-ref__title">سطر‌های دفترکل</h3>
                   {detail.ledger.length === 0 ? (
-                    <p className="prj-note">سطر دفترکلی به این مرجع متصل نیست.</p>
+                    <p className="prj-note">سطر دفترکلی به این شناسه پرداخت آراسند متصل نیست.</p>
                   ) : (
                     <div className="prj-table-wrap">
                       <table className="prj-table">
@@ -569,7 +572,7 @@ export function AdminPaymentReferencesPanel() {
                 <section>
                   <h3 className="pay-ref__title">عملیات مرتبط</h3>
                   {detail.activities.length === 0 ? (
-                    <p className="prj-note">عملیاتی به این مرجع متصل نیست.</p>
+                    <p className="prj-note">عملیاتی به این شناسه پرداخت آراسند متصل نیست.</p>
                   ) : (
                     <ul className="pay-ref__list">
                       {detail.activities.map((item) => (

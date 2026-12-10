@@ -36,7 +36,7 @@ test('P1266-FE-S14-02: صفحهٔ مدیر، ناوبری و عنوان در پ�
   assert.match(nav, /href: '\/admin\/payment-references'/);
 
   const pages = read('src/lib/panel-pages.ts');
-  assert.match(pages, /'\/admin\/payment-references': \{ title: 'مراجع واریز'/);
+  assert.match(pages, /'\/admin\/payment-references': \{ title: 'شناسه\u200cهای پرداخت آراسند'/);
 });
 
 test('P1266-FE-S14-03: فهرست مشتری در مرکز پرداخت و بدون محاسبهٔ محلی', () => {
@@ -65,4 +65,35 @@ test('P1266-FE-S14-04: نگاشت وضعیت مرجع کامل و امن است'
   assert.match(referenceValidityLabel('expired', true), /مهلت گذشته/);
   assert.match(referenceValidityLabel('open', true), /مهلت فعال/);
   assert.match(referenceValidityLabel('open', false), /بدون مهلت/);
+});
+
+test('P1266-FE-S14-05: سه مفهوم پرداخت در رابط کاربری جدا نامگذاری شدند', () => {
+  const center = read('src/components/finance/PaymentCenter.tsx');
+  const panel = read('src/components/finance/PaymentReferencesPanel.tsx');
+  const pages = read('src/lib/panel-pages.ts');
+  const nav = read('src/lib/navigation.ts');
+  const explanation = 'این شناسه توسط آراسند برای شناسایی درخواست پرداخت ایجاد شده و با شماره مرجع بانکی متفاوت است. نیازی به درج آن در توضیحات واریز بانکی نیست.';
+
+  // عنوان ثابت شناسه داخلی آراسند.
+  assert.match(center, /title="شناسه پرداخت آراسند"/);
+  assert.match(center, /کپی شناسه پرداخت/);
+  assert.match(panel, /title="پیگیری شناسه\u200cهای پرداخت آراسند"/);
+  assert.match(panel, /<th scope="col">شناسه پرداخت آراسند<\/th>/);
+  assert.match(pages, /title: 'شناسه\u200cهای پرداخت آراسند'/);
+  assert.match(nav, /label: 'شناسه\u200cهای پرداخت آراسند'/);
+  assert.ok(center.includes(explanation));
+  assert.ok(panel.includes(explanation));
+
+  // مرجع بانکی فقط جایی است که مقدار بانکی وارد/ذخیره می‌شود.
+  assert.match(center, /title="مراجع بانکی ذخیره\u200cشده"/);
+  assert.match(center, /aria-label="مرجع بانکی" placeholder="مرجع بانکی"/);
+  assert.match(center, /مرجع بانکی ذخیره شد/);
+
+  // کد سفارش دست‌نخورده است و هیچ عنوان قدیمی باقی نمانده است.
+  assert.match(panel, /جستجو \(شناسه پرداخت آراسند، کد سفارش، کاربر\)/);
+  assert.doesNotMatch(center, /title="مرجع واریز"/);
+  assert.doesNotMatch(center, /کپی مرجع/);
+  assert.doesNotMatch(panel, /title="جزئیات مرجع"/);
+  assert.doesNotMatch(pages, /title: 'مراجع واریز'/);
+  assert.doesNotMatch(nav, /label: 'مراجع واریز'/);
 });

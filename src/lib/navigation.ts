@@ -57,7 +57,7 @@ export const ADMIN_NAV: NavGroup[] = [
   {
     label: 'مالی',
     items: [
-      { href: '/admin/payment-references', label: 'مراجع واریز', icon: 'receipt' },
+      { href: '/admin/payment-references', label: 'شناسه‌های پرداخت آراسند', icon: 'receipt' },
       { href: '/admin/wallets', label: 'کیف پول‌ها', icon: 'wallet' },
       { href: '/admin/refunds', label: 'برگشت وجه', icon: 'bank' },
       { href: '/admin/reconciliation', label: 'گزارش مغایرت', icon: 'receipt' },

@@ -238,7 +238,7 @@ export function AdminPaymentsPanel() {
           actions={
             <div className="prj-action-cell">
               <Link href="/admin/payment-references/" className="btn btn--outline btn--sm">
-                پیگیری مراجع واریز
+                پیگیری شناسه‌های پرداخت آراسند
               </Link>
               <Select
                 aria-label="فیلتر مقصد پرداخت"
@@ -260,7 +260,7 @@ export function AdminPaymentsPanel() {
           ) : (
             <div className="prj-table-wrap">
               <table className="prj-table">
-                <thead><tr><th scope="col">سفارش / مرجع</th><th scope="col">مقصد</th><th scope="col">مرحله</th><th scope="col">مبلغ اعلامی</th><th scope="col">قدمت</th><th scope="col">مبلغ واقعی</th><th scope="col">اقدام</th></tr></thead>
+                <thead><tr><th scope="col">سفارش / شناسه پرداخت آراسند</th><th scope="col">مقصد</th><th scope="col">مرحله</th><th scope="col">مبلغ اعلامی</th><th scope="col">قدمت</th><th scope="col">مبلغ واقعی</th><th scope="col">اقدام</th></tr></thead>
                 <tbody>
                   {pending.map((row) => (
                     <tr key={row.id}>

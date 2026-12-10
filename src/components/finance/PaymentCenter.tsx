@@ -3,7 +3,7 @@
 /**
  * فاز ۱۰٫۵ — مرکز پرداخت واحد: دو مقصد × دو ریل.
  *
- * مبلغ، مرجع و بانک مقصد همیشه از سرور می‌آیند. ریل آنلاین تا فعال شدن
+ * مبلغ، شناسه پرداخت آراسند و بانک مقصد همیشه از سرور می‌آیند. ریل آنلاین تا فعال شدن
  * پرچم سرور دکمه‌ی بی‌اثر ندارد و پیام روشن نشان می‌دهد.
  */
 
@@ -188,7 +188,7 @@ export function PaymentCenter() {
         showToast({
           type: 'success',
           title: 'اعلام پرداخت ثبت شد',
-          message: `مرجع: ${declared.paymentReference}`,
+          message: `شناسه پرداخت آراسند: ${declared.paymentReference}`,
         });
         setCashAmount(String(payable?.remaining ?? ''));
         setWalletShare('0');
@@ -253,7 +253,7 @@ export function PaymentCenter() {
       setRefLabel('');
       setRefValue('');
       showToast({
-        type: 'success', title: 'مرجع ذخیره شد',
+        type: 'success', title: 'مرجع بانکی ذخیره شد',
         message: `فقط ${result.referenceMask} نگهداری شد و مقدار کامل ذخیره نشد.`,
       });
       loadSaved();
@@ -274,7 +274,7 @@ export function PaymentCenter() {
         <CardHeader title="پرداخت و شارژ" actions={<Icon name="card" size={20} />} />
         <CardBody>
           <p className="prj-note">
-            مقصد پرداخت را انتخاب کنید؛ مبلغ و مرجع واریز توسط سرور تعیین می‌شود.
+            مقصد پرداخت را انتخاب کنید؛ مبلغ و شناسه پرداخت آراسند توسط سرور تعیین می‌شود.
             تعیین نرخ و مبلغ نهایی همیشه توسط مدیر انجام می‌شود و پرداخت آنلاین
             فقط تأیید واریز را خودکار می‌کند.
           </p>
@@ -385,7 +385,7 @@ export function PaymentCenter() {
 
       {intent ? (
         <Card>
-          <CardHeader title="مرجع واریز" actions={<Icon name="receipt" size={20} />} />
+          <CardHeader title="شناسه پرداخت آراسند" actions={<Icon name="receipt" size={20} />} />
           <CardBody>
             <div className="fin-stats">
               <div><span>مبلغ</span><strong><Money value={intent.amount} /></strong></div>
@@ -397,14 +397,17 @@ export function PaymentCenter() {
                 size="sm" variant="ghost"
                 onClick={() => void navigator.clipboard.writeText(intent.paymentReference)}
               >
-                <Icon name="copy" size={16} /> کپی مرجع
+                <Icon name="copy" size={16} /> کپی شناسه پرداخت
               </Button>
             </div>
+            <p className="prj-note">
+              این شناسه توسط آراسند برای شناسایی درخواست پرداخت ایجاد شده و با شماره مرجع بانکی متفاوت است. نیازی به درج آن در توضیحات واریز بانکی نیست.
+            </p>
             <p className="prj-note">اعتبار تا {new Date(intent.expiresAt).toLocaleString('fa-IR')} معتبر است.</p>
 
             {saved.length > 0 ? (
               <fieldset className="pay-saved">
-                <legend>استفاده از مرجع ذخیره‌شده</legend>
+                <legend>استفاده از مرجع بانکی ذخیره‌شده</legend>
                 {saved.map((row) => (
                   <label key={row.id}>
                     <input
@@ -433,14 +436,14 @@ export function PaymentCenter() {
       <MyPaymentReferences />
 
       <Card>
-        <CardHeader title="مراجع ذخیره‌شده" />
+        <CardHeader title="مراجع بانکی ذخیره‌شده" />
         <CardBody>
           <form className="fin-form" onSubmit={(event) => void saveReference(event)}>
-            <Input aria-label="برچسب مرجع" placeholder="برچسب" value={refLabel} onChange={(e) => setRefLabel(e.target.value)} required />
-            <Input aria-label="مرجع" placeholder="مرجع واریز" value={refValue} onChange={(e) => setRefValue(e.target.value)} required />
-            <Button type="submit" size="sm" variant="outline" disabled={busy}>ذخیره مرجع</Button>
+            <Input aria-label="برچسب مرجع بانکی" placeholder="برچسب" value={refLabel} onChange={(e) => setRefLabel(e.target.value)} required />
+            <Input aria-label="مرجع بانکی" placeholder="مرجع بانکی" value={refValue} onChange={(e) => setRefValue(e.target.value)} required />
+            <Button type="submit" size="sm" variant="outline" disabled={busy}>ذخیره مرجع بانکی</Button>
           </form>
-          <p className="prj-note">تنها آخرین چهار رقم/حرف مرجع ذخیره می‌شود؛ شماره کارت و CVV هرگز ذخیره نمی‌شوند.</p>
+          <p className="prj-note">تنها آخرین چهار رقم/حرف مرجع بانکی ذخیره می‌شود؛ شماره کارت و CVV هرگز ذخیره نمی‌شوند.</p>
         </CardBody>
       </Card>
 
@@ -476,7 +479,7 @@ export function PaymentResult() {
             {state === 'success'
               ? 'پرداخت تأیید و مبلغ مطابق مقصد، اعتبار یا امانی سفارش شد.'
               : state === 'failed'
-                ? 'پرداخت تأیید نشد. مرجع را بررسی و دوباره اقدام کنید.'
+                ? 'پرداخت تأیید نشد. شناسه پرداخت آراسند را بررسی و دوباره اقدام کنید.'
                 : 'رسید شما ثبت شد و در انتظار بررسی مدیر است.'}
           </p>
           {id ? <code>{id}</code> : null}

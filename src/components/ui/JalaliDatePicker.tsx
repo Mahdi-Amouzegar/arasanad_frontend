@@ -155,13 +155,15 @@ export function JalaliDatePicker({
     let left = rect.left + rect.width / 2 - width / 2;
     left = Math.max(VIEWPORT_GAP, Math.min(left, viewportWidth - width - VIEWPORT_GAP));
 
+    const maxTop = Math.max(VIEWPORT_GAP, viewportHeight - height - VIEWPORT_GAP);
     let top = rect.bottom + VIEWPORT_GAP;
     if (top + height > viewportHeight - VIEWPORT_GAP) {
       const above = rect.top - height - VIEWPORT_GAP;
-      top = above >= VIEWPORT_GAP
-        ? above
-        : Math.max(VIEWPORT_GAP, viewportHeight - height - VIEWPORT_GAP);
+      top = above >= VIEWPORT_GAP ? above : maxTop;
     }
+    // اگر ماشه پایین‌تر از کادر دید باشد (مثلاً فیلترهای انتهای داشبورد)،
+    // پنل نباید دنبال ماشه به بیرون نما برود؛ همیشه در کادر دید مهار می‌شود.
+    top = Math.max(VIEWPORT_GAP, Math.min(top, maxTop));
     setPosition({ top, left });
   }, []);
 

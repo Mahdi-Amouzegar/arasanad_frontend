@@ -9,10 +9,14 @@
  * ⚠️ نمودار کتابخانه ندارد: ۱۲ ستون CSS با ارتفاع نسبی. در حالت «تمام
  *    سال‌ها» هر ستون جمع همان ماه در همهٔ سال‌ها است و با کلیک، تفکیک سال
  *    زیر نمودار نمایش داده می‌شود.
+ * ⚠️ دو فیلد «محدوده تاریخ» از همان `JalaliDatePicker` مرکزی استفاده می‌کنند؛
+ *    شکل ارسالی به API دقیقاً همان ISO کامل پیشین است و مرز فیلتر سرور لحظهٔ
+ *    UTC باقی می‌ماند (مستندشده در `architecture.md`).
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { JalaliDatePicker } from '@/components/ui/JalaliDatePicker';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { formatNumberFa } from '@/lib/datetime';
@@ -165,14 +169,20 @@ export function FinanceAnalytics() {
 
         {scope === 'range' ? (
           <>
-            <label>
-              از تاریخ
-              <input type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
-            </label>
-            <label>
-              تا تاریخ
-              <input type="date" value={to} onChange={(event) => setTo(event.target.value)} />
-            </label>
+            <JalaliDatePicker
+              id="analytics-from"
+              label="از تاریخ"
+              value={from || null}
+              onChange={(next) => setFrom(next ?? '')}
+              max={to || null}
+            />
+            <JalaliDatePicker
+              id="analytics-to"
+              label="تا تاریخ"
+              value={to || null}
+              onChange={(next) => setTo(next ?? '')}
+              min={from || null}
+            />
           </>
         ) : null}
 
