@@ -264,3 +264,25 @@ test('JD-17: کتابخانهٔ تاریخ یک منبع واحد دارد و م
   assert.match(core, /export function jalaliMonthMatrix/);
   assert.match(core, /export function jalaliWeekdayOf/);
 });
+
+/* ────────────────── فاز ۱۲٫۶۶ — مهاجرت مانده افتتاحیه ────────────────── */
+
+test('JD-18: مانده افتتاحیه از انتخابگر مرکزی استفاده می‌کند و قرارداد تاریخ حفظ می‌شود', () => {
+  const src = read('src/components/finance/OpeningBalanceDialog.tsx');
+  // فقط کامپوننت موجود؛ هیچ پیاده‌سازی موازی و هیچ ورودی بومی تاریخ.
+  assert.match(src, /from '@\/components\/ui\/JalaliDatePicker'/);
+  assert.doesNotMatch(src, /type="date"/);
+  assert.doesNotMatch(src, /id="ob-year"/);
+  assert.doesNotMatch(src, /id="ob-month"/);
+  assert.doesNotMatch(src, /id="ob-day"/);
+  // الزام فیلد حفظ شده است.
+  assert.match(src, /clearable=\{false\}/);
+  assert.match(src, /id="ob-effective-date"/);
+  // تبدیل تقویمی فقط از مسیر مرکزی است؛ محاسبهٔ دستی حذف شد.
+  assert.doesNotMatch(src, /toGregorian\(/);
+  assert.doesNotMatch(src, /getUTCFullYear\(\)\s*-\s*621/);
+  assert.match(src, /isoDateFromJalali\(/);
+  // قرارداد API و مسیر «بدون مانده» تغییری نکردهاند.
+  assert.match(src, /noOpeningBalance: true/);
+  assert.match(src, /effectiveDate,/);
+});

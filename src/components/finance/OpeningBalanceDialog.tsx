@@ -5,15 +5,19 @@
  *
  * ⚠️ تنها هنگام تغییر وضعیت مشتری به «اعتباری» نمایش داده می‌شود. تا زمانی
  *    که کاربر فرم را تأیید نکند، هیچ تغییری در وضعیت اعتبار ایجاد نمی‌شود.
- * ⚠️ تاریخ مؤثر به شمسی وارد و به ISO میلادی تبدیل می‌شود؛ ذخیره مطابق
- *    استاندارد زمانی پروژه (UTC) است.
+ * ⚠️ تاریخ مؤثر با انتخابگر شمسی مرکزی وارد می‌شود؛ مقدار ارسالی همان رشتهٔ
+ *    `YYYY-MM-DD` میلادی پیشین است و قرارداد API تغییری نکرده است.
+ * ⚠️ تبدیل تقویمی فقط از مسیر `@/lib/datetime` + `@/lib/jalali-input.mjs` است؛
+ *    محاسبهٔ دستی سال شمسی ممنوع است.
  */
 
 import { useMemo, useState, type FormEvent } from 'react';
 import { useAuth } from '@/lib/account';
 import { Button } from '@/components/ui/Button';
 import { FormField, Input, Select, Textarea } from '@/components/ui/Field';
-import { toGregorian } from '@/lib/jalali';
+import { JalaliDatePicker } from '@/components/ui/JalaliDatePicker';
+import { toJalaliDisplay } from '@/lib/datetime';
+import { isoDateFromJalali } from '@/lib/jalali-input.mjs';
 import { uploadFile } from '@/lib/files/api';
 
 export interface OpeningBalancePayload {
@@ -33,22 +37,19 @@ interface Props {
   onSubmit: (payload: OpeningBalancePayload) => void | Promise<void>;
 }
 
-function todayJalali(): { year: number; month: number; day: number } {
-  const now = new Date();
-  // تبدیل تقویمی ساده فقط برای مقدار پیش‌فرض فرم؛ مرجع نهایی سرور است.
-  const gy = now.getUTCFullYear() - 621;
-  return { year: gy, month: Math.min(12, Math.max(1, now.getUTCMonth() + 1)), day: now.getUTCDate() };
+/** امروزِ شمسی به قرارداد YYYY-MM-DD — فقط برای مقدار پیش‌فرض فرم. */
+function todayIso(): string {
+  const parts = toJalaliDisplay(new Date());
+  return (parts && isoDateFromJalali(parts)) || new Date().toISOString().slice(0, 10);
 }
 
 export function OpeningBalanceDialog({ open, customerLabel, busy, onCancel, onSubmit }: Props) {
   const { token } = useAuth();
-  const initial = useMemo(todayJalali, [open]);
+  const initial = useMemo(todayIso, [open]);
   const [none, setNone] = useState(false);
   const [amount, setAmount] = useState('');
   const [direction, setDirection] = useState<'customer_debt' | 'company_debt'>('customer_debt');
-  const [year, setYear] = useState(String(initial.year));
-  const [month, setMonth] = useState(String(initial.month));
-  const [day, setDay] = useState(String(initial.day));
+  const [effectiveDate, setEffectiveDate] = useState(initial);
   const [description, setDescription] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -71,21 +72,10 @@ export function OpeningBalanceDialog({ open, customerLabel, busy, onCancel, onSu
       setError('مبلغ مانده افتتاحیه باید عددی صحیح و مثبت به تومان باشد');
       return;
     }
-    const jy = Number(year);
-    const jm = Number(month);
-    const jd = Number(day);
-    if (!Number.isInteger(jy) || !Number.isInteger(jm) || !Number.isInteger(jd)) {
+    if (!effectiveDate) {
       setError('تاریخ مؤثر مانده حساب را کاملاً وارد کنید');
       return;
     }
-    let gregorian;
-    try {
-      gregorian = toGregorian(jy, jm, jd);
-    } catch {
-      setError('تاریخ شمسی واردشده معتبر نیست');
-      return;
-    }
-    const effectiveDate = `${gregorian.gy}-${String(gregorian.gm).padStart(2, '0')}-${String(gregorian.gd).padStart(2, '0')}`;
     const fileIds: string[] = [];
     for (const file of files) {
       try {
@@ -146,17 +136,14 @@ export function OpeningBalanceDialog({ open, customerLabel, busy, onCancel, onSu
               </Select>
             </FormField>
 
-            <div className="adm-form-inline">
-              <FormField label="سال (شمسی)" htmlFor="ob-year" required>
-                <Input id="ob-year" inputMode="numeric" value={year} onChange={(event) => setYear(event.target.value)} />
-              </FormField>
-              <FormField label="ماه" htmlFor="ob-month" required>
-                <Input id="ob-month" inputMode="numeric" value={month} onChange={(event) => setMonth(event.target.value)} />
-              </FormField>
-              <FormField label="روز" htmlFor="ob-day" required>
-                <Input id="ob-day" inputMode="numeric" value={day} onChange={(event) => setDay(event.target.value)} />
-              </FormField>
-            </div>
+            <JalaliDatePicker
+              id="ob-effective-date"
+              label="تاریخ مؤثر (شمسی)"
+              value={effectiveDate}
+              onChange={(next) => setEffectiveDate(next ?? '')}
+              clearable={false}
+              disabled={busy}
+            />
 
             <FormField label="توضیحات منشأ مانده" htmlFor="ob-description">
               <Textarea
