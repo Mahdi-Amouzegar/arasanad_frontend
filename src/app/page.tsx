@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { PublicLayout } from '@/components/public/PublicLayout';
 import { SectionHeading } from '@/components/public/SectionHeading';
 import { HeroOrders } from '@/components/public/HeroOrders';
+import { PricingCalculator } from '@/components/public/CalculatorMount';
 import { Icon } from '@/components/ui/Icon';
 import { Badge } from '@/components/ui/Badge';
 import {
@@ -68,6 +69,11 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ─── محاسبه‌گر هوشمند هزینه: بخش شاخص صفحهٔ اصلی ─── */}
+      <div className="section--tight">
+        <PricingCalculator />
+      </div>
 
       {/* ─── خدمات: ۳ گروه + ۱ کارت ویژه با نرخ، به‌جای ۱۲ کارت همشکل ─── */}
       <section className="section section--alt" id="services" data-reveal>

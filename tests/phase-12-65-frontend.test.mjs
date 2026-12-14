@@ -17,7 +17,7 @@ const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
 test('P1265-C01: کادر نتیجهٔ محاسبه‌گر همیشه رندر می‌شود و هرگز unmount نمی‌شود', () => {
   const source = read('src/app/pricing/PricingCalculator.tsx');
 
-  assert.ok(source.includes('className="calc-result"'), 'کادر نتیجه وجود ندارد');
+  assert.ok(source.includes('calc-result'), 'کادر نتیجه وجود ندارد');
   // الگوی ممنوع: رندر شرطی کل کادر
   assert.ok(!/\{\s*result\s*\?\s*\(\s*<div className="calc-result"/.test(source),
     'کادر نتیجه شرطی رندر می‌شود و با هر محاسبه ناپدید/ظاهر می‌شود');

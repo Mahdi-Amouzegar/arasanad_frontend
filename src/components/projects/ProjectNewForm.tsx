@@ -15,6 +15,7 @@ import {
   type ServiceType,
 } from '@/lib/projects/api';
 import { getPricingCatalog, type PublicPricingCatalog } from '@/lib/pricing/api';
+import { deliveryPartsFromHours, parseCalculatorHandoff } from '@/lib/pricing/handoff.mjs';
 import {
   DELIVERY_UNITS,
   DELIVERY_VALUE_MAX,
@@ -188,11 +189,30 @@ export function ProjectNewForm() {
         if (!alive) return;
         const firstLanguage = pricingCatalog.languages.find((item) => item.isActive) ?? pricingCatalog.languages[0];
         const firstType = pricingCatalog.types.find((item) => item.isActive) ?? pricingCatalog.types[0];
+        const handoff = parseCalculatorHandoff(
+          typeof window === 'undefined' ? '' : window.location.search,
+        );
+        const handoffType = handoff?.typeId
+          && pricingCatalog.types.some((item) => item.id === handoff.typeId && item.isActive)
+          ? handoff.typeId
+          : null;
+        const handoffLanguage = handoff?.languageId
+          && pricingCatalog.languages.some((item) => item.id === handoff.languageId && item.isActive)
+          ? handoff.languageId
+          : null;
+        const handoffDelivery = handoff?.deliveryHours
+          ? deliveryPartsFromHours(handoff.deliveryHours)
+          : null;
         setPricing(pricingCatalog);
-        setLanguage((current) => current || firstLanguage?.id || '');
+        setLanguage((current) => handoffLanguage || current || firstLanguage?.id || '');
         setPresets(presetRows);
         setRules(ruleRows ?? EMPTY_RULES);
-        setServiceTypeId((current) => current || firstType?.id || '');
+        setServiceTypeId((current) => handoffType || current || firstType?.id || '');
+        if (handoff?.sourcePageCount) setPageCount(String(handoff.sourcePageCount));
+        if (handoffDelivery) {
+          setDeliveryValue(handoffDelivery.value);
+          setDeliveryUnit(handoffDelivery.unit);
+        }
         setCatalogError(null);
       })
       .catch((caught) => {
