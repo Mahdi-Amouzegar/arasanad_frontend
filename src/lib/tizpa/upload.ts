@@ -69,6 +69,12 @@ function failedFileIdOf(error: unknown): string | null {
   return error instanceof UploadRequestError ? error.fileId : null;
 }
 
+/** فاز ۱۲٫۶۶: سرور گفته است تلاش مجدد ایمن نیست (نتیجه نامعلوم). */
+function retryForbiddenByServer(error: unknown): boolean {
+  return error instanceof UploadRequestError
+    && (error.retryable === false || error.requiresManualReview);
+}
+
 /** تلاش مجدد تنها زمانی که سرور ردیف failed دارد؛ در غیر اینصورت آپلود تازه. */
 function startUpload(
   options: UploadQueueOptions,
@@ -130,7 +136,10 @@ export async function runTizpaUploadQueue(options: UploadQueueOptions): Promise<
       if (failedFileId) item.fileId = failedFileId;
       const nextAttempts = Number(item.attempts ?? 0) + 1;
       item.attempts = nextAttempts;
-      const retryable = nextAttempts < TIZPA_LIMITS.maxRetries && !stopped;
+      // ⚠️ حتی اگر تعداد تلاشها تمام نشده، سرور می‌تواند Retry را ممنوع کند.
+      const retryable = nextAttempts < TIZPA_LIMITS.maxRetries
+        && !stopped
+        && !retryForbiddenByServer(error);
       const delay = retryDelayMs(nextAttempts - 1, retryAfter);
       // ۴۲۹ یعنی سقف سرور پر است؛ تمام آپلودها صبر  می‌کنند، نه تنها یکی.
       if (retryAfter !== null) pausedUntil = Math.max(pausedUntil, Date.now() + delay);

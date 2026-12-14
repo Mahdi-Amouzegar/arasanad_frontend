@@ -76,7 +76,7 @@ export function StorageSettings() {
   const { authedRequest } = useAuth();
   const { showToast } = useAlert();
   const [config, setConfig] = useState<StorageConfigView | null>(null);
-  const [defaultProvider, setDefaultProvider] = useState<Provider>('parspack');
+  const [defaultProvider, setDefaultProvider] = useState<Provider>('telegram');
   const [flags, setFlags] = useState<Record<string, boolean>>({});
   const [destination, setDestination] = useState<Provider>('telegram');
   const [preview, setPreview] = useState<PreviewReport | null>(null);
@@ -236,7 +236,8 @@ export function StorageSettings() {
                       <span>ذخیره‌سازی فایل‌های جدید</span>
                       <Input
                         type="checkbox"
-                        checked={Boolean(flags[`${provider}WriteEnabled`])}
+                        checked={provider === 'telegram'}
+                        disabled
                         onChange={(event) => setFlags({
                           ...flags, [`${provider}WriteEnabled`]: event.target.checked,
                         })}
@@ -261,9 +262,9 @@ export function StorageSettings() {
                   <span>Provider پیش‌فرض</span>
                   <Select
                     value={defaultProvider}
+                    disabled
                     onChange={(event) => setDefaultProvider(event.target.value as Provider)}
                   >
-                    <option value="parspack">ParsPack</option>
                     <option value="telegram">Telegram Archive</option>
                   </Select>
                 </label>
@@ -310,7 +311,6 @@ export function StorageSettings() {
               <span>Provider مقصد</span>
               <Select value={destination} onChange={(event) => setDestination(event.target.value as Provider)}>
                 <option value="telegram">Telegram Archive</option>
-                <option value="parspack">ParsPack</option>
               </Select>
             </label>
             <Button variant="ghost" onClick={() => void makePreview()} disabled={busy}>پیش‌نمایش</Button>
@@ -387,7 +387,6 @@ export function StorageSettings() {
                 <span>Provider</span>
                 <Select value={userProvider} onChange={(event) => setUserProvider(event.target.value as Provider | '')}>
                   <option value="">پاک کردن تنظیم اختصاصی</option>
-                  <option value="parspack">ParsPack</option>
                   <option value="telegram">Telegram Archive</option>
                 </Select>
               </label>

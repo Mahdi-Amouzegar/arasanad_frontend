@@ -46,9 +46,13 @@ export class AvatarProcessingError extends Error {
 
 export interface AvatarUploadResult {
   avatarUrl: string;
-  storage: 'parspack';
+  /** فاز ۱۲٫۶۶: مسیر فعال Telegram است؛ parspack فقط سازگاری با فایل‌های قدیمی است. */
+  storage: 'telegram' | 'parspack';
   contentType: string;
   bytes: number;
+  /** شناسه‌ی فایل مستقل آواتار — مبنای history/select آینده است. */
+  fileId?: string;
+  avatarVersion?: string;
 }
 
 interface UploadEnvelope {
@@ -219,6 +223,8 @@ export async function uploadAvatar(
   token: string,
   blob: Blob,
   contentType: string,
+  /** کلید پایدار همان تلاش؛ Retry نباید فایل تاز‌های بسازد. */
+  idempotencyKey?: string,
 ): Promise<AvatarUploadResult> {
   let response: Response;
   try {
@@ -228,6 +234,7 @@ export async function uploadAvatar(
         'Content-Type': contentType,
         Authorization: `Bearer ${token}`,
         Accept: 'application/json',
+        ...(idempotencyKey ? { 'X-Idempotency-Key': idempotencyKey } : {}),
       },
       body: blob,
     });
@@ -281,7 +288,8 @@ export async function migrateTelegramAvatar(
   if (!source.type.startsWith('image/')) return null;
 
   const processed = await processAvatar(source);
-  return uploadAvatar(token, processed.blob, processed.contentType);
+  const idempotencyKey = `avmig-${userId}-${source.size}-${processed.outputBytes}`.slice(0, 120);
+  return uploadAvatar(token, processed.blob, processed.contentType, idempotencyKey);
 }
 
 /** نمایش حجم به‌صورت خوانا برای پیام نتیجه. */

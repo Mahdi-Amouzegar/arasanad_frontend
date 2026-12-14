@@ -158,8 +158,13 @@ export function ProfileView() {
 
     setUploadingAvatar(true);
     try {
+      // یک کلید برای همان تلاش انتخاب تصویر؛ Retry همان کلید را دوباره می‌فرستد.
+      const nonce = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const idempotencyKey = `avup-${user?.id ?? 'anon'}-${file.size}-${nonce}`.slice(0, 120);
       const processed = await processAvatar(file);
-      await uploadAvatar(token, processed.blob, processed.contentType);
+      await uploadAvatar(token, processed.blob, processed.contentType, idempotencyKey);
       await reload();
       showToast({
         type: 'success',

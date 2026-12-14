@@ -212,7 +212,7 @@ interface UploadEnvelope {
   error: {
     code: string;
     message: string;
-    details?: { retryAfterMs?: number; fileId?: string };
+    details?: { retryAfterMs?: number; fileId?: string; retryable?: boolean; requiresManualReview?: boolean };
   } | null;
 }
 
@@ -226,6 +226,13 @@ export class UploadRequestError extends Error {
   readonly retryAfterMs: number | null;
   /** شناسهٔ ردیف failed سرور؛ Retry همان ردیف را میپر کند، نه فایل جدید. */
   readonly fileId: string | null;
+  /**
+   * فاز ۱۲٫۶۶ — سرور صریحاً اعلام کرده که تلاش مجدد ایمن نیست
+   * (مثلاً نتیجهٔ آپلود قبلی نامعلوم است). در این حالت نباید به‌طور خودکار
+   * دوباره sendDocument صادر شود.
+   */
+  readonly retryable: boolean | null;
+  readonly requiresManualReview: boolean;
 
   constructor(
     status: number,
@@ -233,6 +240,8 @@ export class UploadRequestError extends Error {
     message: string,
     retryAfterMs: number | null,
     fileId: string | null = null,
+    retryable: boolean | null = null,
+    requiresManualReview = false,
   ) {
     super(message);
     this.name = 'UploadRequestError';
@@ -240,6 +249,8 @@ export class UploadRequestError extends Error {
     this.code = code;
     this.retryAfterMs = retryAfterMs;
     this.fileId = fileId;
+    this.retryable = retryable;
+    this.requiresManualReview = requiresManualReview;
   }
 }
 
@@ -288,6 +299,10 @@ function xhrUpload(
           typeof payload?.error?.details?.fileId === 'string'
             ? payload.error.details.fileId
             : null,
+          typeof payload?.error?.details?.retryable === 'boolean'
+            ? payload.error.details.retryable
+            : null,
+          payload?.error?.details?.requiresManualReview === true,
         ),
       );
     };
