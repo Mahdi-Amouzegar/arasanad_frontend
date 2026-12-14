@@ -305,8 +305,12 @@ test('JD-19: بازهٔ تحلیل مالی از انتخابگر مرکزی ا�
   assert.match(src, /min=\{from \|\| null\}/);
   assert.match(src, /from && to && from > to/);
   assert.doesNotMatch(src, /setFrom\(''\)|setTo\(''\)/);
-  // قرارداد API دقیقاً همان شکل پیشین است؛ تقویم فقط ورودی کاربر را عوض می‌کند.
-  assert.match(src, /from: `\$\{from\}T00:00:00\.000Z`/);
-  assert.match(src, /to: `\$\{to\}T23:59:59\.999Z`/);
+  // قرارداد API (فاز ۱۲٫۶۶ بستهٔ ۶): فقط روز تقویمی تهران فرستاده می‌شود؛
+  // ساخت `T00:00:00Z` در فرانت ممنوع است چون مرز روز را به UTC می‌برد.
+  assert.doesNotMatch(src, /T00:00:00\.000Z/);
+  assert.doesNotMatch(src, /T23:59:59\.999Z/);
+  assert.match(src, /scope === 'range' && from && to[\s\S]*?\{ metric, from, to \}/);
+  assert.match(src, /isoDateFromJalali\(\{ jy: year, jm: 1, jd: 1 \}\)/);
+  assert.match(src, /jalaliMonthLength\(year, 12\)/);
   assert.match(src, /reportAnalytics\(/);
 });

@@ -47,9 +47,12 @@ test('P1254-ANUI05: داشبورد مشتری امانی و روند دارد و
   assert.ok(!customer.includes('/admin/'), 'مسیر مدیریتی در پنل مشتری مجاز نیست');
 });
 
-test('P1254-ANUI06: فیلدهای محدوده تاریخ شمسیاند و شکل پارامترها تغییر نکرده است', () => {
+test('P1254-ANUI06: فیلدهای محدوده تاریخ شمسیاند و قرارداد بازه «روز تهران» است', () => {
   assert.match(analytics, /<JalaliDatePicker/);
   assert.doesNotMatch(analytics, /type="date"/);
-  assert.match(analytics, /from: `\$\{from\}T00:00:00\.000Z`/);
-  assert.match(analytics, /to: `\$\{to\}T23:59:59\.999Z`/);
+  // فاز ۱۲٫۶۶ بستهٔ ۶: دیگر ISO با ساعت صفر UTC ساخته نمی‌شود؛ خودِ روز
+  // تقویمی تهران فرستاده می‌شود و سرور بازهٔ نیمه‌باز را می‌سازد.
+  assert.doesNotMatch(analytics, /T00:00:00\.000Z/);
+  assert.doesNotMatch(analytics, /T23:59:59\.999Z/);
+  assert.match(analytics, /\{ metric, from, to \}/);
 });

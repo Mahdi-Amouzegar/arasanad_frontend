@@ -51,6 +51,7 @@ import { FileDownloadModal } from '@/components/files/FileDownloadModal';
 import { FileActions } from '@/components/files/FileActions';
 import { UploaderBadge } from '@/components/files/UploaderBadge';
 import { DeliveryCard } from '@/components/files/DeliveryCard';
+import { RateCorrectionPanel } from '@/components/finance/RateCorrectionPanel';
 import { formatNumberFa } from '@/lib/datetime';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
@@ -267,7 +268,7 @@ export function ProjectDetail() {
     void load();
   }, [id, load]);
 
-  // فاز ۱۳ (ممیزی): وضعیت همین سفارش از سایر تبها/مدیران هم بلادرنگ بازخوانی شود.
+  // فاز ۱۳ (ممیزی): وضعیت همین سفارش از سایر تب‌ها/مدیران هم بلادرنگ بازخوانی شود.
   useRealtimeEvent(['project.status_changed'], (event) => {
     if (!id || event.payload?.projectId !== id) return;
     if (!claimRealtimeEventId(seenRealtimeRef.current, event.id)) return;
@@ -844,6 +845,12 @@ export function ProjectDetail() {
           ) : null}
         </CardBody>
       </Card>
+
+      <RateCorrectionPanel
+        projectId={project.id}
+        canCorrect={isAdmin && !isCancelled}
+        onChanged={() => { void load(); }}
+      />
 
       <Card>
         <CardHeader title="مشخصات طراحی ثبت‌شده" />

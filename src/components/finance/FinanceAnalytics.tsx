@@ -9,9 +9,11 @@
  * ⚠️ نمودار کتابخانه ندارد: ۱۲ ستون CSS با ارتفاع نسبی. در حالت «تمام
  *    سال‌ها» هر ستون جمع همان ماه در همهٔ سال‌ها است و با کلیک، تفکیک سال
  *    زیر نمودار نمایش داده می‌شود.
- * ⚠️ دو فیلد «محدوده تاریخ» از همان `JalaliDatePicker` مرکزی استفاده می‌کنند؛
- *    شکل ارسالی به API دقیقاً همان ISO کامل پیشین است و مرز فیلتر سرور لحظهٔ
- *    UTC باقی می‌ماند (مستندشده در `architecture.md`).
+ * ⚠️ دو فیلد «محدوده تاریخ» از همان `JalaliDatePicker` مرکزی استفاده می‌کنند و
+ *    مقدارشان `YYYY-MM-DD` میلادیِ **روز تقویمی تهران** است؛ همان قرارداد API.
+ *    سرور خودش بازه را به `[نیمه‌شب تهرانِ روز شروع، نیمه‌شب تهرانِ روز بعد)`
+ *    تبدیل می‌کند. هیچ `T00:00:00Z` در فرانت ساخته نمی‌شود تا روز یک روز
+ *    جابه‌جا نشود (فاز ۱۲٫۶۶ بستهٔ ۶).
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -20,6 +22,8 @@ import { JalaliDatePicker } from '@/components/ui/JalaliDatePicker';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { formatNumberFa } from '@/lib/datetime';
+import { jalaliMonthLength } from '@/lib/jalali';
+import { isoDateFromJalali } from '@/lib/jalali-input.mjs';
 import { useAuth } from '@/lib/account';
 import { createFinanceApi } from '@/lib/finance/api';
 import type {
@@ -41,12 +45,14 @@ const METRIC_UNIT: Record<AnalyticsMetric, 'money' | 'count'> = {
   cancelled: 'count',
 };
 
-/** بازهٔ ISO برای یک سال شمسی (۱ فروردین تا پایان اسفند) تقریبی و امن است. */
+/**
+ * بازهٔ دقیق یک سال شمسی: از ۱ فروردین تا آخرین روز اسفند، به قرارداد
+ * `YYYY-MM-DD` میلادی (روز تقویمی تهران). هیچ تقریب مارس پیشین لازم نیست.
+ */
 function yearRange(year: number): { from: string; to: string } {
-  // شروع سال شمسی بین ۲۰ و ۲۱ مارس است؛ برای فیلتر سرور از ۱ مارس استفاده
-  // می‌شود تا هیچ رکوردی در مرز از دست نرود.
-  const from = `${year + 621}-03-01T00:00:00.000Z`;
-  const to = `${year + 622}-03-20T23:59:59.999Z`;
+  const from = isoDateFromJalali({ jy: year, jm: 1, jd: 1 }) ?? '';
+  const esfandLength = jalaliMonthLength(year, 12);
+  const to = isoDateFromJalali({ jy: year, jm: 12, jd: esfandLength }) ?? '';
   return { from, to };
 }
 
@@ -97,7 +103,7 @@ export function FinanceAnalytics() {
       const query = scope === 'year' && year
         ? { metric, ...yearRange(Number(year)) }
         : scope === 'range' && from && to
-          ? { metric, from: `${from}T00:00:00.000Z`, to: `${to}T23:59:59.999Z` }
+          ? { metric, from, to }
           : { metric };
       const data = await api.reportAnalytics({
         ...query,

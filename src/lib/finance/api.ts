@@ -376,6 +376,51 @@ export interface PaymentReferenceDetail {
   serverTime: string;
 }
 
+/* ───── فاز ۱۲٫۶۶ بستهٔ ۶ / زیرفاز ۱۵: اصلاح نرخ ───── */
+
+export type RateCorrectionScope = 'deposit' | 'final' | 'both';
+
+export interface RateCorrectionTargets {
+  depositTarget: number | null;
+  finalTarget: number | null;
+  pages?: number | null;
+  pricePerPage?: number | null;
+}
+
+export interface RateCorrectionEntry {
+  id: string;
+  projectId?: string;
+  scope: RateCorrectionScope;
+  sequence: number;
+  before: RateCorrectionTargets;
+  after: RateCorrectionTargets;
+  /** فقط در نمای مدیر؛ در نمای مشتری وجود ندارد. */
+  delta?: { depositTarget: number | null; finalTarget: number | null };
+  /** فقط در نمای مدیر. */
+  reason?: string;
+  /** فقط در نمای مدیر. */
+  actor?: { id: string; username: string | null; displayName: string | null };
+  affectedPaymentRequestId?: string | null;
+  parentCorrectionId?: string | null;
+  createdAt: string;
+}
+
+export interface RateCorrectionInput {
+  scope: RateCorrectionScope;
+  depositAmount?: number;
+  finalAmount?: number;
+  pages?: number;
+  pricePerPage?: number;
+  reason: string;
+  clientNonce?: string;
+}
+
+export interface RateCorrectionHistory {
+  corrections: RateCorrectionEntry[];
+  total: number;
+  serverTime?: string;
+}
+
 export interface FinanceApi {
   wallet(): Promise<{
     wallet: WalletSummary;
@@ -405,6 +450,10 @@ export interface FinanceApi {
   /** فاز ۱۲٫۵۳: گردش مالی سفارش برای صاحب همان سفارش (مسیر غیرمدیر). */
   reportMyLedger(projectId: string): Promise<ReportLedger>;
   adminFinanceOverview(): Promise<FinanceOverview>;
+  /** فاز ۱۲٫۶۶ بستهٔ ۶: تاریخچهٔ اصلاح نرخ همان سفارش. */
+  rateCorrections(projectId: string): Promise<RateCorrectionHistory>;
+  /** فاز ۱۲٫۶۶ بستهٔ ۶: ثبت اصلاح نرخ (فقط مدیر؛ سرور تصمیم نهایی را می‌گیرد). */
+  correctRate(projectId: string, input: RateCorrectionInput): Promise<Record<string, unknown>>;
   paymentConfig(): Promise<PaymentConfig>;
   /** فاز ۱۲٫۵۶: مبلغ قابل پرداخت مرحلهٔ جاری، محاسبه‌شده در سرور. */
   getPayable(projectId: string): Promise<{
@@ -672,6 +721,24 @@ export function createFinanceApi(request: AuthedRequest): FinanceApi {
         projects: Array.isArray(data.projects) ? data.projects : [],
         serverTime: data.serverTime,
       };
+    },
+    async rateCorrections(projectId) {
+      const data = await request<{
+        corrections?: RateCorrectionEntry[];
+        total?: number;
+        serverTime?: string;
+      }>(`/projects/${encodeURIComponent(projectId)}/rate-corrections`);
+      return {
+        corrections: Array.isArray(data.corrections) ? data.corrections : [],
+        total: Number(data.total ?? 0),
+        serverTime: data.serverTime,
+      };
+    },
+    correctRate(projectId, input) {
+      return request(`/projects/${encodeURIComponent(projectId)}/rate-corrections`, {
+        method: 'POST',
+        body: input,
+      });
     },
     async adminFinanceOverview() {
       return request<FinanceOverview>('/admin/finance/overview');
