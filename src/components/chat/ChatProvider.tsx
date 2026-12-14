@@ -35,6 +35,19 @@ import {
   type ChatMessage,
   type ChatPeer,
 } from '@/lib/chat/core.mjs';
+import {
+  addLauncherNotice,
+  buildLauncherFallbackNotice,
+  buildLauncherNotice,
+  findLauncherEventMessage,
+  isFreshLauncherEvent,
+  launcherNoticeIdForEvent,
+  LAUNCHER_NOTICE_EXIT_MS,
+  LAUNCHER_NOTICE_TTL_MS,
+  markLeavingLauncherNotices,
+  removeLauncherNotice,
+  type LauncherNotice,
+} from '@/lib/chat/launcher-notices.mjs';
 import type { SelectedFile, SelectedLink } from '@/components/files/FileManagerModal';
 import { usePollLeader } from '@/lib/connectivity/poll-leader';
 import { useRealtimeEvent, useRealtimeStatus } from '@/components/system/RealtimeProvider';
@@ -73,6 +86,10 @@ interface ChatContextValue {
   unreadTotal: number;
   /** فاز ۱۲٫۲۰-B: پیام تازه در مکالمهای غیرفعال — برای حالت Launcher. */
   freshMessage: boolean;
+  /** اعلان‌های موقت پیام‌های تازه؛ جدیدترین در ابتدای آرایه. */
+  launcherNotices: LauncherNotice[];
+  dismissLauncherNotice: (id: string) => void;
+  dismissAllLauncherNotices: () => void;
   signedIn: boolean;
   /** فاز ۱۲٫۱۱ — انتخاب چندپیامی و وضعیت پنجره فوروارد */
   selectedMessageIds: string[];
@@ -138,6 +155,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const [unreadTotal, setUnreadTotal] = useState(0);
   const [freshMessage, setFreshMessage] = useState(false);
   const freshIdsRef = useRef<Set<string>>(new Set());
+  const [launcherNotices, setLauncherNotices] = useState<LauncherNotice[]>([]);
+  const launcherNoticesRef = useRef<LauncherNotice[]>([]);
+  const launcherTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const launcherExitTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+  const launcherAllExitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const seenLauncherIdsRef = useRef<Set<string>>(new Set());
+  const mountedAtRef = useRef(Date.now());
+  const conversationsRef = useRef<ChatConversation[]>([]);
   const activeClaimsRef = useRef<Record<string, string[]>>({});
   const [selectedMessageIds, setSelectedMessageIds] = useState<string[]>([]);
   const [forwardOpen, setForwardOpen] = useState(false);
@@ -147,6 +172,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const conversationRef = useRef(conversationId);
   openRef.current = open;
   conversationRef.current = conversationId;
+  conversationsRef.current = conversations;
 
   const requireSession = useCallback(() => {
     if (signedIn) return true;
@@ -162,6 +188,148 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     setSelectedMessageIds([]);
     setForwardOpen(false);
   }, []);
+
+  /* ── اعلان‌های موقت Launcher: صف مستقل، تایمر مستقل، پاک‌سازی کامل ── */
+  const dismissLauncherNotice = useCallback((id: string) => {
+    if (!id) return;
+    if (!launcherNoticesRef.current.some((item) => item.id === id)) return;
+    const ttl = launcherTimersRef.current.get(id);
+    if (ttl) {
+      clearTimeout(ttl);
+      launcherTimersRef.current.delete(id);
+    }
+    const leaving = launcherNoticesRef.current.map((item) => (
+      item.id === id ? { ...item, leaving: true } : item
+    ));
+    launcherNoticesRef.current = leaving;
+    setLauncherNotices(leaving);
+    if (launcherExitTimersRef.current.has(id)) return;
+    const exitTimer = setTimeout(() => {
+      launcherExitTimersRef.current.delete(id);
+      const next = removeLauncherNotice(launcherNoticesRef.current, id);
+      launcherNoticesRef.current = next;
+      setLauncherNotices(next);
+    }, LAUNCHER_NOTICE_EXIT_MS);
+    launcherExitTimersRef.current.set(id, exitTimer);
+  }, []);
+
+  const dismissAllLauncherNotices = useCallback(() => {
+    if (launcherNoticesRef.current.length === 0) return;
+    for (const timer of launcherTimersRef.current.values()) clearTimeout(timer);
+    launcherTimersRef.current.clear();
+    const leaving = markLeavingLauncherNotices(launcherNoticesRef.current);
+    launcherNoticesRef.current = leaving;
+    setLauncherNotices(leaving);
+    if (launcherAllExitTimerRef.current) clearTimeout(launcherAllExitTimerRef.current);
+    launcherAllExitTimerRef.current = setTimeout(() => {
+      launcherAllExitTimerRef.current = null;
+      for (const timer of launcherExitTimersRef.current.values()) clearTimeout(timer);
+      launcherExitTimersRef.current.clear();
+      launcherNoticesRef.current = [];
+      setLauncherNotices([]);
+    }, LAUNCHER_NOTICE_EXIT_MS);
+  }, []);
+
+  const pushLauncherNotice = useCallback((notice: LauncherNotice) => {
+    if (!notice?.id) return;
+    if (launcherNoticesRef.current.some((item) => item.id === notice.id)) return;
+    if (launcherAllExitTimerRef.current) {
+      clearTimeout(launcherAllExitTimerRef.current);
+      launcherAllExitTimerRef.current = null;
+    }
+    const { list, evicted } = addLauncherNotice(launcherNoticesRef.current, notice);
+    for (const id of evicted) {
+      const ttl = launcherTimersRef.current.get(id);
+      if (ttl) {
+        clearTimeout(ttl);
+        launcherTimersRef.current.delete(id);
+      }
+    }
+    launcherNoticesRef.current = list;
+    setLauncherNotices(list);
+    if (!launcherTimersRef.current.has(notice.id)) {
+      const timer = setTimeout(() => {
+        launcherTimersRef.current.delete(notice.id);
+        dismissLauncherNotice(notice.id);
+      }, LAUNCHER_NOTICE_TTL_MS);
+      launcherTimersRef.current.set(notice.id, timer);
+    }
+  }, [dismissLauncherNotice]);
+
+  /** ساخت اعلان از رویداد واقعی Realtime با حذف تکراری‌ها و Replay تاریخی. */
+  const queueLauncherNoticeFromEvent = useCallback(
+    (event: { payload?: Record<string, unknown>; createdAt?: string; seq?: number }) => {
+      if (!signedIn) return;
+      const payload = event.payload ?? {};
+      const conversationId = typeof payload.conversationId === 'string'
+        ? payload.conversationId.trim()
+        : '';
+      const messageId = typeof payload.messageId === 'string' ? payload.messageId.trim() : '';
+      const key = launcherNoticeIdForEvent(payload, event.seq);
+      if (!conversationId || !key) return;
+      if (!isFreshLauncherEvent(event.createdAt, mountedAtRef.current)) return;
+      if (seenLauncherIdsRef.current.has(key)) return;
+      seenLauncherIdsRef.current.add(key);
+      if (seenLauncherIdsRef.current.size > 500) {
+        const oldest = [...seenLauncherIdsRef.current].slice(0, 250);
+        for (const id of oldest) seenLauncherIdsRef.current.delete(id);
+      }
+      if (typeof document !== 'undefined' && document.hidden) return;
+      void (async () => {
+        try {
+          const page = await api.listMessages(conversationId, undefined, 20);
+          // ⚠️ فقط پیام هم‌شناسهٔ همین رویداد مجاز است؛ اگر پیدا نشد،
+          //    «آخرین پیام گفتگو» جای آن را نمی‌گیرد تا متن پیام دیگری
+          //    به این رویداد نسبت داده نشود.
+          const message = findLauncherEventMessage(page.messages, {
+            conversationId,
+            messageId,
+            seq: payload.seq,
+          });
+          if (!message) return;
+          if (user?.id && message.senderId === user.id) return;
+          const notice = buildLauncherNotice(message);
+          if (notice) pushLauncherNotice(notice);
+        } catch {
+          const conversation = conversationsRef.current.find((item) => item.id === conversationId);
+          if (!conversation) return;
+          // ⚠️ در خطای API، پیش‌نمایش گفتگو ممکن است متعلق به پیام دیگری باشد؛
+          //    فقط اعلان عمومی و بدون متن پیام ساخته می‌شود.
+          const notice = buildLauncherFallbackNotice(conversation, key, event.createdAt ?? '');
+          if (notice) pushLauncherNotice(notice);
+        }
+      })();
+    },
+    [api, pushLauncherNotice, signedIn, user?.id],
+  );
+
+  /** پاک‌سازی همه تایمر‌ها هنگام تغییر کاربر/خروج یا Unmount. */
+  useEffect(() => {
+    const timers = launcherTimersRef.current;
+    const exitTimers = launcherExitTimersRef.current;
+    mountedAtRef.current = Date.now();
+    seenLauncherIdsRef.current.clear();
+    for (const timer of timers.values()) clearTimeout(timer);
+    timers.clear();
+    for (const timer of exitTimers.values()) clearTimeout(timer);
+    exitTimers.clear();
+    if (launcherAllExitTimerRef.current) {
+      clearTimeout(launcherAllExitTimerRef.current);
+      launcherAllExitTimerRef.current = null;
+    }
+    launcherNoticesRef.current = [];
+    setLauncherNotices([]);
+    return () => {
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
+      for (const timer of exitTimers.values()) clearTimeout(timer);
+      exitTimers.clear();
+      if (launcherAllExitTimerRef.current) {
+        clearTimeout(launcherAllExitTimerRef.current);
+        launcherAllExitTimerRef.current = null;
+      }
+    };
+  }, [user?.id, signedIn]);
 
   const toggleSelectedMessage = useCallback((id: string) => {
     if (!id) return;
@@ -290,6 +458,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const openList = useCallback(
     (nextVariant: ChatVariant = 'drawer') => {
       if (!requireSession()) return;
+      dismissAllLauncherNotices();
       clearSelection();
       publishActiveClaim(conversationId, false);
       setVariant(nextVariant);
@@ -300,12 +469,13 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       setError(null);
       void refreshConversations();
     },
-    [clearSelection, conversationId, publishActiveClaim, requireSession, refreshConversations],
+    [clearSelection, conversationId, dismissAllLauncherNotices, publishActiveClaim, requireSession, refreshConversations],
   );
 
   const openChat = useCallback(
     async (input: OpenChatInput, nextVariant: ChatVariant = 'drawer') => {
       if (!requireSession()) return;
+      dismissAllLauncherNotices();
       clearSelection();
       publishActiveClaim(conversationId, false);
       setVariant(nextVariant);
@@ -364,7 +534,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         setBusy(false);
       }
     },
-    [api, clearFreshConversation, clearSelection, conversationId, isReadOwner, loadMessages, publishActiveClaim, refreshConversations, requireSession, showToast, syncUnread],
+    [api, clearFreshConversation, clearSelection, conversationId, dismissAllLauncherNotices, isReadOwner, loadMessages, publishActiveClaim, refreshConversations, requireSession, showToast, syncUnread],
   );
 
   const close = useCallback(() => {
@@ -603,7 +773,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     });
   }, [isLeader, signedIn, subscribe]);
 
-  /** تمام تبها claim مکالمه فعال را می‌بینند تا کوچک‌ترین tabId مسئول markRead شود. */
+  /** تمام تب‌ها claim مکالمه فعال را می‌بینند تا کوچک‌ترین tabId مسئول markRead شود. */
   useEffect(() => subscribe((message) => {
     if (message.channel !== 'chat-active') return;
     const payload = message.payload as
@@ -665,6 +835,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
         if (changedId) {
           freshIdsRef.current.add(changedId);
           setFreshMessage(true);
+          void queueLauncherNoticeFromEvent(event);
         }
         if (isLeader) {
           void syncUnread();
@@ -705,6 +876,9 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       error,
       unreadTotal,
       freshMessage,
+      launcherNotices,
+      dismissLauncherNotice,
+      dismissAllLauncherNotices,
       signedIn,
       selectedMessageIds,
       forwardOpen,
@@ -733,7 +907,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       open, variant, view, conversationId, activePeer, projectId, projectLabel,
       conversations, messages, hasMoreConversations, hasMoreMessages,
       loadingConversations, loadingMessages, searching, searchResults, busy,
-      error, unreadTotal, freshMessage, signedIn, selectedMessageIds, forwardOpen,
+      error, unreadTotal, freshMessage, launcherNotices,
+      dismissLauncherNotice, dismissAllLauncherNotices, signedIn, selectedMessageIds, forwardOpen,
       openList, openChat, close, backToList,
       refreshConversations, loadMoreConversations, loadMoreMessages,
       searchUsers, clearSearch, openWithUser, sendText, sendAttachments,
