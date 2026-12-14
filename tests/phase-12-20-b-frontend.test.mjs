@@ -74,7 +74,7 @@ test('P1220-B2: مappers سراسری تنها فیلدهای غیرحساس ر�
   assert.equal(businessToastFor({ type: 'chat.message.created', payload: {} }), null);
 });
 
-test('P1220-B3: Toast سراسری در تمام تبها و مستقل از Leader mount می‌شود', () => {
+test('P1220-B3: Toast سراسری در تمام تب‌ها و مستقل از Leader mount می‌شود', () => {
   const bridge = read('components/system/BusinessToastBridge.tsx');
   const layout = read('app/layout.tsx');
   const list = read('components/projects/ProjectList.tsx');

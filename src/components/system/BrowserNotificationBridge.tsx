@@ -36,7 +36,7 @@ function writeStoredShownAt(userId: string | undefined, shownAt: string): void {
   try {
     window.localStorage.setItem(`arasanad_notification_shown_${userId}`, shownAt);
   } catch {
-    /* حالت خصوصی: BroadcastChannel همان تبها را پوشش می‌دهد. */
+    /* حالت خصوصی: BroadcastChannel همان تب‌ها را پوشش می‌دهد. */
   }
 }
 

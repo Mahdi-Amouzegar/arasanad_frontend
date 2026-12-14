@@ -75,7 +75,7 @@ test('P1220-G5: Polling جایگزین تنها هنگام قطع realtime و ب
   assert.match(bridge, /unreadCount > lastCountRef\.current/);
 });
 
-test('P1220-G6: اسنپشاتها جای HTTP تکراری تبها را می‌گیرند', () => {
+test('P1220-G6: اسنپشاتها جای HTTP تکراری تب‌ها را می‌گیرند', () => {
   const channels = [
     ['components/chat/ChatProvider.tsx', "publish('chat'"],
     ['components/chat/NotificationProvider.tsx', "publish('notifications'"],
