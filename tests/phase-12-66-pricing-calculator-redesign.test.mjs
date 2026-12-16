@@ -48,18 +48,49 @@ test('calculator preserves all real selection dimensions and explicit order hand
   assert.ok(!source.includes('sessionStorage'));
 });
 
-test('calculator clears stale quote on input change and protects request order', () => {
+test('calculator keeps the last valid quote and protects request order', () => {
   const source = read('src/app/pricing/PricingCalculator.tsx');
   assert.ok(source.includes('AbortController'));
   assert.ok(source.includes('requestRef.current !== ticket'));
-  assert.ok(source.includes('setResult(null)'));
+  assert.ok(source.includes('setStale(true)'));
+  assert.ok(!source.includes('setResult(null)'), 'previous valid amount must stay mounted');
   assert.ok(source.includes('setQuoteError(null)'));
+  assert.ok(source.includes('handoffLockRef'));
+  assert.ok(source.includes('aria-busy'));
+});
+
+test('calculator caps source pages at 2000 in UI, handoff and order form', () => {
+  const calc = read('src/app/pricing/PricingCalculator.tsx');
+  assert.ok(calc.includes('const MAX_PAGES = 2000;'));
+  assert.ok(calc.includes('تعداد صفحه باید عددی بین ۱ تا ۲٬۰۰۰ باشد'));
+  assert.ok(calc.includes('<span>۱</span><span>۲٬۰۰۰</span>'));
+  const handoff = read('src/lib/pricing/handoff.mjs');
+  assert.ok(handoff.includes('const MAX_PAGES = 2000;'));
+  assert.equal(read('src/lib/tizpa/core.mjs').includes('maxPages: 2000,'), true);
+  assert.equal(read('src/lib/projects/core.mjs').includes('MAX_SOURCE_PAGES = 2000'), true);
+});
+
+test('calculator implements glow, continuous counter and reduced-motion fallbacks', () => {
+  const source = read('src/app/pricing/PricingCalculator.tsx');
+  assert.ok(source.includes('<AnimatedMoney value={result.estimateAmount}'));
+  assert.ok(source.includes('pc-summary__update-flash'));
+  const money = read('src/components/ui/AnimatedMoney.tsx');
+  assert.ok(money.includes('const MIN_MS = 500;'));
+  assert.ok(money.includes('const MAX_MS = 800;'));
+  assert.ok(money.includes('easeInOutCubic'));
+  assert.ok(money.includes('pc-money--appear'));
+  const css = read('src/styles/public.css');
+  assert.ok(css.includes('@keyframes pc-glow-breathe'));
+  assert.ok(css.includes('@keyframes pc-update-flash'));
+  assert.ok(css.includes('@keyframes pc-section-enter'));
+  assert.ok(css.includes('.pc-language-card[data-selected='));
+  assert.ok(css.includes('@container (max-width: 760px)'));
 });
 
 test('calculator has responsive layouts and reduced-motion safeguards', () => {
   const css = read('src/styles/public.css');
   assert.ok(css.includes('.pc-layout'));
-  assert.ok(css.includes('@media (max-width: 1024px)'));
+  assert.ok(css.includes('@media (max-width: 1120px)'));
   assert.ok(css.includes('@media (max-width: 768px)'));
   assert.ok(css.includes('@media (max-width: 390px)'));
   assert.ok(css.includes('prefers-reduced-motion'));

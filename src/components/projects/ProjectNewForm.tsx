@@ -552,6 +552,7 @@ export function ProjectNewForm() {
                   id="prj-pages"
                   type="number"
                   min={1}
+                  max={2000}
                   inputMode="numeric"
                   value={pageCount}
                   invalid={Boolean(errors.sourcePageCount)}

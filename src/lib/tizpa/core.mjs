@@ -9,7 +9,7 @@
 export const TIZPA_LIMITS = Object.freeze({
   maxFiles: 20,
   minPages: 1,
-  maxPages: 10000,
+  maxPages: 2000,
   minNameLength: 3,
   maxNameLength: 120,
   /** هم‌زمانی جدا از نرخ: حداکثر دو آپلود در حال اجرا. */
@@ -79,7 +79,7 @@ export function validateTizpaDraft(draft) {
     pages < TIZPA_LIMITS.minPages ||
     pages > TIZPA_LIMITS.maxPages
   ) {
-    issues.push('تعداد صفحات باید عددی بین ۱ تا ۱۰۰۰۰ باشد');
+    issues.push('تعداد صفحات باید عددی بین ۱ تا ۲٬۰۰۰ باشد');
   }
   return issues;
 }

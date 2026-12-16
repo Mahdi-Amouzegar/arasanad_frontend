@@ -153,6 +153,14 @@ test('validateProjectDraft accepts a complete draft', () => {
   assert.deepEqual(result.errors, {});
 });
 
+test('validateProjectDraft enforces the 2000-page source cap', () => {
+  assert.equal(validateProjectDraft(validDraft({ sourcePageCount: 2000 })).ok, true);
+  const over = validateProjectDraft(validDraft({ sourcePageCount: 2001 }));
+  assert.equal(over.ok, false);
+  assert.ok(over.errors.sourcePageCount);
+  assert.equal(validateProjectDraft(validDraft({ sourcePageCount: 0 })).ok, false);
+});
+
 test('validateProjectDraft rejects a too-short name (server requires min 3)', () => {
   const result = validateProjectDraft(validDraft({ name: 'ab' }));
   assert.equal(result.ok, false);

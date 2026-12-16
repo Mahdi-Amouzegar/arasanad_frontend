@@ -48,7 +48,7 @@ interface PricingCalculatorProps {
 }
 
 const DEBOUNCE_MS = 320;
-const MAX_PAGES = 10000;
+const MAX_PAGES = 2000;
 const MAX_HOURS = 4032;
 
 const ASSETS = {
@@ -102,9 +102,14 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
   const [result, setResult] = useState<PricingQuoteResult | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** فاز ۱۲٫۶۸ — ورودی تغییر کرده و برآورد نمایششده هنوز معتبر نیست. */
+  const [stale, setStale] = useState(false);
+  /** قفل یک‌بارمصرف انتقال به فرم سفارش (جلوگیری از کلیک تکراری). */
+  const [handoffBusy, setHandoffBusy] = useState(false);
 
   const requestRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
+  const handoffLockRef = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -158,7 +163,7 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
     && Boolean(typeId) && Boolean(languageId);
   const urgent = deliveryMode === 'urgent';
   const validationMessage = !pageValid
-    ? 'تعداد صفحه باید عددی بین ۱ تا ۱۰٬۰۰۰ باشد'
+    ? 'تعداد صفحه باید عددی بین ۱ تا ۲٬۰۰۰ باشد'
     : !hoursValid
       ? 'مهلت تحویل باید عددی بین ۱ تا ۴٬۰۳۲ ساعت باشد'
       : hoursValid && !handoffParts
@@ -190,8 +195,8 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
       setResult(data);
     } catch (caught) {
       if (controller.signal.aborted || requestRef.current !== ticket) return;
-      // مبلغ قبلی برای انتخاب قبلی بوده است؛ آن را به‌عنوان مبلغ جاری نگه نمی‌داریم.
-      setResult(null);
+      // فاز ۱۲٫۶۸ — مبلغ قبلی به‌عنوان «آخرین برآورد معتبر» باقی می‌ماند،
+      // ولی پیام خطا + Retry نشان می‌دهد که مبلغ تاز‌های تأیید نشده است.
       setQuoteError(errorText(caught, 'برآورد انجام نشد؛ لطفاً دوباره تلاش کنید'));
     } finally {
       if (requestRef.current === ticket) setBusy(false);
@@ -201,10 +206,11 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
   /** نخستین برآورد و برآورد خودکار با هر تغییر ورودی. */
   useEffect(() => {
     if (!catalog || !inputsValid) {
-      setResult(null);
+      // نتیجهٔ قبلی حفظ می‌شود تا کاربر با «—» مواجه نشود؛ تنها غیرفعال می‌شود.
+      setStale(true);
       return undefined;
     }
-    setResult(null);
+    setStale(false);
     setQuoteError(null);
     const timer = setTimeout(() => { void runQuote(); }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
@@ -234,7 +240,10 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
   }
 
   function startOrder() {
-    if (!result || busy || quoteError) return;
+    if (!result || busy || quoteError || stale || handoffLockRef.current) return;
+    // قفل قبل از router.push: حتی با کلیک سریع، تنها یک انتقال رخ می‌دهد.
+    handoffLockRef.current = true;
+    setHandoffBusy(true);
     const orderHref = buildCalculatorOrderHref({
       typeId,
       languageId,
@@ -252,10 +261,12 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
       + `نرخ هر صفحه: ${formatMoneyFa(result.basePricePerPage)}`;
   }, [result]);
 
-  const state = catalogError || quoteError ? 'error' : (result ? 'ready' : 'pending');
+  const state = catalogError || quoteError
+    ? 'error'
+    : (!result || busy || stale ? 'pending' : 'ready');
   const selectedType = activeTypes.find((item) => item.id === typeId) ?? null;
   const selectedLanguage = activeLanguages.find((item) => item.id === languageId) ?? null;
-  const orderReady = Boolean(result) && !busy && !quoteError;
+  const orderReady = Boolean(result) && !busy && !quoteError && !stale && !handoffBusy;
   const sectionStyle = {
     '--pc-page-bg': `url("${ASSETS.pageBg}")`,
   } as CSSProperties;
@@ -425,7 +436,7 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
               aria-label="انتخاب سریع تعداد صفحات"
               onChange={(event) => changePages(Number(event.target.value))}
             />
-            <div className="pc-range__labels" aria-hidden="true"><span>۱</span><span>۱۰٬۰۰۰</span></div>
+            <div className="pc-range__labels" aria-hidden="true"><span>۱</span><span>۲٬۰۰۰</span></div>
           </fieldset>
 
           <fieldset className="pc-group">
@@ -511,21 +522,32 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
             decoding="async"
           />
           <div className="pc-summary__body">
-            <p className="pc-summary__eyebrow">هزینه برآوردی سفارش</p>
+            <p className="pc-summary__eyebrow">
+              هزینه برآوردی سفارش
+              {busy ? <span className="pc-summary__inline-loader" aria-hidden="true" /> : null}
+            </p>
             <div className="calc-result__main pc-summary__amount">
               <strong id="calc-estimate" className="pc-summary__total">
-                {result ? <AnimatedMoney value={result.estimateAmount} withUnit={false} /> : '—'}
+                {result
+                  ? <AnimatedMoney value={result.estimateAmount} withUnit={false} appear />
+                  : <span className="pc-summary__placeholder" aria-hidden="true">…</span>}
               </strong>
               <span className="pc-summary__currency">تومان</span>
+              {result
+                ? <span key={result.estimateAmount} className="pc-summary__update-flash" aria-hidden="true" />
+                : null}
             </div>
+            {result && (quoteError || stale)
+              ? <p className="pc-summary__stale-note">آخرین برآورد معتبر — در انتظار برآورد تازه</p>
+              : null}
             <dl className="pc-summary__rows">
               <div>
                 <dt>نرخ هر صفحه</dt>
-                <dd id="calc-per-page">{result ? <AnimatedMoney value={result.basePricePerPage} /> : '—'}</dd>
+                <dd id="calc-per-page">{result ? <AnimatedMoney value={result.basePricePerPage} appear /> : '—'}</dd>
               </div>
               <div>
                 <dt>بیعانه</dt>
-                <dd id="calc-deposit">{result ? <AnimatedMoney value={result.depositAmount} /> : '—'}</dd>
+                <dd id="calc-deposit">{result ? <AnimatedMoney value={result.depositAmount} appear /> : '—'}</dd>
               </div>
             </dl>
             <p className="pc-summary__verified">
@@ -539,9 +561,12 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
               className="pc-order"
               onClick={startOrder}
               disabled={!orderReady}
+              aria-busy={handoffBusy ? 'true' : 'false'}
             >
-              <Icon name="receipt" size={18} />
-              ثبت سفارش
+              {handoffBusy
+                ? <span className="pc-order__spinner" aria-hidden="true" />
+                : <Icon name="receipt" size={18} />}
+              {handoffBusy ? 'در حال انتقال به فرم سفارش…' : 'ثبت سفارش'}
             </button>
             {!orderReady && !quoteError ? (
               <p className="pc-summary__hint">برای فعال‌شدن ثبت سفارش، برآورد معتبر لازم است.</p>

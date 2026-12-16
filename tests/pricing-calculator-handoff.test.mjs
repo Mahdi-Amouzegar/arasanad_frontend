@@ -57,3 +57,17 @@ test('parse handoff rejects empty/invalid values and clamps nothing silently', (
   assert.equal(parseCalculatorHandoff('?pages=0&hours=24').sourcePageCount, null);
   assert.equal(parseCalculatorHandoff('?pages=8&hours=99999').deliveryHours, null);
 });
+
+test('handoff enforces the 2000-page contract in both directions', () => {
+  const atLimit = buildCalculatorOrderHref({
+    typeId: 'table', languageId: 'fa', sourcePageCount: 2000, deliveryHours: 48,
+  });
+  assert.match(atLimit, /pages=2000/);
+  const above = buildCalculatorOrderHref({
+    typeId: 'table', languageId: 'fa', sourcePageCount: 2001, deliveryHours: 48,
+  });
+  assert.ok(!above.includes('pages=2001'));
+  assert.match(above, /pages=10/);
+  assert.equal(parseCalculatorHandoff('?pages=2000&hours=24').sourcePageCount, 2000);
+  assert.equal(parseCalculatorHandoff('?pages=2001&hours=24').sourcePageCount, null);
+});

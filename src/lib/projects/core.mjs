@@ -9,6 +9,8 @@
 /* ─────────────────────────── کاتالوگ ثابت ─────────────────────────── */
 
 /** فاز ۱۲٫۲-هـ: واحدهای مهلت تحویل؛ عدد ۱–۲۴ همراه با واحد انتخاب می‌شود. */
+export const MAX_SOURCE_PAGES = 2000;
+
 export const DELIVERY_UNITS = [
   { value: 'hour', label: 'ساعت', hours: 1 },
   { value: 'day', label: 'روز', hours: 24 },
@@ -283,8 +285,8 @@ export function validateProjectDraft(draft) {
     errors.sourceType = 'نوع منبع را از فهرست انتخاب کنید.';
   }
   const pages = Number(d.sourcePageCount);
-  if (!Number.isInteger(pages) || pages < 1) {
-    errors.sourcePageCount = 'تعداد صفحه باید یک عدد صحیح مثبت باشد.';
+  if (!Number.isInteger(pages) || pages < 1 || pages > MAX_SOURCE_PAGES) {
+    errors.sourcePageCount = 'تعداد صفحه باید عددی بین ۱ تا ۲٬۰۰۰ باشد.';
   }
   if (!isAllowedDeliveryHours(d.deliveryHours)) {
     errors.deliveryHours = 'مهلت تحویل باید یکی از گزینه\u200cهای مجاز باشد.';

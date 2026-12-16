@@ -6,7 +6,7 @@
  * ⚠️ از sessionStorage استفاده نمی‌شود تا لینک قابل‌اشتراک و قابل‌آزمون بماند.
  */
 
-const MAX_PAGES = 10000;
+const MAX_PAGES = 2000;
 const MAX_HOURS = 4032;
 
 function positiveInt(value, max) {

@@ -5,7 +5,7 @@
  *
  * ⚠️ قواعد:
  *  ۱. عدد از مقدار فعلی به مقدار جدید حرکت می‌کند، با Easing طبیعی (نه خطی).
- *  ۲. مدت انیمیشن متناسب با بزرگی اختلاف است و همیشه کران دارد (۳۲۰–۹۰۰ms).
+ *  ۲. مدت انیمیشن متناسب با بزرگی اختلاف است و همیشه کران دارد (۵۰۰–۸۰۰ms).
  *  ۳. اگر مقدار تازه پیش از پایان انیمیشن برسد، انیمیشن قبلی لغو و از مقدار
  *     *فعلی نمایش‌داده‌شده* به مقدار تازه ادامه می‌یابد؛ دو شمارنده روی هم
  *     اجرا نمی‌شوند.
@@ -20,27 +20,30 @@ import { useEffect, useRef, useState } from 'react';
 import { formatAmountFa, formatMoneyFa } from '@/lib/datetime';
 import { formatDisplayNumber, toDisplayAmount, useCurrency } from '@/lib/currency';
 
-const MIN_MS = 320;
-const MAX_MS = 900;
+const MIN_MS = 500;
+const MAX_MS = 800;
 
 function durationFor(delta: number): number {
   if (delta <= 0) return MIN_MS;
-  // هر رقم بزرگی، کمی زمان بیشتر — ولی همیشه در بازهٔ مشخص.
-  const scaled = MIN_MS + Math.log10(delta + 1) * 130;
+  // فاز ۱۲٫۶۸ — حرکت نرم و قابل مشاهده، بدون کشیدهشدن در اختلافهای بزرگ.
+  const scaled = MIN_MS + Math.log10(delta + 1) * 40;
   return Math.round(Math.min(MAX_MS, Math.max(MIN_MS, scaled)));
 }
 
-function easeOutCubic(t: number): number {
-  return 1 - (1 - t) ** 3;
+/** Ease-In-Out مکعبی: شروع و پایان نرم، میانهٔ پرجنبوجوشتر. */
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
 }
 
 export interface AnimatedMoneyProps {
   value: number;
   withUnit?: boolean;
   className?: string;
+  /** فقط در نخستین mount: ظهور ملایم Fade+Rise به‌جای شمارش از صفر. */
+  appear?: boolean;
 }
 
-export function AnimatedMoney({ value, withUnit = true, className }: AnimatedMoneyProps) {
+export function AnimatedMoney({ value, withUnit = true, className, appear = false }: AnimatedMoneyProps) {
   const currency = useCurrency();
   const unit = currency.display;
   const isBase = !unit || unit.isBase;
@@ -72,7 +75,7 @@ export function AnimatedMoney({ value, withUnit = true, className }: AnimatedMon
 
     const step = (now: number) => {
       const progress = Math.min(1, (now - startedAt) / duration);
-      const next = Math.round(from + (to - from) * easeOutCubic(progress));
+      const next = Math.round(from + (to - from) * easeInOutCubic(progress));
       shownRef.current = next;
       setDisplay(next);
       if (progress < 1) {
@@ -102,7 +105,7 @@ export function AnimatedMoney({ value, withUnit = true, className }: AnimatedMon
   }
 
   return (
-    <span className={['tabular', className].filter(Boolean).join(' ')} aria-hidden="true">
+    <span className={['tabular', appear ? 'pc-money--appear' : '', className].filter(Boolean).join(' ')} aria-hidden="true">
       {text}
     </span>
   );

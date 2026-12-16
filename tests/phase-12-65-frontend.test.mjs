@@ -45,7 +45,7 @@ test('P1265-C02: نخستین برآورد خودکار و محافظت از پ�
 test('P1265-C03: شمارندهٔ انیمیشنی Easing، لغو کنترل‌شده و کاهش حرکت دارد', () => {
   const source = read('src/components/ui/AnimatedMoney.tsx');
 
-  assert.ok(source.includes('easeOutCubic'), 'Easing طبیعی ندارد');
+  assert.ok(source.includes('easeInOutCubic'), 'Easing طبیعی (Ease-In-Out) ندارد');
   assert.ok(source.includes('cancelAnimationFrame'), 'انیمیشن قبلی لغو نمی‌شود');
   assert.ok(source.includes('prefers-reduced-motion'), 'کاهش حرکت رعایت نمی‌شود');
   assert.ok(source.includes('aria-hidden="true"'), 'عنصر بصری برای Screen Reader پنهان نیست');
