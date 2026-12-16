@@ -150,7 +150,9 @@ export function CustomerDashboard() {
                     <p className="prj-muted">{action.label}</p>
                   </div>
                   <div className="panel-action__side">
-                    {action.amount > 0 ? <Money value={action.amount} /> : null}
+                    {action.amount === null
+                      ? <span className="prj-muted">نامشخص</span>
+                      : action.amount > 0 ? <Money value={action.amount} /> : null}
                     <Link href={action.href} className="btn btn--primary btn--sm">انجام اقدام</Link>
                   </div>
                 </div>
@@ -196,7 +198,11 @@ export function CustomerDashboard() {
                       <td data-label="وضعیت">
                         <ProjectStatusBadge status={project.status as ProjectStatus} />
                       </td>
-                      <td data-label="مبلغ برآوردی"><Money value={project.estimate} /></td>
+                      <td data-label="مبلغ برآوردی">
+                        {project.estimate === null
+                          ? <span className="prj-muted">نامشخص</span>
+                          : <Money value={project.estimate} />}
+                      </td>
                       <td data-label="تاریخ ثبت"><RelativeTime value={project.createdAt} /></td>
                       <td data-label="اقدام">
                         <Link

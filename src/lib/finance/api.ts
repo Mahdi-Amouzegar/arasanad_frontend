@@ -138,12 +138,12 @@ export interface ReportOrderSummary {
   status: string;
   customerId: string;
   createdAt: string;
-  orderValue: number;
+  orderValue: number | null;
   escrowIn: number;
   walletReturned: number;
   revenueSettled: number;
   effectivePaid: number;
-  openBalance: number;
+  openBalance: number | null;
   pendingDeclared: number;
   pendingWallet: number;
   pendingTotal: number;
@@ -160,6 +160,7 @@ export interface ReportCustomerSummary {
   completedOrders: number;
   cancelledOrders: number;
   orderValue: number;
+  ordersWithoutOrderValue?: number;
   effectivePaid: number;
   openBalance: number;
   pendingDeclared: number;
@@ -178,7 +179,7 @@ export interface ReportLedgerRow {
   walletReturned: number;
   status: string;
   referenceId: string | null;
-  remainingAfter: number;
+  remainingAfter: number | null;
 }
 
 export interface ReportLedger {
@@ -195,6 +196,7 @@ export interface ReportOverview {
   orders: { total: number; active: number; completed: number; cancelled: number };
   money: {
     orderValue: number;
+    ordersWithoutOrderValue?: number;
     effectivePaid: number;
     openBalance: number;
     revenueSettled: number;
@@ -269,6 +271,7 @@ export interface ReportOrdersPage {
   pageCount: number;
   totals: {
     orderValue: number;
+    ordersWithoutOrderValue?: number;
     effectivePaid: number;
     openBalance: number;
     pendingTotal: number;

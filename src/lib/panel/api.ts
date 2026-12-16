@@ -22,7 +22,11 @@ export interface DashboardAction {
   status: string;
   label: string;
   href: string;
-  amount: number;
+  /** مبلغ قابل پرداخت در مرحلهٔ جاری؛ null یعنی نامشخص. */
+  amount: number | null;
+  /** ارزش کل سفارش؛ از مبلغ قابل پرداخت جدا است و ممکن است نامشخص باشد. */
+  orderValue?: number | null;
+  payableAmount?: number | null;
 }
 
 export interface DashboardProject {
@@ -31,7 +35,9 @@ export interface DashboardProject {
   name: string;
   status: string;
   createdAt: string;
-  estimate: number;
+  /** برآورد ذخیره‌شدهٔ سرور؛ null یعنی نامشخص. */
+  estimate: number | null;
+  orderValue?: number | null;
 }
 
 export interface DashboardConversation {
@@ -111,6 +117,8 @@ const text = (value: unknown, fallback = ''): string =>
   typeof value === 'string' ? value : fallback;
 const num = (value: unknown): number =>
   typeof value === 'number' && Number.isFinite(value) ? value : 0;
+const numOrNull = (value: unknown): number | null =>
+  typeof value === 'number' && Number.isFinite(value) ? value : null;
 const safeHref = (value: unknown): string => {
   const href = text(value);
   return href.startsWith('/') && !href.startsWith('//') ? href : '/panel/projects/';
@@ -160,7 +168,9 @@ export function createPanelApi(request: AuthedRequest) {
           status: text(action.status),
           label: text(action.label),
           href: safeHref(action.href),
-          amount: num(action.amount),
+          amount: numOrNull(action.amount),
+          orderValue: numOrNull(action.orderValue),
+          payableAmount: numOrNull(action.payableAmount),
         })),
         recentProjects: (Array.isArray(data.recentProjects) ? data.recentProjects : []).map((row) => ({
           id: text(row.id),
@@ -168,7 +178,8 @@ export function createPanelApi(request: AuthedRequest) {
           name: text(row.name),
           status: text(row.status),
           createdAt: text(row.createdAt),
-          estimate: num(row.estimate),
+          estimate: numOrNull(row.estimate),
+          orderValue: numOrNull(row.orderValue),
         })),
         wallet: {
           available: num(data.wallet?.available),

@@ -46,11 +46,11 @@ function statusLabel(status: string): string {
   return compactProjectStatusLabel(status);
 }
 
-function Kpi({ label, value, hint, accent }: { label: string; value: number; hint?: string; accent?: boolean }) {
+function Kpi({ label, value, hint, accent }: { label: string; value: number | null; hint?: string; accent?: boolean }) {
   return (
     <div className={accent ? 'rpt-kpi rpt-kpi--accent' : 'rpt-kpi'}>
       <span className="rpt-kpi__label">{label}</span>
-      <span className="rpt-kpi__value"><Money value={value} /></span>
+      <span className="rpt-kpi__value">{value === null ? 'نامشخص' : <Money value={value} />}</span>
       {hint ? <span className="rpt-kpi__hint">{hint}</span> : null}
     </div>
   );
@@ -104,9 +104,9 @@ export function CustomerFinanceReport() {
       { header: 'name', value: (row) => row.name },
       { header: 'status', value: (row) => row.status },
       { header: 'created_at', value: (row) => csvDate(row.createdAt) },
-      { header: 'order_value_toman', value: (row) => row.orderValue },
+      { header: 'order_value_toman', value: (row) => row.orderValue ?? '' },
       { header: 'effective_paid_toman', value: (row) => row.effectivePaid },
-      { header: 'open_balance_toman', value: (row) => row.openBalance },
+      { header: 'open_balance_toman', value: (row) => row.openBalance ?? '' },
       { header: 'pending_total_toman', value: (row) => row.pendingTotal },
     ]));
   };
@@ -161,7 +161,7 @@ export function CustomerFinanceReport() {
                             <td className="rpt-num" data-label="تخصیص به سفارش"><Money value={row.escrowAllocated} withUnit={false} /></td>
                             <td className="rpt-num" data-label="برگشت به کیف پول"><Money value={row.walletReturned} withUnit={false} /></td>
                             <td className="rpt-num" data-label="مانده پس از رخداد">
-                              {row.remainingAfter < 0 ? '—' : <Money value={row.remainingAfter} withUnit={false} />}
+                              {row.remainingAfter === null || row.remainingAfter < 0 ? '—' : <Money value={row.remainingAfter} withUnit={false} />}
                             </td>
                           </tr>
                         ))}
@@ -236,9 +236,9 @@ export function CustomerFinanceReport() {
                             <span className="prj-code">{order.code}</span> — {order.name}
                           </td>
                           <td data-label="وضعیت">{statusLabel(order.status)}</td>
-                          <td className="rpt-num" data-label="ارزش"><Money value={order.orderValue} withUnit={false} /></td>
+                          <td className="rpt-num" data-label="ارزش">{order.orderValue === null ? 'نامشخص' : <Money value={order.orderValue} withUnit={false} />}</td>
                           <td className="rpt-num" data-label="پرداخت مؤثر"><Money value={order.effectivePaid} withUnit={false} /></td>
-                          <td className="rpt-num" data-label="مانده"><Money value={order.openBalance} withUnit={false} /></td>
+                          <td className="rpt-num" data-label="مانده">{order.openBalance === null ? 'نامشخص' : <Money value={order.openBalance} withUnit={false} />}</td>
                           <td className="rpt-num" data-label="در انتظار"><Money value={order.pendingTotal} withUnit={false} /></td>
                           <td>
                             <Button size="sm" variant="ghost" onClick={() => { void openLedger(order.projectId); }}>
