@@ -9,3 +9,5 @@ export function referenceStateTone(state: string): string;
 export const REFERENCE_PURPOSE_LABELS: Readonly<Record<string, string>>;
 export function referencePurposeLabel(purpose: string): string;
 export function referenceValidityLabel(referenceState: string, hasExpiry: boolean): string;
+export const CUSTOMER_EXPIRED_LABEL: string;
+export function customerReferenceStateLabel(state: string, rail: string | null | undefined): string;

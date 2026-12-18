@@ -424,6 +424,45 @@ export interface RateCorrectionHistory {
   serverTime?: string;
 }
 
+/* ───── فاز ۱۲٫۶۶ بستهٔ ۶ / زیرفاز ۱۶: اصلاح حسابداری پس از تسویه ───── */
+
+export type AccountingCorrectionDirection = 'increase' | 'decrease';
+
+export interface AccountingCorrectionEntry {
+  id: string;
+  projectId?: string;
+  customerId?: string;
+  sourceCorrectionId?: string | null;
+  direction: AccountingCorrectionDirection;
+  amount: number;
+  beforeTarget: number;
+  afterTarget: number;
+  currency?: string;
+  sequence: number;
+  parentCorrectionId?: string | null;
+  /** فقط در نمای مدیر؛ در نمای مشتری وجود ندارد. */
+  reason?: string;
+  /** فقط در نمای مدیر. */
+  actor?: { id: string; username: string | null; displayName: string | null };
+  /** فقط در نمای مدیر. */
+  arDelta?: number;
+  walletDelta?: number;
+  createdAt: string;
+}
+
+export interface AccountingCorrectionInput {
+  /** مبلغ نهایی تازه (تومان)؛ جهت و مبلغ اختلاف را سرور تعیین می‌کند. */
+  afterAmount: number;
+  reason: string;
+  clientNonce?: string;
+}
+
+export interface AccountingCorrectionHistory {
+  corrections: AccountingCorrectionEntry[];
+  total: number;
+  serverTime?: string;
+}
+
 export interface FinanceApi {
   wallet(): Promise<{
     wallet: WalletSummary;
@@ -457,6 +496,10 @@ export interface FinanceApi {
   rateCorrections(projectId: string): Promise<RateCorrectionHistory>;
   /** فاز ۱۲٫۶۶ بستهٔ ۶: ثبت اصلاح نرخ (فقط مدیر؛ سرور تصمیم نهایی را می‌گیرد). */
   correctRate(projectId: string, input: RateCorrectionInput): Promise<Record<string, unknown>>;
+  /** فاز ۱۲٫۶۶ زیرفاز ۱۶: تاریخچهٔ اصلاح‌های حسابداری پس از تسویه برای همان سفارش. */
+  accountingCorrections(projectId: string): Promise<AccountingCorrectionHistory>;
+  /** فاز ۱۲٫۶۶ زیرفاز ۱۶: ثبت اصلاح حسابداری پس از تسویه (فقط مدیر؛ سرور جهت/مبلغ/اثر را تعیین می‌کند). */
+  correctAccounting(projectId: string, input: AccountingCorrectionInput): Promise<Record<string, unknown>>;
   paymentConfig(): Promise<PaymentConfig>;
   /** فاز ۱۲٫۵۶: مبلغ قابل پرداخت مرحلهٔ جاری، محاسبه‌شده در سرور. */
   getPayable(projectId: string): Promise<{
@@ -496,7 +539,10 @@ export interface FinanceApi {
   updatePaymentReference(id: string, label: string, bankName?: string): Promise<unknown>;
   deletePaymentReference(id: string): Promise<unknown>;
   approvePayment(id: string, amount: number, fileIds?: string[]): Promise<unknown>;
-  rejectPayment(id: string): Promise<unknown>;
+  rejectPayment(
+    id: string,
+    input?: { receivedAmount?: number; note?: string },
+  ): Promise<unknown>;
   /** فاز ۱۲٫۶۶-۱۴: مراجع پرداخت خودِ کاربر (فقط دادهٔ خودش، سمت سرور). */
   myPaymentReferences(query?: PaymentReferenceQuery): Promise<PaymentReferencePage>;
   /** فاز ۱۲٫۶۶-۱۴: پیگیری مراجع توسط مدیر با فیلترهای سمت سرور. */
@@ -743,6 +789,24 @@ export function createFinanceApi(request: AuthedRequest): FinanceApi {
         body: input,
       });
     },
+    async accountingCorrections(projectId) {
+      const data = await request<{
+        corrections?: AccountingCorrectionEntry[];
+        total?: number;
+        serverTime?: string;
+      }>(`/projects/${encodeURIComponent(projectId)}/accounting-corrections`);
+      return {
+        corrections: Array.isArray(data.corrections) ? data.corrections : [],
+        total: Number(data.total ?? 0),
+        serverTime: data.serverTime,
+      };
+    },
+    correctAccounting(projectId, input) {
+      return request(`/projects/${encodeURIComponent(projectId)}/accounting-corrections`, {
+        method: 'POST',
+        body: input,
+      });
+    },
     async adminFinanceOverview() {
       return request<FinanceOverview>('/admin/finance/overview');
     },
@@ -752,10 +816,17 @@ export function createFinanceApi(request: AuthedRequest): FinanceApi {
         body: { amount, fileIds },
       });
     },
-    rejectPayment(id) {
+    rejectPayment(id, input) {
+      // فاز ۱۲٫۶۶/۱۰۹: بدنهٔ صریح (حداقل receivedAmount=0) به‌جای `{}` تا
+      // «عدم تأیید بدون دریافت» با «دریافت جزئی» در API قابل تفکیک باشد.
+      const receivedAmount = Math.max(0, Math.floor(Number(input?.receivedAmount ?? 0) || 0));
+      const note = input?.note?.trim();
       return request(`/payment-requests/${encodeURIComponent(id)}/reject`, {
         method: 'POST',
-        body: {},
+        body: {
+          receivedAmount,
+          ...(note ? { note } : {}),
+        },
       });
     },
     async myPaymentReferences(query) {

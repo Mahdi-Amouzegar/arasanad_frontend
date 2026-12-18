@@ -12,6 +12,8 @@ import {
   orderPaymentHref,
   parsePaymentQuery,
   railEnabled,
+  MANUAL_REFERENCE_NOTICE,
+  referenceNotice,
   resultStateFromStatus,
   RESULT_LABELS,
 } from '../src/lib/finance/payment-center.mjs';
@@ -65,4 +67,23 @@ test('P105-F04: سه حالت نتیجه از وضعیت سرور مشتق می�
   assert.equal(resultStateFromStatus('failed'), 'failed');
   assert.equal(resultStateFromStatus('rejected'), 'failed');
   assert.equal(RESULT_LABELS.pending, 'در انتظار تأیید مدیر');
+});
+
+
+test('P1266-A4-F01: پیام مرجع فقط از ریل ذخیره‌شده و مهلت سرور مشتق می‌شود', () => {
+  const expiry = '2026-12-17T13:00:00.000Z';
+  const manual = referenceNotice('manual', expiry);
+  assert.deepEqual(manual, { kind: 'manual', text: MANUAL_REFERENCE_NOTICE, expiresAt: null });
+  assert.equal(manual.text, 'پرداخت از طریق واریز دستی است؛ مهلتی برای بررسی وجود ندارد.');
+
+  // intent قدیمی دستی که مهلتی هم ندارد، همان متن جایگزین را می‌گیرد.
+  assert.equal(referenceNotice('manual', null).kind, 'manual');
+  assert.equal(referenceNotice(null, expiry).kind, 'manual');
+
+  const online = referenceNotice('online', expiry);
+  assert.deepEqual(online, { kind: 'expiry', text: '', expiresAt: expiry });
+
+  // intent آنلاین قدیمی بدون مهلت ذخیره‌شده، پیام مهلت دروغین نشان نمی‌دهد.
+  assert.equal(referenceNotice('online', null).kind, 'none');
+  assert.equal(referenceNotice('online', '').kind, 'none');
 });

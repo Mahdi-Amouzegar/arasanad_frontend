@@ -52,6 +52,7 @@ import { FileActions } from '@/components/files/FileActions';
 import { UploaderBadge } from '@/components/files/UploaderBadge';
 import { DeliveryCard } from '@/components/files/DeliveryCard';
 import { RateCorrectionPanel } from '@/components/finance/RateCorrectionPanel';
+import { AccountingCorrectionPanel } from '@/components/finance/AccountingCorrectionPanel';
 import { formatNumberFa } from '@/lib/datetime';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
@@ -847,6 +848,12 @@ export function ProjectDetail() {
       </Card>
 
       <RateCorrectionPanel
+        projectId={project.id}
+        canCorrect={isAdmin && !isCancelled}
+        onChanged={() => { void load(); }}
+      />
+
+      <AccountingCorrectionPanel
         projectId={project.id}
         canCorrect={isAdmin && !isCancelled}
         onChanged={() => { void load(); }}

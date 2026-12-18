@@ -205,7 +205,7 @@ export function AdminDashboard() {
                 <strong>{overview.users.toLocaleString('fa-IR')}</strong>
               </div>
               <div>
-                <span>درآمد تسویه‌شده</span>
+                <span>وجه تسویه‌شدهٔ امانی</span>
                 <strong>
                   <Money value={overview.revenue} />
                 </strong>

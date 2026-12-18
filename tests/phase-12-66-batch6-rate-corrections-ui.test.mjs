@@ -67,3 +67,13 @@ test('P1266-RUI06: کارت در صفحهٔ سفارش سوار شده و پس �
   assert.match(detail, /projectId=\{project\.id\}/);
   assert.match(detail, /onChanged=\{\(\) => \{ void load\(\); \}\}/);
 });
+
+test('P1266-RUI06: پیام مازاد کاهش پیش از تسویه تنها از پاسخ سرور می‌آید (زیرفاز ۱۶)',
+  () => {
+    assert.match(panel, /surplusToWallet/);
+    assert.match(panel, /new Intl\.NumberFormat\('fa-IR'\)\.format\(surplus\)/);
+    assert.match(panel, /مازاد واقعی به کیف پول موجود مشتری منتقل شد/);
+    // فرانت نباید مازاد را خودش محاسبه کند (فقط عدد برگشتی سرور را می‌خواند).
+    assert.doesNotMatch(panel, /surplus\s*=\s*[A-Za-z_$][\w$]*\s*-\s*[A-Za-z_$][\w$]*/);
+    assert.doesNotMatch(panel, /depositAmount\s*-\s*finalAmount/);
+  });

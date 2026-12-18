@@ -35,6 +35,7 @@ import {
   parsePaymentQuery,
   PURPOSE_LABELS,
   railEnabled,
+  referenceNotice,
   RAIL_LABELS,
   resultStateFromStatus,
   RESULT_LABELS,
@@ -117,7 +118,9 @@ export function PaymentCenter() {
   }, [api, projectsApi, loadSaved]);
 
   const payableProjects = projects.filter((project) =>
-    project.status === 'awaiting_deposit' || project.status === 'awaiting_final_payment',
+    project.status === 'awaiting_deposit'
+    || project.status === 'awaiting_final_payment'
+    || project.status === 'awaiting_settlement',
   );
 
   /**
@@ -134,7 +137,11 @@ export function PaymentCenter() {
     if (!only) return;
     autoSelected.current = true;
     setProjectId(only.id);
-    setStage(only.status === 'awaiting_final_payment' ? 'final' : 'deposit');
+    setStage(
+      only.status === 'awaiting_final_payment' || only.status === 'awaiting_settlement'
+        ? 'final'
+        : 'deposit',
+    );
   }, [payableProjects, projectId]);
 
   function selectPurpose(next: PaymentPurpose) {
@@ -265,6 +272,9 @@ export function PaymentCenter() {
   }
 
   const onlineEnabled = Boolean(config?.onlineEnabled);
+  // A4-1: فقط `rail` ذخیره‌شدهٔ زمان ساخت intent مبنای پیام است؛ پرچم فعلی درگاه
+  // نباید با سابقهٔ یک intent قدیمی مخلوط شود.
+  const notice = intent ? referenceNotice(intent.rail, intent.expiresAt) : null;
 
   return (
     <div className="prj-stack">
@@ -323,7 +333,11 @@ export function PaymentCenter() {
                     onChange={(event) => {
                       const next = payableProjects.find((item) => item.id === event.target.value);
                       setProjectId(event.target.value);
-                      setStage(next?.status === 'awaiting_final_payment' ? 'final' : 'deposit');
+                      setStage(
+                        next?.status === 'awaiting_final_payment' || next?.status === 'awaiting_settlement'
+                          ? 'final'
+                          : 'deposit',
+                      );
                     }}
                   >
                     <option value="">انتخاب سفارش</option>
@@ -403,7 +417,12 @@ export function PaymentCenter() {
             <p className="prj-note">
               این شناسه توسط آراسند برای شناسایی درخواست پرداخت ایجاد شده و با شماره مرجع بانکی متفاوت است. نیازی به درج آن در توضیحات واریز بانکی نیست.
             </p>
-            <p className="prj-note">اعتبار تا {new Date(intent.expiresAt).toLocaleString('fa-IR')} معتبر است.</p>
+            {notice?.kind === 'manual' ? (
+              <p className="prj-note">{notice.text}</p>
+            ) : null}
+            {notice?.kind === 'expiry' && notice.expiresAt ? (
+              <p className="prj-note">اعتبار تا {new Date(notice.expiresAt).toLocaleString('fa-IR')} معتبر است.</p>
+            ) : null}
 
             {saved.length > 0 ? (
               <fieldset className="pay-saved">

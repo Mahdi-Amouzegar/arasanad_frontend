@@ -66,3 +66,18 @@ export function referenceValidityLabel(referenceState, hasExpiry) {
   if (referenceState === 'open') return hasExpiry ? 'دارای مهلت فعال' : 'بدون مهلت ثبت‌شده';
   return 'مهلت منقضی/بی‌اثر';
 }
+
+
+/**
+ * فاز ۱۲٫۶۶-B5 / A4-1 — برچسب مخصوص نمای مشتری.
+ *
+ * ⚠️ منبع وضعیت همان `referenceState` سرور است؛ فقط ترجمهٔ انسانی متفاوت است.
+ *    برای پرداخت دستی، «منقضی» نباید بهمعنای «پرداخت مردود» خوانده شود.
+ *    نمای مدیر و فیلتر `expired` دقیقاً همان وضعیت سرور را حفظ می‌کنند.
+ */
+export const CUSTOMER_EXPIRED_LABEL = 'مهلت نمایشی گذشته';
+
+export function customerReferenceStateLabel(state, rail) {
+  if (state === 'expired' && rail !== 'online') return CUSTOMER_EXPIRED_LABEL;
+  return referenceStateLabel(state);
+}

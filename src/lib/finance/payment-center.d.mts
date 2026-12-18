@@ -14,3 +14,9 @@ export function parsePaymentQuery(search: string): {
 export function resultStateFromStatus(status: string): 'success' | 'pending' | 'failed';
 export const RESULT_LABELS: Readonly<Record<string, string>>;
 export function railEnabled(rail: string, onlineEnabled: boolean): boolean;
+export const MANUAL_REFERENCE_NOTICE: string;
+export function referenceNotice(rail: string | null | undefined, expiresAt: unknown): {
+  kind: 'manual' | 'expiry' | 'none';
+  text: string;
+  expiresAt: string | null;
+};

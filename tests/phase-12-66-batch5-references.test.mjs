@@ -5,11 +5,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  CUSTOMER_EXPIRED_LABEL,
   REFERENCE_STATES,
+  REFERENCE_STATE_FILTERS,
   referencePurposeLabel,
   referenceStateLabel,
   referenceStateTone,
   referenceValidityLabel,
+  customerReferenceStateLabel,
 } from '../src/lib/finance/reference-status.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -96,4 +99,26 @@ test('P1266-FE-S14-05: سه مفهوم پرداخت در رابط کاربری �
   assert.doesNotMatch(panel, /title="جزئیات مرجع"/);
   assert.doesNotMatch(pages, /title: 'مراجع واریز'/);
   assert.doesNotMatch(nav, /label: 'مراجع واریز'/);
+});
+
+
+test('P1266-A4-F02: نمای مشتری و مدیر از هم جدا و سابقهٔ فیلتر حفظ است', () => {
+  assert.equal(referenceStateLabel('expired'), 'منقضی');
+  assert.equal(customerReferenceStateLabel('expired', 'manual'), CUSTOMER_EXPIRED_LABEL);
+  assert.equal(customerReferenceStateLabel('expired', 'online'), 'منقضی');
+  assert.equal(customerReferenceStateLabel('approved', 'manual'), 'تأییدشده');
+  assert.ok(REFERENCE_STATE_FILTERS.some((item) => item.value === 'expired'));
+
+  const center = read('src/components/finance/PaymentCenter.tsx');
+  const panel = read('src/components/finance/PaymentReferencesPanel.tsx');
+  assert.match(center, /referenceNotice\(intent\.rail, intent\.expiresAt\)/);
+  const helper = read('src/lib/finance/payment-center.mjs');
+  assert.match(helper, /پرداخت از طریق واریز دستی است؛ مهلتی برای بررسی وجود ندارد\./);
+  assert.match(center, /notice\?\.kind === 'manual'/);
+  assert.doesNotMatch(center, /اعتبار تا \{new Date\(intent\.expiresAt\)/);
+  assert.match(panel, /audience="customer"/);
+  assert.match(panel, /مهلت نمایشی فقط یک برچسب است/);
+  // فیلترExpired و وضعیت سرور تغییر نکردهاند.
+  assert.match(panel, /row\.referenceState/);
+  assert.match(panel, /api\.adminPaymentReferences\(applied\)/);
 });

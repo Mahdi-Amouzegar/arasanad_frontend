@@ -491,7 +491,7 @@ function FinanceOverviewCard() {
     { key: 'adminWalletAvailable', label: 'موجودی آزاد کیف پول مدیر', value: view.adminWallet.available, hint: 'موجودی نقدی واقعی کیف پول؛ درآمد کسب‌وکار در آن نیست.' },
     { key: 'adminWalletReserved', label: 'موجودی رزروشده کیف پول مدیر', value: view.adminWallet.reserved, hint: 'فقط وجوه رزروشدهٔ همان کیف پول.' },
     { key: 'escrowHeld', label: 'وجوه امانی سفارش‌های باز', value: view.escrowHeld, hint: 'پول مشتریان نزد سامانه؛ جزو درآمد نیست.' },
-    { key: 'businessRevenue', label: 'درآمد شناساییشدهٔ آراسند', value: view.businessRevenue, hint: `تسویه نقدی ${view.cashRevenue ?? 0} + درآمد اعتباری ${view.creditRevenue ?? 0} تومان؛ جدا از کیف پول مدیر.` },
+    { key: 'businessRevenue', label: 'درآمد شناساییشدهٔ آراسند', value: view.businessRevenue, hint: `نقدی ${view.cashRevenue ?? 0} + اعتباری ${view.creditRevenue ?? 0} تومان؛ فقط از حساب revenue دفترکل و جدا از کیف پول مدیر.` },
     { key: 'accountsReceivable', label: 'مطالبات از مشتریان اعتباری', value: view.accountsReceivable, hint: 'بدهی خام مشتریان بابت تحویل‌ها.' },
     { key: 'customerCredit', label: 'اعتبار مازاد مشتریان', value: view.customerCredit, hint: 'بدهی آراسند به مشتری؛ از مطالبات کسر می‌شود.' },
     { key: 'netReceivable', label: 'مانده بدهی خالص', value: view.netReceivable, hint: 'مطالبات منهای اعتبار قابل‌استفاده.' },

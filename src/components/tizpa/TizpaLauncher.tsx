@@ -223,7 +223,7 @@ export function TizpaLauncher() {
       void tizpaApi.cancelBatch(batch.id, operationKey).catch(() => {
         // در صورت شکست شبکه، Cron پاک‌سازی Batch منقضی به‌عنوان جبرانگر باقی است.
       });
-      // اگر آپلود/ثبت در جریان بود، تلاش دوم پس از نهاییشدن سمت سرور،
+      // اگر آپلود/ثبت در جریان بود، تلاش دوم پس از نهایی‌شدن سمت سرور،
       // فایلی را که دیررس ذخیره شده باشد هم پاک می‌کند (لغو Idempotent است).
       if (hadInFlight) {
         setTimeout(() => {

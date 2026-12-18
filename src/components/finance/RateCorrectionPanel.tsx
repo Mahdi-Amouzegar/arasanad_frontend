@@ -118,13 +118,21 @@ export function RateCorrectionPanel({ projectId, canCorrect, onChanged }: RateCo
         if (value !== null) input.finalAmount = value;
       }
 
-      await api.correctRate(projectId, input);
+      const result = await api.correctRate(projectId, input);
+      // زيرفاز ١٦: سرور تعيين ميکند که آيا کاهش، مازاد واقعی ايجاد کرده و
+      // مبلغ آن را به کيف پول موجود مشتری منتقل کرده است يا خير. فرانت فقط
+      // عدد برگشتی از سرور را نمايش ميدهد و هيچ محاسبه‌ای نميکند.
+      const surplus = Number(
+        (result as { surplusToWallet?: unknown } | null)?.surplusToWallet ?? 0,
+      );
       // تلاش موفق: کلید بعدی تازه می‌شود تا اصلاح بعدی سند مستقل بگیرد.
       nonceRef.current = null;
       setDepositAmount('');
       setFinalAmount('');
       setReason('');
-      setNotice('نرخ به‌روزرسانی شد. مبلغ درخواست‌های در انتظار تغییر نکرد؛ مانده بر مبنای نرخ تازه محاسبه می‌شود.');
+      setNotice(surplus > 0
+        ? `نرخ به‌روزرسانی شد و ${new Intl.NumberFormat('fa-IR').format(surplus)} تومان مازاد واقعی به کیف پول موجود مشتری منتقل شد. مبلغ درخواست‌های در انتظار تغییر نکرد.`
+        : 'نرخ به‌روزرسانی شد. مبلغ درخواست‌های در انتظار تغییر نکرد؛ مانده بر مبنای نرخ تازه محاسبه می‌شود.');
       await load();
       onChanged?.();
     } catch (caught) {

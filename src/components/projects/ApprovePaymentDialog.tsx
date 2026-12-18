@@ -337,6 +337,14 @@ export function ApprovePaymentDialog({
               disabled={busy}
               required
             />
+            {decision === 'approve' && approvedNow > declaredCash ? (
+              <p className="pad-dialog__error" role="alert" data-testid="approve-over-declared-warning">
+                هشدار: مبلغ تأییدشده (<Money value={approvedNow} />) از مبلغ نقدی اعلام‌شده
+                (<Money value={declaredCash} />) بیشتر است. مازاد تأییدشده طبق قواعد سرور در
+                تسویه/بیعانه به کیف پول مشتری منتقل می‌شود؛ لطفاً فقط در صورت تطبیق با رسید بانکی
+                ادامه دهید.
+              </p>
+            ) : null}
             {declaredCash > 0 ? (
               <p className="pad-dialog__field-hint">
                 {approvedNow > declaredCash

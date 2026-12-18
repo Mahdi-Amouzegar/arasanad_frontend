@@ -76,3 +76,24 @@ export const RESULT_LABELS = Object.freeze({
 export function railEnabled(rail, onlineEnabled) {
   return rail === 'manual' || Boolean(onlineEnabled);
 }
+
+/**
+ * فاز ۱۲٫۶۶-B5 / A4-1 — پیام نمایشی مرجع پرداخت مشتری.
+ *
+ * ⚠️ `rail` تنها شاهد ذخیره‌شدهٔ زمان ساخت intent است: بک‌اند ساخت intent آنلاین
+ *    را وقتی پرچم درگاه خاموش است رد می‌کند، پس وجود `rail='online'` خود دلیل
+ *    معتبربودن مسیر آنلاین در همان لحظه است. `onlineEnabled` پاسخ intent و پرچم
+ *    `/payments/config` وضعیت فعلی سیستماند و نباید با سابقهٔ intent مخلوط شوند.
+ * ⚠️ این تابع فقط متن می‌نویسد؛ هیچ وضعیت، مبلغ یا TTLای تغییر نمی‌کند.
+ */
+export const MANUAL_REFERENCE_NOTICE = 'پرداخت از طریق واریز دستی است؛ مهلتی برای بررسی وجود ندارد.';
+
+export function referenceNotice(rail, expiresAt) {
+  if (rail !== 'online') {
+    return { kind: 'manual', text: MANUAL_REFERENCE_NOTICE, expiresAt: null };
+  }
+  if (typeof expiresAt !== 'string' || expiresAt.length === 0) {
+    return { kind: 'none', text: '', expiresAt: null };
+  }
+  return { kind: 'expiry', text: '', expiresAt };
+}

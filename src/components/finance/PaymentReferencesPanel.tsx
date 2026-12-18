@@ -33,6 +33,7 @@ import {
 } from '@/lib/finance/api';
 import {
   REFERENCE_STATE_FILTERS,
+  customerReferenceStateLabel,
   referencePurposeLabel,
   referenceStateLabel,
   referenceStateTone,
@@ -48,10 +49,21 @@ function useFinanceApi() {
   return useMemo(() => createFinanceApi(authedRequest), [authedRequest]);
 }
 
-function StateBadge({ state }: { state: PaymentReferenceState }) {
+function StateBadge({
+  state,
+  rail,
+  audience = 'admin',
+}: {
+  state: PaymentReferenceState;
+  rail?: string | null;
+  audience?: 'customer' | 'admin';
+}) {
+  const label = audience === 'customer'
+    ? customerReferenceStateLabel(state, rail)
+    : referenceStateLabel(state);
   return (
     <Badge tone={referenceStateTone(state) as 'neutral' | 'warning' | 'success' | 'danger'} dot>
-      {referenceStateLabel(state)}
+      {label}
     </Badge>
   );
 }
@@ -143,7 +155,7 @@ export function MyPaymentReferences() {
                     <td className="prj-muted">{row.code ?? '—'}</td>
                     <td>{referencePurposeLabel(row.purpose)}</td>
                     <td><Money value={Number(row.approvedAmount ?? row.declaredAmount ?? 0)} /></td>
-                    <td><StateBadge state={row.referenceState} /></td>
+                    <td><StateBadge state={row.referenceState} rail={row.rail} audience="customer" /></td>
                     <td className="prj-muted">
                       {row.referenceExpiresAt ? (
                         <JalaliDate value={row.referenceExpiresAt} variant="short" />
@@ -162,6 +174,7 @@ export function MyPaymentReferences() {
           شناسه پرداخت آراسند، شناسهٔ همان درخواست پرداخت است؛ نه مرجع بانکی و نه کد سفارش. انقضای مهلت هیچ سابقه‌ای را
           حذف نمی‌کند و نتیجهٔ بررسی مدیر همیشه در همین فهرست می‌ماند.
         </p>
+        <p className="prj-note">مهلت نمایشی فقط یک برچسب است؛ در واریز دستی مانع ثبت رسید یا بررسی پرداخت نمی‌شود. تاریخ و سابقهٔ انقضا حفظ می‌شود و فیلتر مدیریتی بدون تغییر باقی است.</p>
       </CardBody>
     </Card>
   );
@@ -371,7 +384,7 @@ export function AdminPaymentReferencesPanel() {
               <div><span>تأییدشده</span><strong>{summary.approved}</strong></div>
               <div><span>ردشده</span><strong>{summary.rejected}</strong></div>
               <div><span>جمع اعلامی</span><strong><Money value={summary.declaredTotal} /></strong></div>
-              <div><span>جمع تأییدشده</span><strong><Money value={summary.approvedTotal} /></strong></div>
+              <div><span>جمع تأییدشده (ناخالص)</span><strong><Money value={summary.approvedTotal} /></strong></div>
             </div>
           ) : null}
 

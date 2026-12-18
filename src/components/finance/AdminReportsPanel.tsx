@@ -397,7 +397,7 @@ export function AdminReportsPanel() {
                   <Kpi label="ارزش سفارش‌ها" value={overview.money.orderValue} hint="جمع تعهد سفارش‌های ثبت‌شده" />
                   <Kpi label="پرداخت مؤثر" value={overview.money.effectivePaid} hint="تأییدشده منهای برگشت به کیف پول" accent />
                   <Kpi label="ماندهٔ باز" value={overview.money.openBalance} hint="ارزش سفارش منهای پرداخت مؤثر" />
-                  <Kpi label="درآمد تسویه‌شده" value={overview.money.revenueSettled} hint="تخصیص‌های revenue پس از تسویه" />
+                  <Kpi label="درآمد تحقق‌یافته (دفترکل)" value={overview.money.revenueSettled} hint="شناسایی خودکار درآمد پس از تکمیل خدمت (ledger_entries.account='revenue')" />
                   <Kpi label="امانی نزد ما" value={overview.money.escrowHeld} hint="موجودی واقعی حساب امانی" />
                   <Kpi label="در انتظار تأیید" value={overview.money.pendingDeclared} hint="اعلام‌شدهٔ تأییدنشده (پرداخت نیست)" />
                   <Kpi label="کیف پول آزاد" value={overview.money.walletAvailable} hint="قابل استفادهٔ مشتریان" />
@@ -435,7 +435,8 @@ export function AdminReportsPanel() {
 
                 <p className="rpt-note">
                   «پرداخت مؤثر» پولی است که واقعاً برای سفارش‌ها دریافت و تأیید شده است؛ مبلغ در انتظار تأیید
-                  و موجودی کیف پول در آن جمع نمی‌شود. «درآمد تسویه‌شده» سهم سایت از سفارش‌های تسویه‌شده است.
+                  و موجودی کیف پول در آن جمع نمی‌شود. «درآمد تحقق‌یافته» فقط از دفترکل (`account=revenue`)
+                  خوانده می‌شود و با دریافت وجه یا تسویهٔ امانی یکی نیست؛ درآمد پس از تکمیل خدمت شناسایی می‌شود.
                 </p>
 
                 {/* فاز ۱۲٫۵۴: بخش تحلیل تاریخی، مستقل از شاخص‌های خلاصهٔ بالا. */}
@@ -757,7 +758,7 @@ export function AdminReportsPanel() {
                   <Kpi label="ارزش سفارش" value={ledger.summary.orderValue} />
                   <Kpi label="پرداخت مؤثر" value={ledger.summary.effectivePaid} accent />
                   <Kpi label="مانده" value={ledger.summary.openBalance} />
-                  <Kpi label="درآمد تسویه‌شده" value={ledger.summary.revenueSettled} />
+                  <Kpi label="درآمد تحقق‌یافته (دفترکل)" value={ledger.summary.revenueSettled} />
                   <Kpi label="برگشت به کیف پول" value={ledger.summary.walletReturned} />
                   <Kpi label="در انتظار تأیید" value={ledger.summary.pendingTotal} />
                 </div>
