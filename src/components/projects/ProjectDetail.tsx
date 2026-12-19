@@ -53,6 +53,7 @@ import { UploaderBadge } from '@/components/files/UploaderBadge';
 import { DeliveryCard } from '@/components/files/DeliveryCard';
 import { RateCorrectionPanel } from '@/components/finance/RateCorrectionPanel';
 import { AccountingCorrectionPanel } from '@/components/finance/AccountingCorrectionPanel';
+import { OrderOutstandingPanel } from '@/components/finance/OrderOutstandingPanel';
 import { formatNumberFa } from '@/lib/datetime';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
@@ -857,6 +858,11 @@ export function ProjectDetail() {
         projectId={project.id}
         canCorrect={isAdmin && !isCancelled}
         onChanged={() => { void load(); }}
+      />
+
+      <OrderOutstandingPanel
+        projectId={project.id}
+        canAct={isOwner && !isAdmin}
       />
 
       <Card>

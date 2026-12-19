@@ -24,6 +24,7 @@ import {
   type FileManagerResult,
 } from '@/components/files/FileManagerModal';
 import { MyPaymentReferences } from '@/components/finance/PaymentReferencesPanel';
+import { CreditSettlementPanel } from '@/components/finance/CreditSettlementPanel';
 import {
   createFinanceApi,
   type PaymentConfig,
@@ -89,6 +90,30 @@ export function PaymentCenter() {
   const [busy, setBusy] = useState(false);
   const nonceRef = useRef<string>('');
   const [error, setError] = useState<string | null>(null);
+  // فاز ۱۲٫۶۶ بستهٔ ۷: تب سوم «تسویه مانده حساب» فقط برای مشتری اعتباری/دارای بدهی.
+  const [tab, setTab] = useState<'pay' | 'settlement'>('pay');
+  const [settlementAvailable, setSettlementAvailable] = useState(false);
+
+  useEffect(() => {
+    if (!settlementAvailable) return;
+    if (new URLSearchParams(clientSearch).get('tab') === 'settlement') setTab('settlement');
+  }, [settlementAvailable, clientSearch]);
+
+  useEffect(() => {
+    let alive = true;
+    void authedRequest<{
+      summary: { creditEnabled: boolean; receivables: number };
+      periodCount: number;
+    }>('/credit/me/settlement')
+      .then((data) => {
+        if (!alive) return;
+        setSettlementAvailable(
+          Boolean(data.summary?.creditEnabled || (data.summary?.receivables ?? 0) > 0 || (data.periodCount ?? 0) > 0),
+        );
+      })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, [authedRequest]);
 
   useEffect(() => {
     if (!clientSearch) return;
@@ -291,8 +316,8 @@ export function PaymentCenter() {
           <div className="pay-cards">
             <button
               type="button"
-              className={`pay-card${purpose === 'wallet_topup' ? ' pay-card--active' : ''}`}
-              onClick={() => selectPurpose('wallet_topup')}
+              className={`pay-card${tab === 'pay' && purpose === 'wallet_topup' ? ' pay-card--active' : ''}`}
+              onClick={() => { setTab('pay'); selectPurpose('wallet_topup'); }}
             >
               <Icon name="wallet" size={24} />
               <strong>شارژ کیف پول مجازی</strong>
@@ -300,17 +325,31 @@ export function PaymentCenter() {
             </button>
             <button
               type="button"
-              className={`pay-card${purpose !== 'wallet_topup' ? ' pay-card--active' : ''}`}
-              onClick={() => selectPurpose('order_deposit')}
+              className={`pay-card${tab === 'pay' && purpose !== 'wallet_topup' ? ' pay-card--active' : ''}`}
+              onClick={() => { setTab('pay'); selectPurpose('order_deposit'); }}
             >
               <Icon name="file" size={24} />
               <strong>پرداخت سفارش جاری</strong>
               <span>بیعانه یا تسویه نهایی همان سفارش</span>
             </button>
+            {settlementAvailable ? (
+              <button
+                type="button"
+                className={`pay-card${tab === 'settlement' ? ' pay-card--active' : ''}`}
+                onClick={() => { setTab('settlement'); setIntent(null); setError(null); }}
+              >
+                <Icon name="receipt" size={24} />
+                <strong>تسویه مانده حساب</strong>
+                <span>پرداخت مانده کل بدهی اعتباری با مبلغ دلخواه</span>
+              </button>
+            ) : null}
           </div>
         </CardBody>
       </Card>
 
+      {tab === 'settlement' ? <CreditSettlementPanel /> : null}
+
+      {tab === 'pay' ? (<>
       <Card>
         <CardHeader title={PURPOSE_LABELS[purpose]} />
         <CardBody>
@@ -477,6 +516,7 @@ export function PaymentCenter() {
           setFmOpen(false);
         }}
       />
+      </>) : null}
     </div>
   );
 }

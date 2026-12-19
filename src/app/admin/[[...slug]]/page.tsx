@@ -12,6 +12,8 @@ import { ProjectOperations } from '@/components/activities/ProjectOperations';
 import { AdminPaymentsPanel, AdminWalletsPanel, AdminRefundsPanel, AdminReconciliationPanel } from '@/components/finance/FinancePanels';
 import { AdminPaymentReferencesPanel } from '@/components/finance/PaymentReferencesPanel';
 import { AdminReportsPanel } from '@/components/finance/AdminReportsPanel';
+import { AdminLedgerReportsPanel } from '@/components/finance/AdminLedgerReportsPanel';
+import { AdminBalanceRemindersPanel } from '@/components/finance/AdminBalanceRemindersPanel';
 import { RevisionPolicySettings } from '@/components/delivery/RevisionPolicySettings';
 import { PricingSettings } from '@/components/admin/PricingSettings';
 import { DangerZone } from '@/components/admin/DangerZone';
@@ -127,6 +129,12 @@ export default async function AdminPage({ params }: { params: Promise<{ slug?: s
   }
   if (href === '/admin/reports') {
     return shell(info.title, null, <AdminReportsPanel />);
+  }
+  if (href === '/admin/ledger') {
+    return shell(info.title, null, <AdminLedgerReportsPanel />);
+  }
+  if (href === '/admin/balance-reminders') {
+    return shell(info.title, null, <AdminBalanceRemindersPanel />);
   }
 
   if (href === '/admin/orders' || href === '/admin/projects') {

@@ -28,6 +28,7 @@ import {
   createFinanceApi,
   type FinanceOverview,
   type PendingPayment,
+  type AdminPaymentPurpose,
   type ReconciliationView,
   type RefundRequestView,
   type WalletRow,
@@ -186,7 +187,7 @@ export function AdminPaymentsPanel() {
   const [reloadKey, setReloadKey] = useState(0);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [purpose, setPurpose] = useState<'all' | 'wallet_topup' | 'order_deposit' | 'order_final'>('all');
+  const [purpose, setPurpose] = useState<AdminPaymentPurpose | 'all'>('all');
 
   const reload = useCallback(() => setReloadKey((value) => value + 1), []);
 
@@ -249,6 +250,7 @@ export function AdminPaymentsPanel() {
                 <option value="wallet_topup">شارژ کیف پول</option>
                 <option value="order_deposit">بیعانه</option>
                 <option value="order_final">تسویه نهایی</option>
+                <option value="credit_settlement">تسویه بدهی اعتباری / سفارش</option>
               </Select>
               <Button variant="ghost" size="sm" onClick={reload} aria-label="بازخوانی"><Icon name="refresh" size={16} /></Button>
             </div>
@@ -265,7 +267,7 @@ export function AdminPaymentsPanel() {
                   {pending.map((row) => (
                     <tr key={row.id}>
                       <td className="prj-muted">{String(row.paymentReference ?? row.projectId ?? '—')}</td>
-                      <td>{row.purpose === 'wallet_topup' ? 'شارژ کیف پول' : row.purpose === 'order_final' ? 'تسویه نهایی' : 'بیعانه'}</td>
+                      <td>{row.purpose === 'wallet_topup' ? 'شارژ کیف پول' : row.purpose === 'order_final' ? 'تسویه نهایی' : row.purpose === 'credit_settlement' ? (String((row as { scope?: unknown }).scope ?? '') === 'order_outstanding' ? 'بدهی سفارش نقدی' : 'تسویه بدهی اعتباری') : 'بیعانه'}</td>
                       <td>{row.stage === 'final' ? 'نهایی' : row.stage === 'deposit' ? 'بیعانه' : '—'}</td>
                       <td><Money value={Number(row.declaredAmount ?? 0)} /></td>
                       <td>{Number(row.agingDays ?? 0)} روز</td>

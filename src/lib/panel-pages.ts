@@ -46,6 +46,8 @@ export const ADMIN_PAGES: Record<string, PanelPageInfo> = {
   '/admin/refunds': { title: 'برگشت وجه', phase: 11, note: 'درخواست‌ها و پردازش استرداد' },
   '/admin/reconciliation': { title: 'گزارش مغایرت', phase: 10, note: 'معادله بنیادی و مغایرت مالی' },
   '/admin/reports': { title: 'گزارش‌های مالی', phase: 12.53, note: 'داشبورد مالی، گزارش سفارش‌دهندگان، سفارش‌ها و گردش مالی' },
+  '/admin/ledger': { title: 'دفتر حساب و گزارش‌ها', phase: 12.66, note: 'گردش حساب سفارش‌دهندگان و سفارش، مانده حساب‌ها، پرداخت و تسویه، مانده افتتاحیه و اصلاحات' },
+  '/admin/balance-reminders': { title: 'یادآوری مانده حساب', phase: 12.66, note: 'پیش‌نمایش و ارسال یادآوری مانده بدهی با کانال درون‌برنامه‌ای و Telegram' },
   '/admin/files': { title: 'فایل‌های موجود', phase: 12.13, note: 'تمام فایل‌های کاربران' },
   '/admin/users': { title: 'کاربران', phase: 12, note: 'فهرست کاربران و نقشها' },
   '/admin/chat': { title: 'مدیریت پیام‌ها', phase: 12.38, note: 'بررسی گفتگو‌ها، پنهانسازی پیام و محدودیت چت کاربران' },

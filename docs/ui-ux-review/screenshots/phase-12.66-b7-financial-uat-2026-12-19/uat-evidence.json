@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-19T13:04:57.054Z",
+  "stack": "local isolated",
+  "scenarios": [
+    {
+      "id": "UAT-FIN-A1",
+      "title": "اعلام پرداخت جزئی ۲۰۰۰ توسط مشتری؛ بدهی قبل از تأیید ۵۰۰۰",
+      "role": "customer",
+      "channel": "browser",
+      "url": "http://127.0.0.1:3000/panel/pay/?tab=settlement",
+      "expected": "ثبت Pending و عدم کاهش بدهی",
+      "actual": "بدهی=5000، pending=CS-9359A3195B21",
+      "result": "PASS",
+      "screenshots": [
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\A1-customer-partial-declared.png"
+      ]
+    },
+    {
+      "id": "UAT-FIN-A2",
+      "title": "مشاهده و تأیید پرداخت توسط مدیر و به‌روزرسانی بدهی به ۳۰۰۰",
+      "role": "admin+customer",
+      "channel": "browser",
+      "url": "http://127.0.0.1:3000/admin/payments/",
+      "expected": "تأیید مدیر → بدهی ۳۰۰۰ و وضعیت تأییدشده",
+      "actual": "بدهی=3000",
+      "result": "PASS",
+      "screenshots": [
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\A2-admin-approved.png",
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\A3-customer-after-approve.png"
+      ]
+    },
+    {
+      "id": "UAT-FIN-B",
+      "title": "پرداخت ترکیبی ۵۰۰ نقد + ۵۰۰ کیف پول، رد مدیر و آزادسازی رزرو",
+      "role": "customer+admin",
+      "channel": "browser",
+      "url": "http://127.0.0.1:3000/panel/pay/?tab=settlement",
+      "expected": "رزرو ۵۰۰ آزاد و بدهی ۵۰۰۰ بدون تغییر",
+      "actual": "wallet={\"available\":1000,\"reserved\":0}، debt=5000",
+      "result": "PASS",
+      "screenshots": [
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\B1-customer-wallet-reserved.png",
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\B2-admin-rejected.png"
+      ]
+    },
+    {
+      "id": "UAT-FIN-C",
+      "title": "اضافه‌پرداخت ۳۰۰۰ روی بدهی ۲۰۰۰ و انتقال ۱۰۰۰ مازاد به کیف پول",
+      "role": "customer+admin",
+      "channel": "browser",
+      "url": "http://127.0.0.1:3000/panel/pay/?tab=settlement",
+      "expected": "بدهی ۰، کیف پول ۱۰۰۰، ledger customer_wallet +۱۰۰۰، customer_credit=۰",
+      "actual": "debt=0، wallet=1000، ledger=1000",
+      "result": "PASS",
+      "screenshots": [
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\C1-customer-overpay.png"
+      ]
+    },
+    {
+      "id": "UAT-FIN-D",
+      "title": "بدهی سفارش نقدی پس از افزایش قیمت، پرداخت/تأیید و فعال‌شدن مجدد پس از افزایش دوباره",
+      "role": "customer+admin",
+      "channel": "browser",
+      "url": "http://127.0.0.1:3000/panel/projects/detail/?id=dbea4875-728b-43f7-b8d3-7ad032850be9",
+      "expected": "۵۰۰۰ → پرداخت/تأیید → ۰ → افزایش دوباره → ۳۰۰۰ و فرم فعال",
+      "actual": "afterPay=0، afterAgain=3000، canPay=true",
+      "result": "PASS",
+      "screenshots": [
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\D1-customer-outstanding.png",
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\D2-customer-outstanding-again.png"
+      ]
+    },
+    {
+      "id": "UAT-FIN-E",
+      "title": "گزارش از آخرین تسویه: نمونهٔ ۵۰۰۰−۲۰۰۰+۳۰۰۰+۴۰۰۰=۱۰٬۰۰۰ و ناوبری دوره‌ها",
+      "role": "customer",
+      "channel": "browser",
+      "url": "http://127.0.0.1:3000/panel/pay/?tab=settlement",
+      "expected": "نمونهٔ ۱۰٬۰۰۰، دورهٔ جاری ۹٬۰۰۰، دوره قبل ۳٬۰۰۰، مرز پیوسته و بدون تکرار رویداد",
+      "actual": "sample=10000، current=9000، prev=3000، p0s=1، p1s=1، p1o=2",
+      "result": "PASS",
+      "screenshots": [
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\E0-sample-5000-2000-3000-4000-10000.png",
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\E1-settlement-current-period.png",
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\E2-settlement-previous-period.png"
+      ]
+    },
+    {
+      "id": "UAT-FIN-F",
+      "title": "گزارش Telegram (Mock محلی): editMessageText، ناوبری دوره و کنترل مالکیت",
+      "role": "customer+admin",
+      "channel": "telegram-mock",
+      "url": "POST /webhooks/telegram (local mock)",
+      "expected": "ویرایش پیام، اعداد یکسان با وب، رد callback جعلی و secret",
+      "actual": "edits=3، forgedDenied=true، noSecretAccepted=false",
+      "result": "PASS",
+      "screenshots": [],
+      "mockMessages": "backend/.wrangler/uat-local/telegram-mock/messages.json"
+    },
+    {
+      "id": "UAT-FIN-R",
+      "title": "یادآوری: مرز ۰۸:۵۹ مسدود و ۰۹:۰۰ مجاز، ارسال مثبت، dedupe ۲۴ساعته و تغییر مالی",
+      "role": "admin",
+      "channel": "browser",
+      "url": "http://127.0.0.1:3000/admin/balance-reminders/",
+      "expected": "۰۸:۵۹ مسدود، ۰۹:۰۰ مجاز، ارسال ثبت شد، تکراری ۴۰۹، تغییر بدهی مجاز",
+      "actual": "blocked0859=true، allowed0900=true، dup=409، history=2",
+      "result": "PASS",
+      "screenshots": [
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\R1-reminder-blocked-0859.png",
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\R2-reminder-allowed-0900-preview.png",
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\R3-reminder-sent-history.png",
+        "docs\\ui-ux-review\\screenshots\\phase-12.66-b7-financial-uat-2026-12-19\\R4-reminder-after-debt-change.png"
+      ]
+    }
+  ],
+  "adminFileId": "7c7f5d0d-7c39-43a6-a84e-87d3f8c605e9",
+  "projectD": "dbea4875-728b-43f7-b8d3-7ad032850be9",
+  "users": {
+    "A": "b3120cae-10fa-40f2-8c20-d81ef550ab2a",
+    "B": "24d442ae-498e-49f9-bb94-4b3b3fae872e",
+    "C": "56415282-dd86-4132-abde-841abb0489a5",
+    "D": "21dc7a3a-dc70-4b9e-8502-c74ad575a22d",
+    "E": "8f4a2b41-6fbb-431c-8408-8abcbed624b3",
+    "R": "b48b2eb8-0800-41f2-90f0-03bc743bdb6d"
+  },
+  "telegramMockEvidence": "docs/ui-ux-review/screenshots/phase-12.66-b7-financial-uat-2026-12-19/telegram-mock-evidence.json"
+}

@@ -19,11 +19,13 @@ export interface WalletTransaction {
 }
 
 export type PaymentPurpose = 'wallet_topup' | 'order_deposit' | 'order_final';
+/** مقصدهای اضافه که فقط در فهرست مدیر دیده می‌شوند (تسویهٔ بدهی اعتباری/سفارش). */
+export type AdminPaymentPurpose = PaymentPurpose | 'credit_settlement';
 export type PaymentRail = 'manual' | 'online';
 
 export interface PendingPayment {
   id: string;
-  purpose: PaymentPurpose;
+  purpose: AdminPaymentPurpose;
   projectId: string | null;
   stage: string | null;
   rail: PaymentRail;
@@ -469,7 +471,7 @@ export interface FinanceApi {
     transactions: WalletTransaction[];
     payments: PendingPayment[];
   }>;
-  adminPayments(purpose?: PaymentPurpose | 'all'): Promise<{ pending: PendingPayment[]; serverTime: string }>;
+  adminPayments(purpose?: AdminPaymentPurpose | 'all'): Promise<{ pending: PendingPayment[]; serverTime: string }>;
   adminWallets(): Promise<{ wallets: WalletRow[]; serverTime: string }>;
   adminRefunds(): Promise<{ refunds: RefundRequestView[]; serverTime: string }>;
   reconciliation(): Promise<ReconciliationView>;

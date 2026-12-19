@@ -62,6 +62,8 @@ export const ADMIN_NAV: NavGroup[] = [
       { href: '/admin/refunds', label: 'برگشت وجه', icon: 'bank' },
       { href: '/admin/reconciliation', label: 'گزارش مغایرت', icon: 'receipt' },
       { href: '/admin/reports', label: 'گزارش‌های مالی', icon: 'receipt' },
+      { href: '/admin/ledger', label: 'دفتر حساب و گزارش‌ها', icon: 'receipt' },
+      { href: '/admin/balance-reminders', label: 'یادآوری مانده حساب', icon: 'bell' },
     ],
   },
   {

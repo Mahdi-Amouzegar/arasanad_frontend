@@ -26,6 +26,8 @@ import type {
   ReportOrderSummary,
 } from '@/lib/finance/api';
 import { csvDate, downloadCsv, toCsv } from '@/lib/csv';
+import { AccountLedgerPanel } from './AccountLedgerPanel';
+import { SettlementReportPanel } from './SettlementReportPanel';
 
 const LEDGER_KIND_LABEL: Record<string, string> = {
   declared: 'اعلام واریز',
@@ -300,6 +302,8 @@ export function CustomerFinanceReport() {
           )}
         </CardBody>
       </Card>
+      <AccountLedgerPanel />
+      <SettlementReportPanel />
     </div>
   );
 }
