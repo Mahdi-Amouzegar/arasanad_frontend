@@ -1,0 +1,236 @@
+{
+  "measuredAt": "2026-12-20T23:35:58.141Z",
+  "environment": "local isolated stack (Worker 8787 schema 0048, static export 3000), owner CDP sessions preserved",
+  "scenarios": [
+    {
+      "role": "manager",
+      "path": "/",
+      "status": "PASS",
+      "title": "خدمات تخصصی تایپ، ویرایش و آماده‌سازی اسناد",
+      "links": 39,
+      "icons": 94,
+      "ready": "complete"
+    },
+    {
+      "role": "manager",
+      "path": "/pricing/",
+      "status": "PASS",
+      "title": "نرخ‌نامه | آراسند",
+      "links": 37,
+      "icons": 44,
+      "ready": "complete"
+    },
+    {
+      "role": "manager",
+      "path": "/admin/",
+      "status": "PASS",
+      "title": "آراسند | داشبورد مدیر",
+      "links": 0,
+      "icons": 0,
+      "ready": "complete"
+    },
+    {
+      "role": "customer",
+      "path": "/panel/",
+      "status": "PASS",
+      "title": "آراسند | داشبورد",
+      "links": 19,
+      "icons": 21,
+      "ready": "complete"
+    }
+  ],
+  "viewportChecks": [
+    {
+      "name": "public-home-1440",
+      "viewport": "1440",
+      "role": "manager",
+      "file": "public-home-1440.png",
+      "overflowX": false,
+      "h1": "آراستن اسناد شما، با دقت و اطمینان",
+      "bodyH": 5521
+    },
+    {
+      "name": "public-home-1280",
+      "viewport": "1280",
+      "role": "manager",
+      "file": "public-home-1280.png",
+      "overflowX": false,
+      "h1": "آراستن اسناد شما، با دقت و اطمینان",
+      "bodyH": 5577
+    },
+    {
+      "name": "public-home-1024",
+      "viewport": "1024",
+      "role": "manager",
+      "file": "public-home-1024.png",
+      "overflowX": false,
+      "h1": "آراستن اسناد شما، با دقت و اطمینان",
+      "bodyH": 7614
+    },
+    {
+      "name": "public-home-768",
+      "viewport": "768",
+      "role": "manager",
+      "file": "public-home-768.png",
+      "overflowX": false,
+      "h1": "آراستن اسناد شما، با دقت و اطمینان",
+      "bodyH": 8327
+    },
+    {
+      "name": "public-home-390",
+      "viewport": "390",
+      "role": "manager",
+      "file": "public-home-390.png",
+      "overflowX": false,
+      "h1": "آراستن اسناد شما، با دقت و اطمینان",
+      "bodyH": 9413
+    },
+    {
+      "name": "public-pricing-1440",
+      "viewport": "1440",
+      "role": "manager",
+      "file": "public-pricing-1440.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 2879
+    },
+    {
+      "name": "public-pricing-1280",
+      "viewport": "1280",
+      "role": "manager",
+      "file": "public-pricing-1280.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 2883
+    },
+    {
+      "name": "public-pricing-1024",
+      "viewport": "1024",
+      "role": "manager",
+      "file": "public-pricing-1024.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 3847
+    },
+    {
+      "name": "public-pricing-768",
+      "viewport": "768",
+      "role": "manager",
+      "file": "public-pricing-768.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 3531
+    },
+    {
+      "name": "public-pricing-390",
+      "viewport": "390",
+      "role": "manager",
+      "file": "public-pricing-390.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 3748
+    },
+    {
+      "name": "admin-dashboard-1440",
+      "viewport": "1440",
+      "role": "manager",
+      "file": "admin-dashboard-1440.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 1105
+    },
+    {
+      "name": "admin-dashboard-1280",
+      "viewport": "1280",
+      "role": "manager",
+      "file": "admin-dashboard-1280.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 1105
+    },
+    {
+      "name": "admin-dashboard-1024",
+      "viewport": "1024",
+      "role": "manager",
+      "file": "admin-dashboard-1024.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 1418
+    },
+    {
+      "name": "admin-dashboard-768",
+      "viewport": "768",
+      "role": "manager",
+      "file": "admin-dashboard-768.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 1249
+    },
+    {
+      "name": "admin-dashboard-390",
+      "viewport": "390",
+      "role": "manager",
+      "file": "admin-dashboard-390.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 1347
+    },
+    {
+      "name": "customer-dashboard-1440",
+      "viewport": "1440",
+      "role": "customer",
+      "file": "customer-dashboard-1440.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 900
+    },
+    {
+      "name": "customer-dashboard-1280",
+      "viewport": "1280",
+      "role": "customer",
+      "file": "customer-dashboard-1280.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 800
+    },
+    {
+      "name": "customer-dashboard-1024",
+      "viewport": "1024",
+      "role": "customer",
+      "file": "customer-dashboard-1024.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 768
+    },
+    {
+      "name": "customer-dashboard-768",
+      "viewport": "768",
+      "role": "customer",
+      "file": "customer-dashboard-768.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 1024
+    },
+    {
+      "name": "customer-dashboard-390",
+      "viewport": "390",
+      "role": "customer",
+      "file": "customer-dashboard-390.png",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 844
+    }
+  ],
+  "swChecks": [
+    {
+      "role": "manager",
+      "count": 1,
+      "controller": true,
+      "scope": "http://localhost:3000/",
+      "note": "SW inspected; no fetch handler; unchanged"
+    }
+  ],
+  "limitations": [],
+  "errors": [],
+  "result": "PASS"
+}

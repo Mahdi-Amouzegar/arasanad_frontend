@@ -32,6 +32,15 @@ const STEP_NUMBERS = ['۱', '۲', '۳', '۴'] as const;
 export default function HomePage() {
   return (
     <PublicLayout>
+      {/* Batch 9 / B9-23.3: تصویر پس‌زمینهٔ محاسبه‌گر عنصر LCP صفحهٔ اصلی است
+          (شواهد: docs/123 §۳٫۲). Preload آنرا در همان HTML بالا می‌آورد تا
+          کشف منبع منتظر CSS نماند — بدون تغییر ظاهر یا انیمیشن. */}
+      <link
+        rel="preload"
+        as="image"
+        href={asset('/images/pricing-calculator/calculator-page-bg.webp')}
+        fetchPriority="high"
+      />
       {/* ─── هیرو: متن/CTA بالا، ماکت محصول پایین ─── */}
       <section className="hero">
         <div className="hero__grid">

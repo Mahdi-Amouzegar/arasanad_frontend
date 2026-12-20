@@ -5,6 +5,7 @@ import { SectionHeading } from '@/components/public/SectionHeading';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Icon } from '@/components/ui/Icon';
 import { FAQ } from '@/content/site';
+import { asset } from '@/lib/config';
 import { PricingCalculator } from './PricingCalculator';
 import { PricingRateSheet } from './PricingRateSheet';
 
@@ -25,6 +26,13 @@ const FACTORS = [
 export default function PricingPage() {
   return (
     <PublicLayout>
+      {/* Batch 9 / B9-23.3: عنصر LCP محاسبه‌گر؛ پیش‌بارگذاری بدون تغییر بصری. */}
+      <link
+        rel="preload"
+        as="image"
+        href={asset('/images/pricing-calculator/calculator-page-bg.webp')}
+        fetchPriority="high"
+      />
       <section data-reveal>
         <SectionHeading
           eyebrow="قیمت‌گذاری شفاف"
