@@ -49,7 +49,7 @@ export function SiteSidebar({ onNavigate }: { onNavigate?: () => void }) {
             className="public-side__link"
             onClick={onNavigate}
           >
-            <Icon name="user" size={17} />
+            <Icon semantic="navigation.profile" size={17} />
             <span>پنل کاربری</span>
           </Link>
         ) : null}
@@ -59,7 +59,7 @@ export function SiteSidebar({ onNavigate }: { onNavigate?: () => void }) {
             className="public-side__link"
             onClick={onNavigate}
           >
-            <Icon name="fileText" size={17} />
+            <Icon semantic="navigation.orders" size={17} />
             <span>سفارشات</span>
           </Link>
         ) : null}
@@ -71,7 +71,7 @@ export function SiteSidebar({ onNavigate }: { onNavigate?: () => void }) {
             aria-current={isActive(item.href) ? 'page' : undefined}
             onClick={onNavigate}
           >
-            <Icon name={item.icon} size={17} />
+            <Icon semantic={item.icon} size={17} />
             <span>{item.label}</span>
           </Link>
         ))}
@@ -84,7 +84,7 @@ export function SiteSidebar({ onNavigate }: { onNavigate?: () => void }) {
             className="public-side__link public-side__link--anchor"
             onClick={onNavigate}
           >
-            <Icon name={item.icon} size={16} />
+            <Icon semantic={item.icon} size={16} />
             <span>{item.label}</span>
           </Link>
         ))}
@@ -94,7 +94,7 @@ export function SiteSidebar({ onNavigate }: { onNavigate?: () => void }) {
         {/* دعوت دائمی به اقدام — یک مسیر تبدیل واحد در تمام صفحات */}
         <div className="public-side__cta">
           <span className="public-side__cta-icon" aria-hidden="true">
-            <Icon name="sparkles" size={18} />
+            <Icon semantic="ui.sparkles" size={18} />
           </span>
           <strong>سندتان را آماده کنیم؟</strong>
           <p>نوع خدمت و تعداد صفحه را بدهید؛ برآورد هزینه همان لحظه نشان داده می‌شود.</p>

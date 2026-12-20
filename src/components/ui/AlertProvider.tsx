@@ -11,7 +11,8 @@ import {
   type ReactNode,
 } from 'react';
 import { Button } from './Button';
-import { Icon, type IconName } from './Icon';
+import { Icon } from './Icon';
+import type { IconSemanticKey } from '@/lib/icons';
 import { registerBackDismiss } from '@/lib/android-back';
 
 /* ─────────────────────────── انواع ─────────────────────────── */
@@ -56,14 +57,14 @@ interface AlertApi {
 
 const AlertContext = createContext<AlertApi | null>(null);
 
-const TYPE_META: Record<AlertType, { icon: IconName; tone: string }> = {
-  success: { icon: 'checkCircle', tone: 'success' },
-  error: { icon: 'alert', tone: 'danger' },
-  warning: { icon: 'alert', tone: 'warning' },
-  info: { icon: 'message', tone: 'info' },
-  confirm: { icon: 'message', tone: 'primary' },
-  'danger-confirm': { icon: 'alert', tone: 'danger' },
-  loading: { icon: 'refresh', tone: 'primary' },
+const TYPE_META: Record<AlertType, { icon: IconSemanticKey; tone: string }> = {
+  success: { icon: 'status.approved', tone: 'success' },
+  error: { icon: 'ui.alert', tone: 'danger' },
+  warning: { icon: 'ui.alert', tone: 'warning' },
+  info: { icon: 'ui.info', tone: 'info' },
+  confirm: { icon: 'ui.help', tone: 'primary' },
+  'danger-confirm': { icon: 'ui.alert', tone: 'danger' },
+  loading: { icon: 'actions.refresh', tone: 'primary' },
 };
 
 /* ─────────────────────────── Provider ─────────────────────────── */
@@ -83,7 +84,7 @@ export function AlertProvider({ children }: { children: ReactNode }) {
    * قرار می‌گیرند و هیچ z-index نمی‌تواند toast معمولی را بالای مودال قرار دهد.
    * با تبدیل میزبان toast به popover دستی، آن هم وارد لایهٔ بالا می‌شود و
    * بر روی تمام مودالها (فایل، اقدام، بازبینی و…) دیده می‌شود — یک راهکار
-   * واحد برای تمام پنجرهها، بدون تغییر تکتک مودالها.
+   * واحد برای تمام پنجره‌ها، بدون تغییر تکتک مودالها.
    */
   useEffect(() => {
     const host = toastHostRef.current;
@@ -193,7 +194,7 @@ export function AlertProvider({ children }: { children: ReactNode }) {
         {alert && meta ? (
           <div className="alert">
             <span className={`alert__icon alert__icon--${meta.tone}`} aria-hidden="true">
-              <Icon name={meta.icon} size={22} />
+              <Icon semantic={meta.icon} size={22} />
             </span>
             <h2 id="alert-title" className="alert__title">
               {alert.title}

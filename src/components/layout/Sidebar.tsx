@@ -11,7 +11,7 @@ export interface SidebarProps {
   activeHref?: string;
   open?: boolean;
   onNavigate?: () => void;
-  /** فاز ۱۲٫۱۰-هـ: آیکنهای اعلان در انتهای ردیف برند دراور. */
+  /** فاز ۱۲٫۱۰-هـ: آیکن‌های اعلان در انتهای ردیف برند دراور. */
   headerActions?: ReactNode;
 }
 
@@ -34,7 +34,7 @@ export function Sidebar({
     >
       <div className="sidebar__head">
         <Link href="/" className="sidebar__brand" onClick={onNavigate}>
-          <span aria-hidden="true">آ</span>
+          <span className="sidebar__brand-mark" aria-hidden="true">آ</span>
           <span className="sidebar__brand-text">آراسند</span>
         </Link>
         {/* فاز ۱۲٫۱۰-هـ: زنگوله‌ی عملیات و اعلان‌ها در انتهای ردیف برند،
@@ -62,8 +62,10 @@ export function Sidebar({
                   aria-current={active ? 'page' : undefined}
                   onClick={onNavigate}
                 >
-                  <Icon name={item.icon} size={17} />
-                  <span>{item.label}</span>
+                  <span className="sidebar__icon" aria-hidden="true">
+                    <Icon semantic={item.icon} size={18} filled={active} />
+                  </span>
+                  <span className="sidebar__label">{item.label}</span>
                   {typeof item.badge === 'number' && item.badge > 0 ? (
                     <span className="badge badge--primary" style={{ marginInlineStart: 'auto' }}>
                       {item.badge}

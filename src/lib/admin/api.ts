@@ -35,6 +35,20 @@ export interface DashboardCard {
   href: string;
 }
 
+/**
+ * Batch 8 / زیرفاز ۲۲ — KPIهای عملیاتی غیرمالی داشبورد مدیر.
+ * ⚠️ هیچ فیلد مالی وابسته به D1 در این قرارداد نیست؛ همهٔ اعداد سرورمحورند.
+ */
+export interface OperationsKpis {
+  activeCustomers: number;
+  awaitingReviewOrders: number;
+  notifications30d: number;
+  reminders24h: { sent: number; failed: number; queued: number };
+  files30d: number;
+  windows: { notificationsDays: number; remindersHours: number; filesDays: number };
+  generatedAt: string;
+}
+
 export type CustomerAccessStatus = 'normal' | 'credit' | 'disabled';
 
 export interface AdminUser {
@@ -183,6 +197,7 @@ export interface DashboardCardsSection {
 export interface AdminApi {
   dashboard(): Promise<{ cards: DashboardCard[] }>;
   dashboardCards(): Promise<DashboardCardsSection>;
+  operationsKpis(): Promise<OperationsKpis>;
   users(query?: string, offset?: number): Promise<{ users: AdminUser[]; page: PageMeta }>;
   userDetail(id: string): Promise<AdminUserDetail>;
   updateUserAccessStatus(
@@ -245,6 +260,7 @@ export function createAdminApi(request: AuthedRequest): AdminApi {
   return {
     dashboard: () => request('/admin/dashboard'),
     dashboardCards: () => request('/admin/dashboard/section/cards'),
+    operationsKpis: () => request('/admin/dashboard/operations'),
     files: (uploader, offset, scope) => request(`/admin/files${q({ uploader, offset, scope })}`),
     users: (query, offset) => request(`/admin/users${q({ q: query, offset })}`),
     userDetail: (id) => request(`/admin/users/${encodeURIComponent(id)}`),

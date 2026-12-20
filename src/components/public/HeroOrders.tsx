@@ -163,7 +163,7 @@ export function HeroOrders() {
                 data-fresh={fresh === row.ref ? 'true' : 'false'}
               >
                 <span className="hero-mock__row-icon" aria-hidden="true">
-                  <Icon name="file" size={16} />
+                  <Icon semantic="files.file" size={16} />
                 </span>
                 <div className="hero-mock__row-text">
                   <strong>{row.title}</strong>
@@ -182,13 +182,13 @@ export function HeroOrders() {
       <div className="hero-mock__foot">
         {offline ? (
           <>
-            <Icon name="activity" size={15} />
+            <Icon semantic="ui.alert" size={15} />
             <span>به‌روزرسانی موقتاً قطع است؛ آخرین وضعیت معتبر نمایش داده می‌شود</span>
           </>
         ) : (
           <>
             <span className="hero-mock__foot-icon" aria-hidden="true">
-              <Icon name="shield" size={15} />
+              <Icon semantic="security.shield" size={15} />
             </span>
             <span>
               {mode === 'live'

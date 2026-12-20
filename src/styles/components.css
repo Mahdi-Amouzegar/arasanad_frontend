@@ -3,6 +3,111 @@
    قاعده: هیچ کامپوننتی margin بیرونی ندارد؛ فاصله‌گذاری وظیفه‌ی والد است.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/* ───────────────────────────── Icon ─────────────────────────────
+   Batch 8 / زیرفاز ۲۱: قواعد مشترک آیکن.
+   - رنگ فقط از توکن‌های معنایی (tone) می‌آید.
+   - آیکن‌های جهت‌دار semantic در RTL آینه می‌شوند؛ نام‌های قدیمی
+     دست‌نخورده می‌مانند تا انتخاب دستی جهت در کامپوننت‌های موجود نشکند. */
+.icon {
+  display: inline-block;
+  transition:
+    color var(--t-fast),
+    transform var(--t-fast),
+    opacity var(--t-fast);
+}
+
+[dir='rtl'] .icon--directional {
+  transform: scaleX(-1);
+}
+
+.icon--tone-neutral {
+  color: var(--c-text-secondary);
+}
+.icon--tone-primary {
+  color: var(--c-primary);
+}
+.icon--tone-success {
+  color: var(--c-success);
+}
+.icon--tone-warning {
+  color: var(--c-warning);
+}
+.icon--tone-danger {
+  color: var(--c-danger);
+}
+.icon--tone-info {
+  color: var(--c-info);
+}
+
+.icon--spin {
+  animation: icon-spin 0.9s linear infinite;
+}
+
+@keyframes icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon--spin,
+  .btn__spinner {
+    animation: none;
+  }
+
+  .btn__spinner {
+    border-top-color: currentColor;
+    opacity: 0.65;
+  }
+
+  .btn:hover:not(:disabled) .icon,
+  .adm-stat-link:hover .stat__icon {
+    transform: none;
+  }
+}
+
+/* Batch 8 / زیرفاز ۲۲: ورود پنجره‌های بومی و گردش‌کار با opacity/transform.
+   فقط روی حالت باز اعمال می‌شود و با کاهش حرکت خاموش می‌شود. */
+dialog[open] {
+  animation: dialog-enter var(--t-dialog) var(--ease-out);
+}
+
+dialog[open]::backdrop {
+  animation: backdrop-enter var(--t-dialog) var(--ease-out);
+}
+
+.wf-dialog {
+  animation: dialog-enter var(--t-dialog) var(--ease-out);
+}
+
+@keyframes dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[open],
+  dialog[open]::backdrop,
+  .wf-dialog {
+    animation: none;
+  }
+}
+
 /* صفحه‌ی پشت Drawer — خارج از media query تا در عرض ۷۶۹–۱۰۲۴px هم کار کند.
    پشت دراور فقط زمانی رندر می‌شود که `open` باشد، پس روی دسکتاپ پدیدار نمی‌شود. */
 .sidebar-backdrop {
@@ -36,8 +141,21 @@
   user-select: none;
 }
 
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--sh-focus);
+}
+
 .btn:active:not(:disabled) {
   transform: translateY(1px);
+}
+
+.btn .icon {
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.btn:hover:not(:disabled) .icon {
+  transform: translateY(-1px);
 }
 
 .btn:disabled,
@@ -188,8 +306,24 @@
 }
 
 .card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
   font-size: var(--fs-card-title);
   font-weight: var(--fw-semibold);
+}
+
+.card__title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: var(--r-sm);
+  background: var(--c-primary-light);
+  color: var(--c-primary);
 }
 
 .card__body {
@@ -219,11 +353,16 @@
   gap: 6px;
   min-height: 24px;
   padding: 2px 10px;
+  border: 1px solid transparent;
   border-radius: var(--r-full);
   font-size: var(--fs-xs);
   font-weight: var(--fw-medium);
   line-height: 1.7;
   white-space: nowrap;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast);
 }
 
 /* آیکون نشان: هم‌تراز با خط پایه‌ی متن و بدون فشردگی */
@@ -280,6 +419,7 @@ a.badge--link:focus-visible {
 /* ───────────────────────────── StatCard ───────────────────────────── */
 
 .stat {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
@@ -288,6 +428,14 @@ a.badge--link:focus-visible {
   border: 1px solid var(--c-border);
   border-radius: var(--r-lg);
   box-shadow: var(--sh-xs);
+  transition:
+    border-color var(--t-fast),
+    box-shadow var(--t-fast),
+    background var(--t-fast);
+}
+
+.stat--icon {
+  padding-inline-end: calc(var(--sp-5) + 44px);
 }
 
 .stat__label {
@@ -306,6 +454,59 @@ a.badge--link:focus-visible {
 .stat__hint {
   font-size: var(--fs-xs);
   color: var(--c-text-muted);
+}
+
+/* Batch 8 / زیرفاز ۲۱: نشان آیکن کارت آماری — رنگ از لحن معنایی کارت */
+.stat__icon {
+  position: absolute;
+  top: var(--sp-5);
+  inset-inline-end: var(--sp-5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-md);
+  background: var(--c-surface-sunken);
+  color: var(--c-text-secondary);
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    background var(--t-fast);
+}
+
+.stat--primary .stat__icon {
+  background: var(--c-primary-light);
+  color: var(--c-primary);
+}
+.stat--success .stat__icon {
+  background: var(--c-success-bg);
+  color: var(--c-success);
+}
+.stat--warning .stat__icon {
+  background: var(--c-warning-bg);
+  color: var(--c-warning);
+}
+.stat--danger .stat__icon {
+  background: var(--c-danger-bg);
+  color: var(--c-danger);
+}
+.stat--info .stat__icon {
+  background: var(--c-info-bg);
+  color: var(--c-info);
+}
+
+.adm-stat-link:hover .stat {
+  border-color: var(--c-primary);
+  box-shadow: var(--sh-md);
+}
+
+.adm-stat-link:hover .stat__icon {
+  transform: scale(1.06);
+}
+
+.adm-stat-link:focus-visible {
+  outline: none;
+  box-shadow: var(--sh-focus);
 }
 
 /* ───────────────────────────── Form ───────────────────────────── */
@@ -330,6 +531,13 @@ a.badge--link:focus-visible {
 .field__hint {
   font-size: var(--fs-xs);
   color: var(--c-text-muted);
+}
+
+.field__hint--ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--c-success);
 }
 
 .field__error {
@@ -424,11 +632,14 @@ a.badge--link:focus-visible {
 .empty__icon {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--r-full);
-  background: var(--c-primary-light);
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-xl);
+  background: linear-gradient(145deg, var(--c-primary-light), var(--c-primary-subtle));
   color: var(--c-primary);
+  box-shadow:
+    inset 0 0 0 1px var(--c-border),
+    0 8px 20px -12px rgba(36, 87, 197, 0.45);
 }
 
 .empty__title {
@@ -444,31 +655,38 @@ a.badge--link:focus-visible {
 
 /* ───────────────────────────── Skeleton ───────────────────────────── */
 
+/* Batch 8 / زیرفاز ۲۲: درخشش Skeleton با transform (لایهٔ Compositor) اجرا
+   می‌شود، نه با background-position؛ بنابراین Paint مکرر در صفحات دارای
+   اسکلتون (داشبورد، گزارش‌ها، فهرست‌ها) حذف می‌شود. */
 .skeleton {
+  position: relative;
   display: block;
-  background: linear-gradient(
-    90deg,
-    var(--c-surface-sunken) 25%,
-    #e8edf5 37%,
-    var(--c-surface-sunken) 63%
-  );
-  background-size: 400% 100%;
+  overflow: hidden;
+  background: var(--c-surface-sunken);
   border-radius: var(--r-sm);
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--c-surface), transparent);
+  opacity: 0.75;
+  transform: translateX(-100%);
   animation: skeleton-shimmer 1.4s ease infinite;
+  will-change: transform;
 }
 
 @keyframes skeleton-shimmer {
-  0% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0 50%;
+  to {
+    transform: translateX(100%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton {
+  .skeleton::after {
     animation: none;
+    opacity: 0;
   }
 }
 
@@ -642,6 +860,21 @@ a.badge--link:focus-visible {
   font-size: 1.0625rem;
 }
 
+.sidebar__brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: var(--r-md);
+  background: linear-gradient(140deg, var(--c-primary), var(--c-primary-active));
+  color: var(--c-text-inverse);
+  font-size: 1.0625rem;
+  font-weight: var(--fw-extrabold);
+  box-shadow: 0 6px 16px -8px rgba(36, 87, 197, 0.9);
+}
+
 .sidebar__group-label {
   padding-inline: var(--sp-3);
   margin-top: var(--sp-3);
@@ -657,12 +890,42 @@ a.badge--link:focus-visible {
   gap: 2px;
 }
 
+.sidebar__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: var(--r-sm);
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    transform var(--t-fast);
+}
+
+.sidebar__link:hover .sidebar__icon {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sidebar__link[aria-current='page'] .sidebar__icon {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.sidebar__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sidebar__link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   min-height: 40px;
-  padding: 0 var(--sp-3);
+  padding: 0 var(--sp-2);
   border-radius: var(--r-sm);
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
@@ -681,6 +944,24 @@ a.badge--link:focus-visible {
   background: var(--c-sidebar-active);
   color: var(--c-sidebar-text-active);
   font-weight: var(--fw-semibold);
+  box-shadow: 0 6px 14px -10px rgba(0, 0, 0, 0.8);
+}
+
+.sidebar__link[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: var(--r-full);
+  background: var(--c-sidebar-text-active);
+  opacity: 0.9;
+}
+
+.sidebar__link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--c-sidebar-text-active);
 }
 
 .sidebar__spacer {
@@ -706,6 +987,15 @@ a.badge--link:focus-visible {
 .topbar__search {
   flex: 1;
   max-width: 360px;
+}
+
+.topbar__title {
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-card-title);
+  color: var(--c-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .topbar__actions {
@@ -771,7 +1061,7 @@ a.badge--link:focus-visible {
 
   .sidebar__brand-text,
   .sidebar__group-label,
-  .sidebar__link span {
+  .sidebar__label {
     display: none;
   }
 
@@ -827,14 +1117,21 @@ a.badge--link:focus-visible {
 
   .sidebar__brand-text,
   .sidebar__group-label,
-  .sidebar__link span {
+  .sidebar__label {
     display: inline;
   }
 
   .sidebar__link {
     justify-content: flex-start;
     width: auto;
+    min-height: var(--touch-min);
     padding: 0 var(--sp-3);
+  }
+
+  .mobile-nav__item:focus-visible,
+  .sidebar__link:focus-visible {
+    outline: none;
+    box-shadow: var(--sh-focus);
   }
 
   .topbar__menu {
@@ -867,6 +1164,7 @@ a.badge--link:focus-visible {
   }
 
   .mobile-nav__item {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -876,11 +1174,22 @@ a.badge--link:focus-visible {
     min-height: 56px;
     font-size: 11px;
     color: var(--c-text-secondary);
+    transition: color var(--t-fast);
   }
 
   .mobile-nav__item[aria-current='page'] {
     color: var(--c-primary);
     font-weight: var(--fw-semibold);
+  }
+
+  .mobile-nav__item[aria-current='page']::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    width: 22px;
+    height: 3px;
+    border-radius: var(--r-full);
+    background: var(--c-primary);
   }
 
   /* ─── کارت‌ها ─── */
@@ -1275,9 +1584,27 @@ a.badge--link:focus-visible {
   box-shadow: var(--sh-md);
   pointer-events: none;
   white-space: nowrap;
+  animation: tooltip-in var(--t-tooltip) var(--ease-out);
 }
 
 /* فاز ۱۲٫۱۲-د: تولتیپ در لایه‌ی بالای مرورگر (بالاتر ازdialog و overlay). */
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip {
+    animation: none;
+  }
+}
+
 .tooltip[popover] {
   inset: auto;
   margin: 0;
@@ -1358,7 +1685,7 @@ a.badge--link:focus-visible {
   pointer-events: none;
 }
 
-/* فاز ۱۲٫۱۰-هـ: ردیف برند دراور + آیکنهای اعلان در انتهای آن (سمت چپ) */
+/* فاز ۱۲٫۱۰-هـ: ردیف برند دراور + آیکن‌های اعلان در انتهای آن (سمت چپ) */
 .sidebar__head {
   display: flex;
   align-items: center;
@@ -1379,7 +1706,7 @@ a.badge--link:focus-visible {
   display: inline-flex;
 }
 
-/* فاز ۱۲٫۱۰-هـ: در ریل آیکونی تبلت، آیکنهای اعلان عمودی زیر برند قرار می‌گیرند */
+/* فاز ۱۲٫۱۰-هـ: در ریل آیکونی تبلت، آیکن‌های اعلان عمودی زیر برند قرار می‌گیرند */
 @media (min-width: 769px) and (max-width: 1024px) {
   .sidebar__head {
     flex-direction: column;

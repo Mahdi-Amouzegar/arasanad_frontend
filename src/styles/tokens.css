@@ -127,10 +127,10 @@
   --r-xl: 20px;
   --r-full: 999px;
 
-  /* ─── نامهای مستعار ───
+  /* ─── نام‌های مستعار ───
      بخشی از CSS پروژه از `--radius-*` استفاده می‌کند. پیش از این، این متغیرها
      هیچ‌جا تعریف نشده بودند و مرورگر اعلان border-radius را کامل دور می‌ریخت
-     (یعنی کارت‌ها و پنجرهها گوشهٔ تیز داشتند). این aliasها همان مقادیر را
+     (یعنی کارت‌ها و پنجره‌ها گوشهٔ تیز داشتند). این aliasها همان مقادیر را
      تأمین می‌کنند تا هر دو نام معتبر باشند. */
   --radius-xs: var(--r-xs);
   --radius-sm: var(--r-sm);
@@ -138,6 +138,37 @@
   --radius-lg: var(--r-lg);
   --radius-xl: var(--r-xl);
   --radius-full: var(--r-full);
+
+  /* ─── نام‌های مستعار سازگاری (Batch 8 / زیرفاز ۲۱) ───
+     چند فایل CSS قدیمی از نام‌های بدون پیشوند استفاده می‌کردند که هیچ‌جا
+     تعریف نشده بودند و مرورگر آن اعلان‌ها را دور می‌ریخت (سایه/مرز/رنگ).
+     این نگاشت همان مقادیر توکن‌های اصلی را تأمین می‌کند. */
+  --bg: var(--c-bg);
+  --surface: var(--c-surface);
+  --surface-2: var(--c-surface-sunken);
+  --border: var(--c-border);
+  --text: var(--c-text);
+  --text-primary: var(--c-text);
+  --text-secondary: var(--c-text-secondary);
+  --text-muted: var(--c-text-muted);
+  --text-2: var(--c-text-secondary);
+  --primary: var(--c-primary);
+  --shadow-sm: var(--sh-sm);
+  --shadow-md: var(--sh-md);
+  --shadow-lg: var(--sh-lg);
+  --c-on-primary: var(--c-text-inverse);
+  --c-surface-alt: var(--c-surface-sunken);
+  --c-surface-hover: var(--c-surface-sunken);
+  --c-bg-hover: var(--c-surface-sunken);
+  --c-primary-bg: var(--c-primary-light);
+  --c-primary-strong: var(--c-primary-active);
+  --c-accent: var(--c-primary);
+  --c-success-subtle: var(--c-success-bg);
+  --c-warning-subtle: var(--c-warning-bg);
+  --control-h-md: var(--control-h);
+  --fs-lg: 1.125rem;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* ─── سایه ─── */
   --sh-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
@@ -158,6 +189,15 @@
   --control-h: 40px;
   --control-h-sm: 32px;
   --touch-min: 44px;
+
+  /* ─── آیکن (Batch 8 / زیرفاز ۲۱) ───
+     اندازه‌های استاندارد آیکن از همین توکن‌ها می‌آیند؛ اندازه‌های خام
+     پراکنده در کامپوننت‌ها مجاز نیست. */
+  --icon-xs: 13px;   /* نشان وضعیت درون Badge */
+  --icon-sm: 16px;   /* دکمه‌ها و ردیف‌های فشرده */
+  --icon-md: 18px;   /* اندازهٔ پیش‌فرض متن و ناوبری */
+  --icon-lg: 22px;   /* سربرگ کارت و دکمه‌های برجسته */
+  --icon-xl: 28px;   /* حالت‌های خالی و کارت‌های آماری */
 
   /* ─── لایه‌ها ─── */
   --z-sidebar: 40;
@@ -241,5 +281,19 @@
     --move-md: 0px;
     --move-lg: 0px;
     --stagger-step: 0ms;
+  }
+
+  /* Batch 8 / زیرفاز ۲۲: شبکهٔ ایمنی سراسری برای هر انیمیشن یا انتقالی که
+     مستقیماً از مدت خام استفاده می‌کند (بدون توکن). تجربهٔ پیش‌فرض کاربران
+     عادی تغییر نمی‌کند؛ فقط کاربران با کاهش حرکت، حرکت را نمی‌بینند. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
   }
 }

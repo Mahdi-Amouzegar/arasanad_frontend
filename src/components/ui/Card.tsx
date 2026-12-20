@@ -16,16 +16,26 @@ export function Card({ flat = false, className, children, ...rest }: CardProps) 
 
 export function CardHeader({
   title,
+  icon,
   actions,
   className,
 }: {
   title: ReactNode;
+  /** آیکن معنایی کنار عنوان کارت (تزئینی) */
+  icon?: ReactNode;
   actions?: ReactNode;
   className?: string;
 }) {
   return (
     <div className={cx('card__header', className)}>
-      <div className="card__title">{title}</div>
+      <div className="card__title">
+        {icon ? (
+          <span className="card__title-icon" aria-hidden="true">
+            {icon}
+          </span>
+        ) : null}
+        <span>{title}</span>
+      </div>
       {actions ? <div className="row">{actions}</div> : null}
     </div>
   );

@@ -37,7 +37,7 @@ export function PublicBottomNav() {
             )}
             aria-current={active ? 'page' : undefined}
           >
-            <Icon name={item.icon} size={20} />
+            <Icon semantic={item.icon} size={20} filled={active} />
             <span>{item.label}</span>
           </Link>
         );

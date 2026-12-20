@@ -531,8 +531,8 @@ export function AdminPortfolio() {
                     <div className="prj-muted">{item.category} {item.isPublished ? null : '· منتشر نشده'}</div>
                     <div className="prj-action-cell">
                       <Button size="sm" variant="outline" disabled={busyId === item.id} onClick={() => void toggle(item)}>{item.isPublished ? 'لغو انتشار' : 'انتشار'}</Button>
-                      <Button size="sm" variant="ghost" onClick={() => void move(item, -1)} aria-label="بالا"><Icon name="chevronDown" size={16} /></Button>
-                      <Button size="sm" variant="ghost" onClick={() => void move(item, 1)} aria-label="پایین"><Icon name="chevronDown" size={16} /></Button>
+                      <Button size="sm" variant="ghost" onClick={() => void move(item, -1)} aria-label="بالا"><Icon semantic="ui.chevronUp" size={16} /></Button>
+                      <Button size="sm" variant="ghost" onClick={() => void move(item, 1)} aria-label="پایین"><Icon semantic="ui.chevronDown" size={16} /></Button>
                       {item.isPublished ? <Button size="sm" variant="ghost" onClick={() => void remove(item)}>حذف از نمایش</Button> : null}
                     </div>
                   </div>

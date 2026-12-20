@@ -1180,6 +1180,13 @@ button.public-side__link:hover {
   color: var(--c-text-muted);
 }
 
+.chat-telegram__note--ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--c-success);
+}
+
 .chat-telegram__confirm {
   display: flex;
   align-items: center;
@@ -1303,7 +1310,8 @@ button.public-side__link:hover {
   .notif-panel,
   .chat-skeleton span,
   .chat-launcher,
-  .chat-launcher__preview {
+  .chat-launcher__preview,
+  .chat-launcher__notice {
     animation: none;
     transition: none;
   }

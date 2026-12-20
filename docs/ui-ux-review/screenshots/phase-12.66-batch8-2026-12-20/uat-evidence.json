@@ -1,0 +1,632 @@
+{
+  "date": "2026-12-20T11:41:17.185Z",
+  "stack": "local isolated (Worker 8787 + static out 3000)",
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+    "language": "en-US",
+    "hardwareConcurrency": 2,
+    "deviceMemory": 4,
+    "dpr": 1,
+    "online": true,
+    "serviceWorkerControlled": true
+  },
+  "scenarios": [
+    {
+      "id": "UAT-B8-01",
+      "status": "PASS",
+      "detail": "route=/admin/ 1440x900 theme=light icons=41 overflowX=false lcp=10640ms cls=0.1259 longTasks=0"
+    },
+    {
+      "id": "UAT-B8-02",
+      "status": "PASS",
+      "detail": "route=/admin/ 1440x900 theme=dark icons=54 overflowX=false lcp=3284ms cls=0.0716 longTasks=1"
+    },
+    {
+      "id": "UAT-B8-03",
+      "status": "PASS",
+      "detail": "route=/admin/ 390x844 mobile theme=light icons=41 overflowX=false lcp=2180ms cls=0.0119 longTasks=4"
+    },
+    {
+      "id": "UAT-B8-04",
+      "status": "PASS",
+      "detail": "route=/admin/projects/ 1440x900 theme=light icons=37 overflowX=false lcp=2800ms cls=0.2898 longTasks=2"
+    },
+    {
+      "id": "UAT-B8-05",
+      "status": "PASS",
+      "detail": "route=/admin/projects/ 390x844 mobile theme=light icons=37 overflowX=false lcp=2492ms cls=0.0119 longTasks=3"
+    },
+    {
+      "id": "UAT-B8-06",
+      "status": "PASS",
+      "detail": "route=/admin/projects/detail/?id=39614228-4fd1-4d1b-b395-58aea4ec1572 1440x900 theme=light icons=35 overflowX=false lcp=2160ms cls=0.056 longTasks=3"
+    },
+    {
+      "id": "UAT-B8-07",
+      "status": "PASS",
+      "detail": "route=/admin/reports/ 1440x900 theme=light icons=35 overflowX=false lcp=1732ms cls=0 longTasks=0"
+    },
+    {
+      "id": "UAT-B8-08",
+      "status": "PASS",
+      "detail": "route=/admin/ledger/ 1440x900 theme=light icons=35 overflowX=false lcp=4096ms cls=0.1036 longTasks=2"
+    },
+    {
+      "id": "UAT-B8-09",
+      "status": "PASS",
+      "detail": "route=/admin/balance-reminders/ 1440x900 theme=light icons=35 overflowX=false lcp=1740ms cls=0.023 longTasks=3"
+    },
+    {
+      "id": "UAT-B8-10",
+      "status": "PASS",
+      "detail": "route=/admin/payments/ 1440x900 theme=light icons=52 overflowX=false lcp=2876ms cls=0.3632 longTasks=3"
+    },
+    {
+      "id": "UAT-B8-11",
+      "status": "PASS",
+      "detail": "route=/panel/ 1440x900 theme=light icons=56 overflowX=false lcp=3036ms cls=0.0189 longTasks=2"
+    },
+    {
+      "id": "UAT-B8-12",
+      "status": "PASS",
+      "detail": "route=/panel/ 1440x900 theme=dark icons=56 overflowX=false lcp=936ms cls=0.0896 longTasks=0"
+    },
+    {
+      "id": "UAT-B8-13",
+      "status": "PASS",
+      "detail": "route=/panel/ 390x844 mobile theme=light icons=56 overflowX=false lcp=1312ms cls=0.0076 longTasks=0"
+    },
+    {
+      "id": "UAT-B8-14",
+      "status": "PASS",
+      "detail": "route=/panel/projects/ 1440x900 theme=light icons=80 overflowX=false lcp=336ms cls=0.0923 longTasks=0"
+    },
+    {
+      "id": "UAT-B8-15",
+      "status": "PASS",
+      "detail": "route=/panel/projects/ 390x844 mobile theme=light icons=80 overflowX=false lcp=200ms cls=0.0088 longTasks=0"
+    },
+    {
+      "id": "UAT-B8-16",
+      "status": "PASS",
+      "detail": "route=/panel/projects/detail/?id=c806d864-484b-45e6-bb92-7c95728c1f01 1440x900 theme=light icons=33 overflowX=false lcp=2828ms cls=0.1408 longTasks=4"
+    },
+    {
+      "id": "UAT-B8-17",
+      "status": "PASS",
+      "detail": "route=/panel/pay/ 1440x900 theme=light icons=32 overflowX=false lcp=512ms cls=0.0398 longTasks=2"
+    },
+    {
+      "id": "UAT-B8-18",
+      "status": "PASS",
+      "detail": "route=/panel/pay/ 390x844 mobile theme=light icons=26 overflowX=false lcp=324ms cls=0.0369 longTasks=3"
+    },
+    {
+      "id": "UAT-B8-19",
+      "status": "PASS",
+      "detail": "route=/panel/wallet/ 1440x900 theme=light icons=27 overflowX=false lcp=372ms cls=0.0208 longTasks=2"
+    },
+    {
+      "id": "UAT-B8-20",
+      "status": "PASS",
+      "detail": "route=/panel/reports/ 1440x900 theme=light icons=20 overflowX=false lcp=1804ms cls=0.2384 longTasks=1"
+    },
+    {
+      "id": "UAT-B8-21",
+      "status": "PASS",
+      "detail": "route=/panel/notifications/ 1440x900 theme=light icons=46 overflowX=false lcp=736ms cls=1.0816 longTasks=4"
+    },
+    {
+      "id": "UAT-B8-22",
+      "status": "PASS",
+      "detail": "route=/panel/messages/ 1440x900 theme=light icons=27 overflowX=false lcp=1204ms cls=0.0114 longTasks=0"
+    },
+    {
+      "id": "UAT-B8-23",
+      "status": "PASS",
+      "detail": "route=/panel/profile/ 1440x900 theme=light icons=27 overflowX=false lcp=316ms cls=0.0119 longTasks=1"
+    },
+    {
+      "id": "UAT-B8-24",
+      "status": "PASS",
+      "detail": "route=/ 1440x900 theme=light icons=102 overflowX=false lcp=4004ms cls=0.0606 longTasks=4"
+    },
+    {
+      "id": "UAT-B8-25",
+      "status": "PASS",
+      "detail": "route=/ 1440x900 theme=dark icons=102 overflowX=false lcp=3152ms cls=0.0646 longTasks=2"
+    },
+    {
+      "id": "UAT-B8-26",
+      "status": "PASS",
+      "detail": "route=/ 390x844 mobile theme=light icons=102 overflowX=false lcp=968ms cls=0.0373 longTasks=6"
+    },
+    {
+      "id": "UAT-B8-27",
+      "status": "PASS",
+      "detail": "route=/login/ 1440x900 theme=light icons=35 overflowX=false lcp=632ms cls=0.0153 longTasks=0"
+    },
+    {
+      "id": "UAT-B8-28",
+      "status": "PASS",
+      "detail": "reduced-motion=true skeleton=no-skeleton statTransition=1e-05s"
+    }
+  ],
+  "fps": [
+    {
+      "id": "UAT-B8-01",
+      "viewport": "1440x900",
+      "focusState": {
+        "visibility": "visible",
+        "focused": true
+      },
+      "runs": [
+        {
+          "fps": 60.4,
+          "frames": 151,
+          "elapsedMs": 2502,
+          "longFrames": 0,
+          "maxScroll": 315,
+          "stalled": false
+        },
+        {
+          "fps": 60.6,
+          "frames": 152,
+          "elapsedMs": 2506,
+          "longFrames": 0,
+          "maxScroll": 315,
+          "stalled": false
+        },
+        {
+          "fps": 60.6,
+          "frames": 152,
+          "elapsedMs": 2507,
+          "longFrames": 0,
+          "maxScroll": 315,
+          "stalled": false
+        }
+      ],
+      "medianFps": 60.6,
+      "medianLongFrames": 0,
+      "stalled": false,
+      "perfMedian": {
+        "TaskDuration": 0.108,
+        "ScriptDuration": 0.01,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 0,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0,
+        "JSHeapUsedSize": 124688
+      }
+    },
+    {
+      "id": "UAT-B8-03",
+      "viewport": "390x844",
+      "focusState": {
+        "visibility": "visible",
+        "focused": true
+      },
+      "runs": [
+        {
+          "fps": 60.5,
+          "frames": 152,
+          "elapsedMs": 2514,
+          "longFrames": 0,
+          "maxScroll": 1806,
+          "stalled": false
+        },
+        {
+          "fps": 60.3,
+          "frames": 151,
+          "elapsedMs": 2504,
+          "longFrames": 0,
+          "maxScroll": 1806,
+          "stalled": false
+        },
+        {
+          "fps": 60.6,
+          "frames": 152,
+          "elapsedMs": 2508,
+          "longFrames": 0,
+          "maxScroll": 1806,
+          "stalled": false
+        }
+      ],
+      "medianFps": 60.5,
+      "medianLongFrames": 0,
+      "stalled": false,
+      "perfMedian": {
+        "TaskDuration": 0.13,
+        "ScriptDuration": 0.027,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 0,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0,
+        "JSHeapUsedSize": 137548
+      }
+    },
+    {
+      "id": "UAT-B8-11",
+      "viewport": "1440x900",
+      "focusState": {
+        "visibility": "visible",
+        "focused": true
+      },
+      "runs": [
+        {
+          "fps": 60.2,
+          "frames": 151,
+          "elapsedMs": 2507,
+          "longFrames": 0,
+          "maxScroll": 2017,
+          "stalled": false
+        },
+        {
+          "fps": 60.7,
+          "frames": 152,
+          "elapsedMs": 2504,
+          "longFrames": 0,
+          "maxScroll": 2017,
+          "stalled": false
+        },
+        {
+          "fps": 60.4,
+          "frames": 152,
+          "elapsedMs": 2516,
+          "longFrames": 0,
+          "maxScroll": 2017,
+          "stalled": false
+        }
+      ],
+      "medianFps": 60.4,
+      "medianLongFrames": 0,
+      "stalled": false,
+      "perfMedian": {
+        "TaskDuration": 0.067,
+        "ScriptDuration": 0.008,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 0,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0,
+        "JSHeapUsedSize": 166808
+      }
+    },
+    {
+      "id": "UAT-B8-13",
+      "viewport": "390x844",
+      "focusState": {
+        "visibility": "visible",
+        "focused": true
+      },
+      "runs": [
+        {
+          "fps": 60.7,
+          "frames": 152,
+          "elapsedMs": 2505,
+          "longFrames": 0,
+          "maxScroll": 4060,
+          "stalled": false
+        },
+        {
+          "fps": 59.4,
+          "frames": 149,
+          "elapsedMs": 2508,
+          "longFrames": 0,
+          "maxScroll": 4060,
+          "stalled": false
+        },
+        {
+          "fps": 60.7,
+          "frames": 152,
+          "elapsedMs": 2505,
+          "longFrames": 0,
+          "maxScroll": 4060,
+          "stalled": false
+        }
+      ],
+      "medianFps": 60.7,
+      "medianLongFrames": 0,
+      "stalled": false,
+      "perfMedian": {
+        "TaskDuration": 0.591,
+        "ScriptDuration": 0.077,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 0,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0,
+        "JSHeapUsedSize": 141712
+      }
+    },
+    {
+      "id": "UAT-B8-24",
+      "viewport": "1440x900",
+      "focusState": {
+        "visibility": "visible",
+        "focused": true
+      },
+      "runs": [
+        {
+          "fps": 24,
+          "frames": 61,
+          "elapsedMs": 2545,
+          "longFrames": 6,
+          "maxScroll": 4621,
+          "stalled": false
+        },
+        {
+          "fps": 27.1,
+          "frames": 69,
+          "elapsedMs": 2545,
+          "longFrames": 3,
+          "maxScroll": 4621,
+          "stalled": false
+        },
+        {
+          "fps": 26.9,
+          "frames": 68,
+          "elapsedMs": 2529,
+          "longFrames": 3,
+          "maxScroll": 4621,
+          "stalled": false
+        }
+      ],
+      "medianFps": 26.9,
+      "medianLongFrames": 3,
+      "stalled": false,
+      "perfMedian": {
+        "TaskDuration": 0.292,
+        "ScriptDuration": 0.037,
+        "LayoutCount": 0,
+        "RecalcStyleCount": 70,
+        "LayoutDuration": 0,
+        "RecalcStyleDuration": 0.015,
+        "JSHeapUsedSize": 76852
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/admin-dashboard-1440-light.png",
+      "id": "UAT-B8-01",
+      "route": "/admin/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/admin-dashboard-1440-dark.png",
+      "id": "UAT-B8-02",
+      "route": "/admin/",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/admin-dashboard-390-light.png",
+      "id": "UAT-B8-03",
+      "route": "/admin/",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "mobile": true
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/admin-orders-1440-light.png",
+      "id": "UAT-B8-04",
+      "route": "/admin/projects/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/admin-orders-390-light.png",
+      "id": "UAT-B8-05",
+      "route": "/admin/projects/",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "mobile": true
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/admin-order-detail-1440-light.png",
+      "id": "UAT-B8-06",
+      "route": "/admin/projects/detail/?id=39614228-4fd1-4d1b-b395-58aea4ec1572",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/admin-reports-1440-light.png",
+      "id": "UAT-B8-07",
+      "route": "/admin/reports/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/admin-ledger-1440-light.png",
+      "id": "UAT-B8-08",
+      "route": "/admin/ledger/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/admin-reminders-1440-light.png",
+      "id": "UAT-B8-09",
+      "route": "/admin/balance-reminders/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/admin-payments-1440-light.png",
+      "id": "UAT-B8-10",
+      "route": "/admin/payments/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/customer-dashboard-1440-light.png",
+      "id": "UAT-B8-11",
+      "route": "/panel/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/customer-dashboard-1440-dark.png",
+      "id": "UAT-B8-12",
+      "route": "/panel/",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/customer-dashboard-390-light.png",
+      "id": "UAT-B8-13",
+      "route": "/panel/",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "mobile": true
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/customer-orders-1440-light.png",
+      "id": "UAT-B8-14",
+      "route": "/panel/projects/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/customer-orders-390-light.png",
+      "id": "UAT-B8-15",
+      "route": "/panel/projects/",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "mobile": true
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/customer-order-detail-1440-light.png",
+      "id": "UAT-B8-16",
+      "route": "/panel/projects/detail/?id=c806d864-484b-45e6-bb92-7c95728c1f01",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/customer-pay-1440-light.png",
+      "id": "UAT-B8-17",
+      "route": "/panel/pay/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/customer-pay-390-light.png",
+      "id": "UAT-B8-18",
+      "route": "/panel/pay/",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "mobile": true
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/customer-wallet-1440-light.png",
+      "id": "UAT-B8-19",
+      "route": "/panel/wallet/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/customer-reports-1440-light.png",
+      "id": "UAT-B8-20",
+      "route": "/panel/reports/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/customer-notifications-1440-light.png",
+      "id": "UAT-B8-21",
+      "route": "/panel/notifications/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/customer-messages-1440-light.png",
+      "id": "UAT-B8-22",
+      "route": "/panel/messages/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/customer-profile-1440-light.png",
+      "id": "UAT-B8-23",
+      "route": "/panel/profile/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/public-home-1440-light.png",
+      "id": "UAT-B8-24",
+      "route": "/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/public-home-1440-dark.png",
+      "id": "UAT-B8-25",
+      "route": "/",
+      "theme": "dark",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/public-home-390-light.png",
+      "id": "UAT-B8-26",
+      "route": "/",
+      "theme": "light",
+      "width": 390,
+      "height": 844,
+      "mobile": true
+    },
+    {
+      "file": "docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/public-login-1440-light.png",
+      "id": "UAT-B8-27",
+      "route": "/login/",
+      "theme": "light",
+      "width": 1440,
+      "height": 900,
+      "mobile": false
+    }
+  ]
+}

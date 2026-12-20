@@ -69,7 +69,7 @@ export interface SiteConfig {
 }
 
 const FALLBACK_ICONS: Record<string, IconName> = {
-  telegram: 'send', bale: 'message', phone: 'card', email: 'receipt', typeiran: 'user',
+  telegram: 'send', bale: 'message', phone: 'phone', email: 'mail', typeiran: 'user',
 };
 
 /** Used only when a previously built snapshot does not contain `contact`. */
@@ -84,8 +84,8 @@ const FALLBACK_CONTACT: SiteContact = {
   channels: [
     { key: 'telegram', label: 'تلگرام', value: '@mehdi_amouz', href: 'https://t.me/mehdi_amouz', icon: 'send', external: true },
     { key: 'bale', label: 'بله', value: '@mehdi_amouz', href: 'https://ble.ir/mehdi_amouz', icon: 'message', external: true },
-    { key: 'phone', label: 'تلفن', value: '۰۹۳۶۴۲۷۲۸۹۹', href: 'tel:+989364272899', icon: 'card' },
-    { key: 'email', label: 'ایمیل', value: 'mhdamouz@gmail.com', href: 'mailto:mhdamouz@gmail.com', icon: 'receipt' },
+    { key: 'phone', label: 'تلفن', value: '۰۹۳۶۴۲۷۲۸۹۹', href: 'tel:+989364272899', icon: 'phone' },
+    { key: 'email', label: 'ایمیل', value: 'mhdamouz@gmail.com', href: 'mailto:mhdamouz@gmail.com', icon: 'mail' },
     {
       // فاز ۱۲٫۶۶-۳: نمایش انسانی «پنل کاربری تایپیران: ورود به پنل»؛
       // آدرس خام فقط در `href` است و در رابط چاپ نمی‌شود.

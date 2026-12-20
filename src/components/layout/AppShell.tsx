@@ -10,6 +10,7 @@ import { Topbar } from './Topbar';
 import { TopbarIdentity } from './TopbarIdentity';
 import { TizpaLauncher } from '@/components/tizpa/TizpaLauncher';
 import type { NavGroup } from '@/lib/navigation';
+import type { IconSemanticKey } from '@/lib/icons';
 
 export interface AppShellProps {
   groups: NavGroup[];
@@ -18,7 +19,7 @@ export interface AppShellProps {
   actions?: ReactNode;
   search?: ReactNode;
   /** آیتم‌های نوار پایین موبایل (پیش‌فرض: آیتم‌های گروه اول) */
-  mobileItems?: Array<{ href: string; label: string; icon: Parameters<typeof Icon>[0]['name'] }>;
+  mobileItems?: Array<{ href: string; label: string; icon: IconSemanticKey }>;
   children: ReactNode;
 }
 
@@ -119,7 +120,7 @@ export function AppShell({
             className="mobile-nav__item"
             aria-current={activeHref === item.href ? 'page' : undefined}
           >
-            <Icon name={item.icon} size={20} />
+            <Icon semantic={item.icon} size={20} filled={activeHref === item.href} />
             <span>{item.label}</span>
           </Link>
         ))}

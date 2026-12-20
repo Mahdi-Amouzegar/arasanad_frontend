@@ -8,6 +8,7 @@ import type {
 } from 'react';
 import { useId } from 'react';
 import { cx } from '@/lib/cx';
+import { Icon } from './Icon';
 
 /* ─────────────────────────── FormField ─────────────────────────── */
 
@@ -17,6 +18,8 @@ export interface FormFieldProps {
   htmlFor?: string;
   required?: boolean;
   hint?: string;
+  /** حالت موفقیت‌آمیز راهنما (مثلاً نام کاربری آزاد) — آیکن تأیید نمایش می‌دهد */
+  valid?: boolean;
   error?: string;
   children: ReactNode;
 }
@@ -25,7 +28,7 @@ export interface FormFieldProps {
  * پوشش استاندارد فیلد: برچسب + راهنما + خطا.
  * ⚠️ طبق design.md §5.2: Placeholder جایگزین Label نیست.
  */
-export function FormField({ label, htmlFor, required, hint, error, children }: FormFieldProps) {
+export function FormField({ label, htmlFor, required, hint, valid = false, error, children }: FormFieldProps) {
   return (
     <div className="field">
       <label className="field__label" htmlFor={htmlFor}>
@@ -37,7 +40,12 @@ export function FormField({ label, htmlFor, required, hint, error, children }: F
         ) : null}
       </label>
       {children}
-      {hint && !error ? <span className="field__hint">{hint}</span> : null}
+      {hint && !error ? (
+        <span className={cx('field__hint', valid && 'field__hint--ok')}>
+          {valid ? <Icon semantic="status.approved" size={14} /> : null}
+          {hint}
+        </span>
+      ) : null}
       {error ? (
         <span className="field__error" role="alert">
           {error}
@@ -105,13 +113,14 @@ export function Select({ invalid = false, className, children, ...rest }: Select
 export function TextField({
   label,
   hint,
+  valid,
   error,
   required,
   ...rest
-}: Omit<InputProps, 'id'> & { label: string; hint?: string; error?: string }) {
+}: Omit<InputProps, 'id'> & { label: string; hint?: string; valid?: boolean; error?: string }) {
   const id = useId();
   return (
-    <FormField label={label} htmlFor={id} required={required} hint={hint} error={error}>
+    <FormField label={label} htmlFor={id} required={required} hint={hint} valid={valid} error={error}>
       <Input id={id} invalid={Boolean(error)} required={required} {...rest} />
     </FormField>
   );

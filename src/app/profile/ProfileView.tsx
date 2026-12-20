@@ -344,7 +344,7 @@ export function ProfileView() {
     usernameState.status === 'checking'
       ? 'در حال بررسی…'
       : usernameState.status === 'free'
-        ? '✓ این نام کاربری آزاد است'
+        ? 'این نام کاربری آزاد است'
         : '۳ تا ۳۲ کاراکتر، فقط حروف لاتین، رقم و زیرخط';
 
   return (
@@ -468,6 +468,7 @@ export function ProfileView() {
             value={username}
             onChange={(event) => setUsername(event.target.value)}
             hint={usernameHint}
+            valid={usernameState.status === 'free'}
             error={usernameError}
             invalid={Boolean(usernameError)}
             className="ltr"

@@ -1,4 +1,4 @@
-import type { IconName } from '../components/ui/Icon';
+import type { IconSemanticKey } from './icons';
 
 /**
  * کاتالوگ وضعیت‌ها.
@@ -23,8 +23,8 @@ export interface StatusMeta {
   label: string;
   /** رنگ نشان */
   tone: Tone;
-  /** آیکون همراه — هر مفهوم آیکون متمایز دارد */
-  icon: IconName;
+  /** آیکون همراه — کلید معنایی مرکزی (ICON_SEMANTICS) */
+  icon: IconSemanticKey;
   /** توضیح کوتاه برای Tooltip یا راهنما */
   description?: string;
   /** آیا سفارش‌دهنده باید کاری انجام دهد؟ (برای برجسته‌سازی) */
@@ -53,89 +53,89 @@ export const PROJECT_STATUS: Record<ProjectStatus, StatusMeta> = {
   draft: {
     label: 'پیش‌نویس',
     tone: 'neutral',
-    icon: 'pencil',
+    icon: 'status.draft',
     description: 'ثبت نشده است و فقط برای شما قابل مشاهده است.',
   },
   pending_review: {
     label: 'در انتظار بررسی',
     tone: 'warning',
-    icon: 'hourglass',
+    icon: 'status.awaitingReview',
     description: 'سفارش ثبت شده و منتظر تعیین نرخ توسط مدیر است.',
   },
   awaiting_deposit: {
     label: 'در انتظار پرداخت بیعانه',
     tone: 'warning',
-    icon: 'wallet',
+    icon: 'status.awaitingPayment',
     description: 'نرخ تأیید شده است؛ برای شروع کار، بیعانه را پرداخت کنید.',
     needsCustomerAction: true,
   },
   in_progress: {
     label: 'در حال انجام',
     tone: 'primary',
-    icon: 'activity',
+    icon: 'status.inProgress',
     description: 'کار روی سند شما آغاز شده است.',
   },
   awaiting_final_quote: {
     label: 'در انتظار تعیین قیمت نهایی',
     tone: 'info',
-    icon: 'receipt',
+    icon: 'finance.invoice',
     description: 'کار انجام شده و منتظر ثبت مبلغ نهایی توسط مدیر است.',
   },
   awaiting_final_payment: {
     label: 'در انتظار پرداخت نهایی',
     tone: 'warning',
-    icon: 'card',
+    icon: 'status.awaitingPayment',
     description: 'مبلغ نهایی ثبت شده است؛ برای دریافت فایل، مانده را پرداخت کنید.',
     needsCustomerAction: true,
   },
   awaiting_settlement: {
     label: 'در انتظار تسویه',
     tone: 'warning',
-    icon: 'wallet',
+    icon: 'status.awaitingSettlement',
     description: 'فایل نهایی ثبت شده است؛ مبلغ سفارش را اعلام و تسویه کنید.',
     needsCustomerAction: true,
   },
   awaiting_settlement_confirmation: {
     label: 'در انتظار تأیید تسویه',
     tone: 'info',
-    icon: 'hourglass',
+    icon: 'status.awaitingSettlementConfirmation',
     description: 'تسویه اعلام شده و منتظر تأیید مدیر است.',
   },
   ready_for_delivery: {
     label: 'آماده تحویل',
     tone: 'info',
-    icon: 'inbox',
+    icon: 'status.readyForDelivery',
     description: 'تسویه انجام شده و فایل در حال آماده‌سازی برای تحویل است.',
   },
   delivered: {
     label: 'تحویل‌شده',
     tone: 'success',
-    icon: 'package',
+    icon: 'status.delivered',
     description: 'فایل نهایی در دسترس شماست.',
   },
   revision_requested: {
     label: 'درخواست اصلاح',
     tone: 'warning',
-    icon: 'penLine',
+    icon: 'status.revisionRequested',
     description: 'شما درخواست اصلاح ثبت کرده‌اید و کار در حال بازبینی است.',
   },
   completed: {
     label: 'تکمیل‌شده',
     tone: 'success',
-    icon: 'checkCircle',
+    icon: 'status.completed',
     description: 'سفارش به پایان رسیده است.',
   },
   cancel_requested: {
     label: 'در انتظار لغو',
     tone: 'warning',
-    icon: 'alert',
+    icon: 'status.cancelRequested',
     description:
       'شما درخواست لغو ثبت کرده‌اید. پس از واریز بیعانه، لغو فقط با تأیید مدیر انجام می‌شود و مبلغ بیعانه به کیف پول شما برگشت داده نمی‌شود.',
   },
   cancelled: {
     label: 'لغوشده',
     tone: 'danger',
-    icon: 'x',
+    icon: 'status.cancelled',
     description: 'این سفارش لغو شده است.',
   },
 };
@@ -148,19 +148,19 @@ export const PAYMENT_STATUS: Record<PaymentStatus, StatusMeta> = {
   pending: {
     label: 'در انتظار تأیید',
     tone: 'warning',
-    icon: 'clock',
+    icon: 'status.pending',
     description: 'رسید ارسال شده و منتظر بررسی مدیر است. این مبلغ هنوز اعتبار نیست.',
   },
   approved: {
     label: 'تأییدشده',
     tone: 'success',
-    icon: 'checkCircle',
+    icon: 'status.approved',
     description: 'پرداخت تأیید شده و به کیف پول اضافه شده است.',
   },
   rejected: {
     label: 'ردشده',
     tone: 'danger',
-    icon: 'xCircle',
+    icon: 'status.rejected',
     description: 'رسید تأیید نشد. دلیل رد در جزئیات نمایش داده می‌شود.',
   },
 };
@@ -179,37 +179,37 @@ export const REFUND_STATUS: Record<RefundStatus, StatusMeta> = {
   pending: {
     label: 'ثبت‌شده — در انتظار بررسی',
     tone: 'warning',
-    icon: 'clock',
+    icon: 'status.pending',
     description: 'مبلغ درخواستی رزرو شده و قابل خرج نیست.',
   },
   approved: {
     label: 'تأییدشده',
     tone: 'info',
-    icon: 'check',
+    icon: 'status.approved',
     description: 'درخواست تأیید شده و در نوبت پرداخت است.',
   },
   processing: {
     label: 'در حال پردازش بانکی',
     tone: 'info',
-    icon: 'bank',
+    icon: 'status.processing',
     description: 'انتقال بانکی در حال انجام است.',
   },
   paid: {
     label: 'پرداخت بانکی انجام شد',
     tone: 'success',
-    icon: 'checkCircle',
+    icon: 'status.paid',
     description: 'مبلغ به حساب بانکی شما واریز شده است.',
   },
   rejected: {
     label: 'ردشده',
     tone: 'danger',
-    icon: 'xCircle',
+    icon: 'status.rejected',
     description: 'درخواست رد شده و مبلغ رزروشده آزاد شده است.',
   },
   cancelled: {
     label: 'لغوشده',
     tone: 'neutral',
-    icon: 'x',
+    icon: 'status.cancelled',
     description: 'درخواست پیش از پرداخت لغو شده و مبلغ آزاد شده است.',
   },
 };
@@ -225,25 +225,25 @@ export const FINANCIAL_STATUS: Record<FinancialStatus, StatusMeta> = {
   unpaid: {
     label: 'پرداخت‌نشده',
     tone: 'neutral',
-    icon: 'coins',
+    icon: 'status.unpaid',
     description: 'هنوز هیچ پرداختی برای این سفارش تأیید نشده است.',
   },
   deposit_paid: {
     label: 'بیعانه پرداخت‌شده',
     tone: 'info',
-    icon: 'wallet',
+    icon: 'status.depositPaid',
     description: 'بیعانه تأیید شده و مانده در پایان کار محاسبه می‌شود.',
   },
   partially_paid: {
     label: 'پرداخت ناقص',
     tone: 'warning',
-    icon: 'pieChart',
+    icon: 'status.partiallyPaid',
     description: 'بخشی از مبلغ پرداخت شده و بخشی باقی مانده است.',
   },
   settled: {
     label: 'تسویه‌شده',
     tone: 'success',
-    icon: 'checkCircle',
+    icon: 'status.settled',
     description: 'تمام مبلغ سفارش پرداخت و تأیید شده است.',
   },
 };
@@ -266,31 +266,31 @@ export const DELIVERY_STATE: Record<DeliveryState, StatusMeta> = {
   on_track: {
     label: 'در زمان مقرر',
     tone: 'info',
-    icon: 'clock',
+    icon: 'status.onTrack',
     description: 'مهلت تحویل بر اساس زمان واریز بیعانه در حال سپری شدن است.',
   },
   due_soon: {
     label: 'نزدیک موعد تحویل',
     tone: 'warning',
-    icon: 'hourglass',
+    icon: 'status.dueSoon',
     description: 'زمان تحویل نزدیک است.',
   },
   overdue: {
     label: 'تأخیر در تحویل',
     tone: 'danger',
-    icon: 'alert',
+    icon: 'status.overdue',
     description: 'مهلت تحویل گذشته و کار هنوز تحویل نشده است.',
   },
   delivered_on_time: {
     label: 'تحویل در موعد',
     tone: 'success',
-    icon: 'checkCircle',
+    icon: 'status.deliveredOnTime',
     description: 'کار پیش از پایان مهلت تحویل شده است.',
   },
   delivered_late: {
     label: 'تحویل با تأخیر',
     tone: 'warning',
-    icon: 'package',
+    icon: 'status.deliveredLate',
     description: 'کار پس از پایان مهلت تحویل شده است.',
   },
 };

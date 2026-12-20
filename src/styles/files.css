@@ -696,6 +696,35 @@
   to { transform: rotate(360deg); }
 }
 
+/* Batch 8 / زیرفاز ۲۲: احترام کامل به کاهش حرکت برای تمام انیمیشن‌های فایل */
+@media (prefers-reduced-motion: reduce) {
+  .fm-spinner,
+  .fm-spinner--pulse,
+  .fm-progress--indeterminate .fm-progress__fill,
+  .fm-confirm-dots::after,
+  .conn-indicator--offline .conn-indicator__dot,
+  .conn-indicator__spinner {
+    animation: none;
+  }
+
+  .fm-spinner,
+  .fm-spinner--pulse,
+  .conn-indicator__spinner {
+    border-top-color: currentColor;
+    opacity: 0.65;
+  }
+
+  .fm-progress--indeterminate .fm-progress__fill {
+    width: 100%;
+    opacity: 0.55;
+    transform: none;
+  }
+
+  .fm-progress__fill {
+    transition: none;
+  }
+}
+
 /* بنر سراسری قطعی شبکه — فقط وقتی آفلاین هستیم رندر می‌شود. */
 .conn-indicator--fixed {
   position: fixed;

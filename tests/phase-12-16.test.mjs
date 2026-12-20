@@ -25,7 +25,7 @@ test('P1216-F1: عنوان دکمه گفتگو در عرض تا ۱۰۲۴ مخف�
   assert.match(css, /\.chat-sidebar-btn > span:not\(\.chat-sidebar-btn__badge\)/);
 });
 
-test('P1216-F2: لغو انتخابگر فایل، پنجرهها را نبسته و به پنجره آپلود برمی‌گردد', () => {
+test('P1216-F2: لغو انتخابگر فایل، پنجره‌ها را نبسته و به پنجره آپلود برمی‌گردد', () => {
   const modal = read('src/components/files/FileManagerModal.tsx');
   assert.match(modal, /pickerOpenRef/);
   assert.match(modal, /onCancel=\{\(event\) => \{[\s\S]*event\.preventDefault\(\)/);

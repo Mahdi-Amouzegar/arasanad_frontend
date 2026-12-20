@@ -3,7 +3,7 @@
 /**
  * فاز ۱۲ — پنلهای واقعی مدیریت: داشبورد، کاربران، تنظیمات، Audit و پیام‌ها.
  *
- * تمام اعداد و فهرستها از بکند خوانده می‌شوند. هیچ مقدار ساختگی و هیچ دکمه‌ی
+ * تمام اعداد و فهرست‌ها از بکند خوانده می‌شوند. هیچ مقدار ساختگی و هیچ دکمه‌ی
  * تغییر مستقیم موجودی کیف پول وجود ندارد (امنیت مالی).
  */
 
@@ -30,9 +30,12 @@ import {
   type AdminUser,
   type AuditEvent,
   type DashboardCard,
+  type OperationsKpis,
   type SiteSettings,
 } from '@/lib/admin/api';
+import { StatCard } from '@/components/ui/StatCard';
 import { createFinanceApi, type ReconciliationView } from '@/lib/finance/api';
+import { dashboardCardVisual } from '@/lib/dashboard/cards';
 import { useDashboardSyncController } from '@/components/system/DashboardSyncController';
 import {
   customerAccessLabel,
@@ -79,6 +82,7 @@ export function AdminDashboard() {
   const api = useAdminApi();
   const financeApi = useMemo(() => createFinanceApi(authedRequest), [authedRequest]);
   const [cards, setCards] = useState<DashboardCard[]>([]);
+  const [operations, setOperations] = useState<OperationsKpis | null>(null);
   const [overview, setOverview] = useState<{
     users: number;
     revenue: number;
@@ -118,16 +122,18 @@ export function AdminDashboard() {
     const requestId = ++requestSeqRef.current;
     const versionWhenRequested = versionAtRequest();
     setLoading(true);
-    // سه منبع مستقل موازی: شمارشها، مالی و تعداد کاربران (فاز ۱۲٫۱-و).
+    // چهار منبع مستقل موازی: شمارش‌ها، مالی، تعداد کاربران و KPIهای عملیاتی غیرمالی.
     void Promise.all([
       api.dashboard(),
       financeApi.reconciliation().catch(() => null),
       api.users().catch(() => null),
+      api.operationsKpis().catch(() => null),
     ])
-      .then(([dashboard, reconciliation, users]) => {
+      .then(([dashboard, reconciliation, users, ops]) => {
         if (!alive || requestId !== requestSeqRef.current) return;
         if (isStaleResponse(versionWhenRequested)) return;
         setCards(dashboard.cards);
+        setOperations(ops);
         const totals: ReconciliationView['totals'] | undefined = reconciliation?.totals;
         setOverview({
           users: users?.page?.total ?? 0,
@@ -156,6 +162,7 @@ export function AdminDashboard() {
       <Card>
         <CardHeader
           title="نمای کلی سامانه"
+          icon={<Icon semantic="navigation.dashboard" size={18} />}
           actions={
             <Button variant="ghost" size="sm" onClick={reload} aria-label="بازخوانی">
               <Icon name="refresh" size={16} />
@@ -171,26 +178,35 @@ export function AdminDashboard() {
             </div>
           ) : (
             <div className="adm-stats-grid">
-              {primary.map((card) => (
-                <Link href={card.href} className="adm-stat-link" key={card.id}>
-                  <span className="stat">
-                    <span className="stat__label">{card.label}</span>
-                    <span className="stat__value">
-                      {card.value === 0 ? '—' : card.value.toLocaleString('fa-IR')}
+              {primary.map((card) => {
+                const visual = dashboardCardVisual(card.id);
+                return (
+                  <Link href={card.href} className="adm-stat-link" key={card.id}>
+                    <span className={`stat stat--icon stat--${visual.tone}`}>
+                      <span className="stat__icon" aria-hidden="true">
+                        <Icon semantic={visual.icon} size={20} filled />
+                      </span>
+                      <span className="stat__label">{card.label}</span>
+                      <span className="stat__value">
+                        {card.value === 0 ? '—' : card.value.toLocaleString('fa-IR')}
+                      </span>
+                      <span className="stat__hint">
+                        {card.value === 0 ? 'موردی نیست' : 'مشاهده فهرست'}
+                      </span>
                     </span>
-                    <span className="stat__hint">
-                      {card.value === 0 ? 'موردی نیست' : 'مشاهده فهرست'}
-                    </span>
-                  </span>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           )}
         </CardBody>
       </Card>
 
       <Card>
-        <CardHeader title="آمار مالی و کاربران" />
+        <CardHeader
+          title="آمار مالی و کاربران"
+          icon={<Icon semantic="finance.revenue" size={18} />}
+        />
         <CardBody>
           {loading || !overview ? (
             <div className="fin-stats">
@@ -228,28 +244,102 @@ export function AdminDashboard() {
       </Card>
 
       <Card>
-        <CardHeader title="صف‌های کاری" />
+        <CardHeader
+          title="شاخص‌های عملیاتی (غیرمالی)"
+          icon={<Icon semantic="reports.analytics" size={18} />}
+        />
+        <CardBody>
+          {loading ? (
+            <div className="adm-stats-grid">
+              {[0, 1, 2, 3, 4].map((n) => (
+                <Skeleton key={n} height={86} />
+              ))}
+            </div>
+          ) : !operations ? (
+            <EmptyState
+              icon={<Icon semantic="ui.info" size={26} />}
+              title="شاخص‌های عملیاتی در دسترس نیست"
+              description="اتصال به سرور برقرار نشد؛ با بازخوانی دوباره تلاش کنید."
+              action={
+                <Button variant="outline" size="sm" onClick={reload}>
+                  تلاش دوباره
+                </Button>
+              }
+            />
+          ) : (
+            <div className="adm-stats-grid">
+              <StatCard
+                label="مشتریان فعال"
+                value={operations.activeCustomers.toLocaleString('fa-IR')}
+                hint="دارای سفارش غیرلغوشده"
+                icon={<Icon semantic="users.customer" size={20} filled />}
+                tone="primary"
+              />
+              <StatCard
+                label="در انتظار بررسی"
+                value={operations.awaitingReviewOrders.toLocaleString('fa-IR')}
+                hint="سفارش‌های تازه"
+                icon={<Icon semantic="status.awaitingReview" size={20} filled />}
+                tone="warning"
+              />
+              <StatCard
+                label="اعلان‌های ۳۰ روز اخیر"
+                value={operations.notifications30d.toLocaleString('fa-IR')}
+                hint="اعلان درون‌سامانه‌ای"
+                icon={<Icon semantic="notifications.alert" size={20} filled />}
+                tone="info"
+              />
+              <StatCard
+                label="یادآوری‌های ۲۴ ساعت اخیر"
+                value={operations.reminders24h.sent.toLocaleString('fa-IR')}
+                hint={`ناموفق: ${operations.reminders24h.failed.toLocaleString('fa-IR')} · در صف: ${operations.reminders24h.queued.toLocaleString('fa-IR')}`}
+                icon={<Icon semantic="finance.reminder" size={20} filled />}
+                tone={operations.reminders24h.failed > 0 ? 'warning' : 'success'}
+              />
+              <StatCard
+                label="فایل‌های ثبت‌شده ۳۰ روز اخیر"
+                value={operations.files30d.toLocaleString('fa-IR')}
+                hint="فایل بارگذاری‌شده"
+                icon={<Icon semantic="files.document" size={20} filled />}
+                tone="primary"
+              />
+            </div>
+          )}
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader
+          title="صف‌های کاری"
+          icon={<Icon semantic="navigation.operations" size={18} />}
+        />
         <CardBody>
           <div className="adm-stats-grid">
-            {cards.slice(4).map((card) => (
-              <Link href={card.href} className="adm-stat-link" key={card.id}>
-                <span className="stat">
-                  <span className="stat__label">{card.label}</span>
-                  <span className="stat__value">
-                    {card.value === 0 ? '—' : card.value.toLocaleString('fa-IR')}
+            {cards.slice(4).map((card) => {
+              const visual = dashboardCardVisual(card.id);
+              return (
+                <Link href={card.href} className="adm-stat-link" key={card.id}>
+                  <span className={`stat stat--${visual.tone}`}>
+                    <span className="stat__icon" aria-hidden="true">
+                      <Icon semantic={visual.icon} size={20} filled />
+                    </span>
+                    <span className="stat__label">{card.label}</span>
+                    <span className="stat__value">
+                      {card.value === 0 ? '—' : card.value.toLocaleString('fa-IR')}
+                    </span>
+                    <span className="stat__hint">
+                      {card.value === 0 ? 'موردی نیست' : 'مشاهده فهرست'}
+                    </span>
                   </span>
-                  <span className="stat__hint">
-                    {card.value === 0 ? 'موردی نیست' : 'مشاهده فهرست'}
-                  </span>
-                </span>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         </CardBody>
       </Card>
 
       <Card>
-        <CardHeader title="میانبر‌ها" />
+        <CardHeader title="میانبر‌ها" icon={<Icon semantic="ui.sparkles" size={18} />} />
         <CardBody>
           <div className="adm-shortcuts">
             <Link href="/admin/orders/" className="btn btn--secondary btn--sm">

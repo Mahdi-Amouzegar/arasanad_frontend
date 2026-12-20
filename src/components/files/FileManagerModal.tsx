@@ -112,7 +112,7 @@ export function FileManagerModal({
 }: FileManagerModalProps) {
   const { token, authedRequest, user } = useAuth();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  /** بند ۷: هنگام باز بودن انتخابگر بومی، لغوdialog نباید پنجرهها را ببندد. */
+  /** بند ۷: هنگام باز بودن انتخابگر بومی، لغوdialog نباید پنجره‌ها را ببندد. */
   const pickerOpenRef = useRef(false);
   const [activeTab, setActiveTab] = useState<FileManagerTab>(
     config.defaultTab ?? 'upload',
@@ -756,7 +756,7 @@ function UploadTab({
   maxSize,
   allowedExtensions,
 }: UploadTabProps) {
-  // فاز ۱۲٫۳-ح: میلهٔ کلی از مجموع بایت‌های ارسالشدهٔ تمام فایل‌ها پر می‌شود.
+  // فاز ۱۲٫۳-ح: میلهٔ کلی از مجموع بایت‌های ارسال‌شدهٔ تمام فایل‌ها پر می‌شود.
   const totalBytes = pendingFiles.reduce((sum, p) => sum + (p.total ?? p.file.size), 0);
   const loadedBytes = pendingFiles.reduce(
     (sum, p) => sum + Math.min(p.loaded ?? 0, p.total ?? p.file.size),

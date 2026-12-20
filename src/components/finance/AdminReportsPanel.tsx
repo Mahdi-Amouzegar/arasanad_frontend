@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
+import type { IconSemanticKey } from '@/lib/icons';
 import { JalaliDate } from '@/components/ui/JalaliDate';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -66,13 +67,13 @@ const LEDGER_KIND_LABEL: Record<string, string> = {
  * فاز ۱۲٫۵۴: هر رخداد مالی آیکن مستقل دارد تا ستون باریک جدول با متن
  * طولانی پر نشود. شکل آیکن خودش معنا دارد و رنگ تنها حامل معنا نیست.
  */
-const LEDGER_KIND_ICON: Record<string, { icon: 'check' | 'hourglass' | 'x' | 'wallet' | 'refresh' | 'coins' | 'receipt'; tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral' }> = {
-  declared: { icon: 'hourglass', tone: 'warning' },
-  approved: { icon: 'check', tone: 'success' },
-  rejected: { icon: 'x', tone: 'danger' },
-  wallet_payment: { icon: 'wallet', tone: 'info' },
-  wallet_return: { icon: 'refresh', tone: 'info' },
-  settlement: { icon: 'coins', tone: 'success' },
+const LEDGER_KIND_ICON: Record<string, { icon: IconSemanticKey; tone: 'success' | 'warning' | 'danger' | 'info' | 'neutral' }> = {
+  declared: { icon: 'status.queued', tone: 'warning' },
+  approved: { icon: 'status.approved', tone: 'success' },
+  rejected: { icon: 'status.rejected', tone: 'danger' },
+  wallet_payment: { icon: 'finance.wallet', tone: 'info' },
+  wallet_return: { icon: 'actions.refresh', tone: 'info' },
+  settlement: { icon: 'finance.settlement', tone: 'success' },
 };
 
 const QUALITY_TONE: Record<string, 'success' | 'warning' | 'danger'> = {
@@ -801,7 +802,7 @@ export function AdminReportsPanel() {
                                 return (
                                   <Tooltip label={label}>
                                     <span className={`rpt-kind rpt-kind--${meta.tone}`} aria-label={label}>
-                                      <Icon name={meta.icon} size={16} />
+                                      <Icon semantic={meta.icon} size={16} />
                                     </span>
                                   </Tooltip>
                                 );

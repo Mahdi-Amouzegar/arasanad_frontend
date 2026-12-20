@@ -50,7 +50,7 @@ export const ADMIN_PAGES: Record<string, PanelPageInfo> = {
   '/admin/balance-reminders': { title: 'یادآوری مانده حساب', phase: 12.66, note: 'پیش‌نمایش و ارسال یادآوری مانده بدهی با کانال درون‌برنامه‌ای و Telegram' },
   '/admin/files': { title: 'فایل‌های موجود', phase: 12.13, note: 'تمام فایل‌های کاربران' },
   '/admin/users': { title: 'کاربران', phase: 12, note: 'فهرست کاربران و نقشها' },
-  '/admin/chat': { title: 'مدیریت پیام‌ها', phase: 12.38, note: 'بررسی گفتگو‌ها، پنهانسازی پیام و محدودیت چت کاربران' },
+  '/admin/chat': { title: 'مدیریت پیام‌ها', phase: 12.38, note: 'بررسی گفتگو‌ها، پنهان‌سازی پیام و محدودیت چت کاربران' },
   '/admin/messages': { title: 'پیام‌ها', phase: 12, note: 'گفتگو‌های اخیر با سفارش‌دهندگان' },
   '/admin/audit': { title: 'سوابق حسابرسی', phase: 12, note: 'رویدادهای مدیریتی با فیلتر و قبل/بعد' },
   '/admin/pricing': { title: 'قیمت‌گذاری', phase: 12.34, note: 'نرخ‌های نوع و زبان، زمان‌بندی و تاریخچه نسخه‌ها' },

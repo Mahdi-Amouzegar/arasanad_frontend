@@ -146,6 +146,14 @@
   border-bottom: 0;
 }
 
+.prj-table tbody tr {
+  transition: background var(--t-fast);
+}
+
+.prj-table tbody tr:hover {
+  background: var(--c-primary-subtle);
+}
+
 .prj-code {
   display: inline-block;
   font-family: var(--font-mono);

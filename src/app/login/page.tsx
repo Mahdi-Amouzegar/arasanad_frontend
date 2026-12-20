@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { PublicLayout } from '@/components/public/PublicLayout';
 import { SectionHeading } from '@/components/public/SectionHeading';
 import { Icon } from '@/components/ui/Icon';
+import type { IconSemanticKey } from '@/lib/icons';
 import { LoginFlow } from './LoginFlow';
 
 export const metadata: Metadata = {
@@ -11,17 +12,17 @@ export const metadata: Metadata = {
 };
 
 /** راهنمای روش‌های ورود در یک بخش کشویی — عملکرد ورود در بالای صفحه بماند (بازخورد UAT فاز ۱۳). */
-const LOGIN_GUIDE = [
+const LOGIN_GUIDE: Array<{ icon: IconSemanticKey; text: string }> = [
   {
-    icon: 'send',
+    icon: 'notifications.telegram',
     text: 'روش اصلی: ربات تلگرام. دسترسی کامل به ساخت کد، ویرایش پروفایل و مدیریت دستگاه‌ها.',
   },
   {
-    icon: 'key',
+    icon: 'security.key',
     text: 'دستگاه بدون تلگرام: کد یک‌بارمصرف یا اسکن QR ساخته‌شده در پروفایل دستگاه اصلی.',
   },
   {
-    icon: 'shield',
+    icon: 'security.shield',
     text: 'نشست حاصل از کد «مهمان» است و نمی‌تواند کد تاز‌های بسازد یا دستگاهی را حذف کند.',
   },
 ];
@@ -46,7 +47,7 @@ export default function LoginPage() {
                 {LOGIN_GUIDE.map((item) => (
                   <li className="benefit" key={item.text}>
                     <span className="benefit__icon" aria-hidden="true">
-                      <Icon name={item.icon as 'send' | 'key' | 'shield'} size={16} />
+                      <Icon semantic={item.icon} size={16} />
                     </span>
                     <p className="benefit__desc">{item.text}</p>
                   </li>

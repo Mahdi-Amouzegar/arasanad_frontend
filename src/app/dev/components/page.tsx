@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { Icon } from '@/components/ui/Icon';
 import { StatCard } from '@/components/ui/StatCard';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -427,7 +428,7 @@ export default function ComponentsPreviewPage() {
             <EmptyState
               title="هنوز پروژه‌ای ثبت نکرده‌اید"
               description="برای شروع، اولین سفارش خود را ثبت کنید."
-              icon={<span style={{ fontSize: 22 }}>＋</span>}
+              icon={<Icon semantic="actions.add" size={24} />}
               action={<Button size="sm">ثبت سفارش جدید</Button>}
             />
           </Card>

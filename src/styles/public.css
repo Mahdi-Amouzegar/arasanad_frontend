@@ -152,6 +152,7 @@
 }
 
 .public-side__link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
@@ -166,6 +167,11 @@
     color var(--t-fast);
 }
 
+.public-side__link:focus-visible {
+  outline: none;
+  box-shadow: var(--sh-focus);
+}
+
 .public-side__link:hover {
   background: var(--c-surface-sunken);
   color: var(--c-text);
@@ -175,6 +181,17 @@
   background: var(--c-primary-light);
   color: var(--c-primary);
   font-weight: var(--fw-semibold);
+}
+
+.public-side__link[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: var(--r-full);
+  background: var(--c-primary);
 }
 
 .public-side__account {
@@ -2398,6 +2415,7 @@
   }
 
   .public-bottom-nav__item {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -2413,6 +2431,16 @@
   .public-bottom-nav__item--active {
     color: var(--c-primary);
     font-weight: var(--fw-semibold);
+  }
+
+  .public-bottom-nav__item--active::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    width: 22px;
+    height: 3px;
+    border-radius: var(--r-full);
+    background: var(--c-primary);
   }
 
   .public-bottom-nav__item--primary {
@@ -3364,9 +3392,11 @@ html.reveal-armed [data-reveal='text'] {
   padding: clamp(1rem, 2.3vw, 1.6rem);
   border: 1px solid rgba(191, 210, 235, 0.7);
   border-radius: 26px;
-  background: rgba(255, 255, 255, 0.94);
+  /* Batch 8 / زیرفاز ۲۲: پنل تقریباً مات است و `backdrop-filter: blur(8px)`
+     هیچ سود بصری محسوسی نداشت، ولی در هر اسکرول Paint/Composite اضافی
+     ایجاد می​کرد. پس​زمینهٔ مات همان ظاهر را بدون فیلتر حفظ می​کند. */
+  background: #f9fbff;
   box-shadow: 0 18px 50px rgba(30, 64, 120, 0.1);
-  backdrop-filter: blur(8px);
 }
 
 .pc-group {
@@ -3850,8 +3880,7 @@ html.reveal-armed [data-reveal='text'] {
   padding: 0.62rem 0.75rem;
   border: 1px solid rgba(198, 223, 255, 0.16);
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(4px);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .pc-summary__rows dt {
@@ -4286,12 +4315,21 @@ html.reveal-armed [data-reveal='text'] {
   inset: -18px -24px;
   z-index: 0;
   border-radius: 24px;
-  background: radial-gradient(closest-side, rgba(59, 130, 246, 0.28), transparent 72%);
-  filter: blur(18px);
+  /* Batch 8 / زیرفاز ۲۲: `filter: blur(18px)` روی این عنصر بزرگ در هر فریم
+     هزینهٔ Paint/Composite سنگین می‌ساخت و FPS صفحهٔ اصلی را تا ~۴۹ کاهش
+     می‌داد. گرادیان شعاعی چندلایه همان هالهٔ نرم را بدون فیلتر می‌دهد. */
+  background: radial-gradient(
+    closest-side,
+    rgba(59, 130, 246, 0.34) 0%,
+    rgba(59, 130, 246, 0.16) 42%,
+    rgba(59, 130, 246, 0.05) 62%,
+    transparent 76%
+  );
   content: '';
   opacity: 0.55;
   pointer-events: none;
   transform: translateZ(0);
+  will-change: opacity, transform;
   animation: pc-glow-breathe 3.2s ease-in-out infinite alternate;
 }
 

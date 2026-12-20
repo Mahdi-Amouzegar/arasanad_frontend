@@ -67,7 +67,10 @@ export function TelegramConnectCard() {
           </button>
         ) : (
           <>
-            <span className="chat-telegram__note">وضعیت اتصال: متصل ✓ — اجازهٔ دریافت اعلان در «اعلان تلگرام» تنظیم می‌شود.</span>
+            <span className="chat-telegram__note chat-telegram__note--ok">
+              <Icon semantic="status.approved" size={14} />
+              وضعیت اتصال: متصل — اجازهٔ دریافت اعلان در «اعلان تلگرام» تنظیم می‌شود.
+            </span>
             {confirmDisconnect ? (
               <span className="chat-telegram__confirm">
                 <span>اتصال حساب به ربات قطع شود؟ برای اتصال مجدد باید لینک تازه‌ای بسازید.</span>

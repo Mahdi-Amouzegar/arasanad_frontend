@@ -39,12 +39,12 @@ export const CHANNELS: Channel[] = [
     icon: 'message',
     external: true,
   },
-  { label: 'تلفن', value: '۰۹۳۶۴۲۷۲۸۹۹', href: 'tel:+989364272899', icon: 'card' },
+  { label: 'تلفن', value: '۰۹۳۶۴۲۷۲۸۹۹', href: 'tel:+989364272899', icon: 'phone' },
   {
     label: 'ایمیل',
     value: 'mhdamouz@gmail.com',
     href: 'mailto:mhdamouz@gmail.com',
-    icon: 'receipt',
+    icon: 'mail',
   },
   {
     label: 'پنل کاربری تایپیران',

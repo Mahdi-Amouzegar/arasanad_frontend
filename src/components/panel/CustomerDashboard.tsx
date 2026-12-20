@@ -3,7 +3,7 @@
 /**
  * فاز ۱۲٫۵ (زیرفاز ب) — داشبورد واقعی سفارش‌دهنده.
  *
- * ⚠️ تمام اعداد و فهرستها از `/api/v1/panel/dashboard` خوانده می‌شوند
+ * ⚠️ تمام اعداد و فهرست‌ها از `/api/v1/panel/dashboard` خوانده می‌شوند
  *    (همان جداول D1 که فهرست سفارش‌ها و کیف پول از آنها می‌خوانند).
  * ⚠️ «اقدام موردنیاز» در بالاترین نقطه قرار دارد تا سفارش‌دهنده نخستین کاری
  *    که باید انجام دهد را ببیند (design.md §8.1).
@@ -26,6 +26,7 @@ import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ProjectStatusBadge } from '@/components/ui/StatusBadge';
 import { PROJECT_STATUS, type ProjectStatus } from '@/lib/status';
+import { dashboardCardVisual } from '@/lib/dashboard/cards';
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : 'داشبورد دریافت نشد';
@@ -115,27 +116,34 @@ export function CustomerDashboard() {
       ) : null}
       {/* ۱. چهار کارت خلاصه */}
       <div className="adm-stats-grid">
-        {view.cards.map((card) => (
-          <Link href={card.href} className="adm-stat-link" key={card.id}>
-            <span className="stat">
-              <span className="stat__label">{card.label}</span>
-              <span className="stat__value">{card.value.toLocaleString('fa-IR')}</span>
-              <span className="stat__hint">{card.value === 0 ? 'موردی نیست' : 'مشاهده فهرست'}</span>
-            </span>
-          </Link>
-        ))}
+        {view.cards.map((card) => {
+          const visual = dashboardCardVisual(card.id);
+          return (
+            <Link href={card.href} className="adm-stat-link" key={card.id}>
+              <span className={`stat stat--icon stat--${visual.tone}`}>
+                <span className="stat__icon" aria-hidden="true">
+                  <Icon semantic={visual.icon} size={20} filled />
+                </span>
+                <span className="stat__label">{card.label}</span>
+                <span className="stat__value">{card.value.toLocaleString('fa-IR')}</span>
+                <span className="stat__hint">{card.value === 0 ? 'موردی نیست' : 'مشاهده فهرست'}</span>
+              </span>
+            </Link>
+          );
+        })}
       </div>
 
       {/* ۲. اقدام موردنیاز — بالاترین بخش محتوا */}
       <Card>
         <CardHeader
           title="اقدام موردنیاز شما"
-          actions={<Button variant="ghost" size="sm" onClick={reload} aria-label="بازخوانی"><Icon name="refresh" size={16} /></Button>}
+          icon={<Icon semantic="status.awaitingReview" size={18} />}
+          actions={<Button variant="ghost" size="sm" onClick={reload} aria-label="بازخوانی"><Icon semantic="actions.refresh" size={16} /></Button>}
         />
         <CardBody>
           {view.actions.length === 0 ? (
             <EmptyState
-              icon={<Icon name="checkCircle" size={26} />}
+              icon={<Icon semantic="status.approved" size={26} />}
               title="کاری در انتظار شما نیست"
               description="زمانی که نرخی تأیید شود یا فایلی آماده گردد، اقدام لازم در اینجا نمایش داده می‌شود."
               action={<Link href="/panel/projects/new/" className="btn btn--primary btn--sm">ثبت سفارش تازه</Link>}
@@ -166,12 +174,13 @@ export function CustomerDashboard() {
       <Card>
         <CardHeader
           title="سفارش‌های اخیر"
+          icon={<Icon semantic="navigation.orders" size={18} />}
           actions={<Link href="/panel/projects/" className="btn btn--ghost btn--sm">همه سفارش‌ها</Link>}
         />
         <CardBody>
           {view.recentProjects.length === 0 ? (
             <EmptyState
-              icon={<Icon name="package" size={26} />}
+              icon={<Icon semantic="files.delivery" size={26} />}
               title="هنوز سفارشی ثبت نکرده‌اید"
               description="نخستین سفارش خود را ثبت کنید تا وضعیت آن اینجا نمایش داده شود."
               action={<Link href="/panel/projects/new/" className="btn btn--primary btn--sm">ثبت سفارش</Link>}
@@ -226,6 +235,7 @@ export function CustomerDashboard() {
       <Card>
         <CardHeader
           title="خلاصه مالی"
+          icon={<Icon semantic="finance.wallet" size={18} />}
           actions={<Link href="/panel/wallet/" className="btn btn--ghost btn--sm">کیف پول</Link>}
         />
         <CardBody>
@@ -252,6 +262,7 @@ export function CustomerDashboard() {
       <Card>
         <CardHeader
           title="آخرین پیام‌ها"
+          icon={<Icon semantic="messages.chat" size={18} />}
           actions={<Link href="/panel/messages/" className="btn btn--ghost btn--sm">همه پیام‌ها</Link>}
         />
         <CardBody>
@@ -265,7 +276,7 @@ export function CustomerDashboard() {
                   className="panel-conversation"
                   key={conversation.id}
                 >
-                  <Icon name="message" size={18} />
+                  <Icon semantic="messages.chat" size={18} />
                   <span>{conversation.projectName}</span>
                   <RelativeTime value={conversation.updatedAt} />
                 </Link>

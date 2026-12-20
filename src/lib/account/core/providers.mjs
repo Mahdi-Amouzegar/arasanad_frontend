@@ -94,7 +94,7 @@ export const BUILTIN_AUTH_PROVIDERS = Object.freeze([
     authMethod: 'otp',
     trusted: false,
     priority: 40,
-    icon: 'qrCode',
+    icon: 'qrcode',
   }),
 ]);
 
@@ -112,7 +112,7 @@ export const GOOGLE_PROVIDER_TEMPLATE = Object.freeze(
     trusted: true,
     enabled: false,
     priority: 50,
-    icon: 'globe',
+    icon: 'world',
   }),
 );
 

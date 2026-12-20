@@ -68,7 +68,7 @@ test('P1237-F05: admin drawer reaches notifications and channel settings', () =>
   const panel = read('src/app/panel/[[...slug]]/page.tsx');
   const notifications = read('src/components/chat/PanelNotifications.tsx');
   const zwnj = String.fromCharCode(8204);
-  assert.ok(nav.includes(`href: '/panel/notifications', label: 'اعلان${zwnj}ها', icon: 'bell'`));
+  assert.ok(nav.includes(`href: '/panel/notifications', label: 'اعلان${zwnj}ها', icon: 'navigation.notifications'`));
   assert.ok(pages.includes(`'/panel/notifications': { title: 'اعلان${zwnj}ها', phase: 12.37`));
   assert.match(panel, /<PanelNotifications \/>/);
   assert.match(notifications, /<NotificationSettingsPanel \/>/);

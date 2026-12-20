@@ -1,10 +1,11 @@
-import type { IconName } from '@/components/ui/Icon';
+import type { IconSemanticKey } from '@/lib/icons';
 import { DANGER_ZONE_ENABLED } from './config';
 
 export interface NavItem {
   href: string;
   label: string;
-  icon: IconName;
+  /** کلید معنایی مرکزی آیکن — نه نام خام کتابخانه */
+  icon: IconSemanticKey;
   /** شمارنده‌ی اختیاری (اعلان‌های خوانده‌نشده و…) */
   badge?: number;
 }
@@ -19,27 +20,27 @@ export interface NavGroup {
 export const CUSTOMER_NAV: NavGroup[] = [
   {
     items: [
-      { href: '/panel', label: 'داشبورد', icon: 'activity' },
-      { href: '/panel/projects', label: 'سفارشات من', icon: 'file' },
-      { href: '/panel/projects/new', label: 'ثبت سفارش جدید', icon: 'plus' },
-      { href: '/panel/projects/operations', label: 'سفارش‌گردانی', icon: 'activity' },
-      { href: '/panel/projects/delivery', label: 'تحویل و اصلاح', icon: 'package' },
-      { href: '/panel/files', label: 'فایل‌های من', icon: 'fileText' },
+      { href: '/panel', label: 'داشبورد', icon: 'navigation.dashboard' },
+      { href: '/panel/projects', label: 'سفارشات من', icon: 'navigation.orders' },
+      { href: '/panel/projects/new', label: 'ثبت سفارش جدید', icon: 'navigation.newOrder' },
+      { href: '/panel/projects/operations', label: 'سفارش‌گردانی', icon: 'navigation.operations' },
+      { href: '/panel/projects/delivery', label: 'تحویل و اصلاح', icon: 'navigation.delivery' },
+      { href: '/panel/files', label: 'فایل‌های من', icon: 'navigation.files' },
     ],
   },
   {
     label: 'ارتباط و مالی',
     items: [
-      { href: '/panel/messages', label: 'پیام‌ها', icon: 'message' },
-      { href: '/panel/wallet', label: 'کیف پول', icon: 'wallet' },
-      { href: '/panel/reports', label: 'گزارش مالی من', icon: 'receipt' },
-      { href: '/panel/pay', label: 'پرداخت / شارژ', icon: 'card' },
-      { href: '/panel/notifications', label: 'اعلان‌ها', icon: 'inbox' },
+      { href: '/panel/messages', label: 'پیام‌ها', icon: 'navigation.messages' },
+      { href: '/panel/wallet', label: 'کیف پول', icon: 'navigation.wallet' },
+      { href: '/panel/reports', label: 'گزارش مالی من', icon: 'navigation.reports' },
+      { href: '/panel/pay', label: 'پرداخت / شارژ', icon: 'navigation.payments' },
+      { href: '/panel/notifications', label: 'اعلان‌ها', icon: 'navigation.notifications' },
     ],
   },
   {
     label: 'حساب',
-    items: [{ href: '/panel/profile', label: 'پروفایل من', icon: 'user' }],
+    items: [{ href: '/panel/profile', label: 'پروفایل من', icon: 'navigation.profile' }],
   },
 ];
 
@@ -47,39 +48,39 @@ export const CUSTOMER_NAV: NavGroup[] = [
 export const ADMIN_NAV: NavGroup[] = [
   {
     items: [
-      { href: '/admin', label: 'داشبورد', icon: 'activity' },
-      { href: '/admin/projects', label: 'سفارشات سامانه', icon: 'file' },
-      { href: '/admin/payments', label: 'بررسی پرداخت‌ها', icon: 'card' },
-      { href: '/admin/messages', label: 'پیام‌ها', icon: 'message' },
-      { href: '/admin/chat', label: 'مدیریت پیام‌ها', icon: 'message' },
+      { href: '/admin', label: 'داشبورد', icon: 'navigation.dashboard' },
+      { href: '/admin/projects', label: 'سفارشات سامانه', icon: 'navigation.orders' },
+      { href: '/admin/payments', label: 'بررسی پرداخت‌ها', icon: 'navigation.payments' },
+      { href: '/admin/messages', label: 'پیام‌ها', icon: 'navigation.messages' },
+      { href: '/admin/chat', label: 'مدیریت پیام‌ها', icon: 'navigation.chatAdmin' },
     ],
   },
   {
     label: 'مالی',
     items: [
-      { href: '/admin/payment-references', label: 'شناسه‌های پرداخت آراسند', icon: 'receipt' },
-      { href: '/admin/wallets', label: 'کیف پول‌ها', icon: 'wallet' },
-      { href: '/admin/refunds', label: 'برگشت وجه', icon: 'bank' },
-      { href: '/admin/reconciliation', label: 'گزارش مغایرت', icon: 'receipt' },
-      { href: '/admin/reports', label: 'گزارش‌های مالی', icon: 'receipt' },
-      { href: '/admin/ledger', label: 'دفتر حساب و گزارش‌ها', icon: 'receipt' },
-      { href: '/admin/balance-reminders', label: 'یادآوری مانده حساب', icon: 'bell' },
+      { href: '/admin/payment-references', label: 'شناسه‌های پرداخت آراسند', icon: 'finance.invoice' },
+      { href: '/admin/wallets', label: 'کیف پول‌ها', icon: 'navigation.wallet' },
+      { href: '/admin/refunds', label: 'برگشت وجه', icon: 'navigation.refunds' },
+      { href: '/admin/reconciliation', label: 'گزارش مغایرت', icon: 'navigation.reconciliation' },
+      { href: '/admin/reports', label: 'گزارش‌های مالی', icon: 'navigation.reports' },
+      { href: '/admin/ledger', label: 'دفتر حساب و گزارش‌ها', icon: 'navigation.ledger' },
+      { href: '/admin/balance-reminders', label: 'یادآوری مانده حساب', icon: 'navigation.reminders' },
     ],
   },
   {
     label: 'مدیریت',
     items: [
-      { href: '/admin/users', label: 'کاربران', icon: 'user' },
-      { href: '/admin/files', label: 'فایل‌های موجود', icon: 'fileText' },
-      { href: '/admin/pricing', label: 'قیمت‌گذاری', icon: 'receipt' },
-      { href: '/pricing', label: 'نرخ‌نامه', icon: 'receipt' },
-      { href: '/portfolio', label: 'نمونه‌کارها', icon: 'package' },
-      { href: '/admin/storage', label: 'ذخیره‌سازی', icon: 'fileText' },
-      { href: '/admin/settings', label: 'تنظیمات', icon: 'settings' },
-      { href: '/panel/notifications', label: 'اعلان‌ها', icon: 'bell' },
-      { href: '/admin/audit', label: 'سوابق حسابرسی', icon: 'shield' },
+      { href: '/admin/users', label: 'کاربران', icon: 'navigation.users' },
+      { href: '/admin/files', label: 'فایل‌های موجود', icon: 'navigation.files' },
+      { href: '/admin/pricing', label: 'قیمت‌گذاری', icon: 'navigation.pricing' },
+      { href: '/pricing', label: 'نرخ‌نامه', icon: 'navigation.pricing' },
+      { href: '/portfolio', label: 'نمونه‌کارها', icon: 'navigation.portfolio' },
+      { href: '/admin/storage', label: 'ذخیره‌سازی', icon: 'navigation.storage' },
+      { href: '/admin/settings', label: 'تنظیمات', icon: 'navigation.settings' },
+      { href: '/panel/notifications', label: 'اعلان‌ها', icon: 'navigation.notifications' },
+      { href: '/admin/audit', label: 'سوابق حسابرسی', icon: 'navigation.audit' },
       ...(DANGER_ZONE_ENABLED
-        ? [{ href: '/admin/danger', label: 'منطقه پرخطر', icon: 'shield' } satisfies NavItem]
+        ? [{ href: '/admin/danger', label: 'منطقه پرخطر', icon: 'navigation.danger' } satisfies NavItem]
         : []),
     ],
   },
@@ -89,22 +90,22 @@ export const ADMIN_NAV: NavGroup[] = [
 export const PUBLIC_NAV: NavGroup[] = [
   {
     items: [
-      { href: '/', label: 'صفحه اصلی', icon: 'activity' },
-      { href: '/services/', label: 'خدمات', icon: 'sparkles' },
-      { href: '/pricing/', label: 'نرخ‌نامه', icon: 'receipt' },
-      { href: '/portfolio/', label: 'نمونه‌کارها', icon: 'package' },
-      { href: '/faq/', label: 'پرسش‌های متداول', icon: 'message' },
-      { href: '/revision-policy/', label: 'سیاست اصلاح', icon: 'shield' },
-      { href: '/about/', label: 'درباره ما', icon: 'user' },
-      { href: '/contact/', label: 'تماس با ما', icon: 'message' },
+      { href: '/', label: 'صفحه اصلی', icon: 'navigation.home' },
+      { href: '/services/', label: 'خدمات', icon: 'navigation.services' },
+      { href: '/pricing/', label: 'نرخ‌نامه', icon: 'navigation.pricing' },
+      { href: '/portfolio/', label: 'نمونه‌کارها', icon: 'navigation.portfolio' },
+      { href: '/faq/', label: 'پرسش‌های متداول', icon: 'navigation.faq' },
+      { href: '/revision-policy/', label: 'سیاست اصلاح', icon: 'navigation.revisionPolicy' },
+      { href: '/about/', label: 'درباره ما', icon: 'navigation.about' },
+      { href: '/contact/', label: 'تماس با ما', icon: 'navigation.contact' },
     ],
   },
 ];
 
 /** لنگرهای درون صفحه‌ی اصلی — در ستون کنار راست، زیر ناوبری. */
 export const PUBLIC_ANCHORS: NavItem[] = [
-  { href: '/#services', label: 'خدمات ما', icon: 'sparkles' },
-  { href: '/#how', label: 'نحوه‌ی سفارش', icon: 'clock' },
+  { href: '/#services', label: 'خدمات ما', icon: 'navigation.services' },
+  { href: '/#how', label: 'نحوه‌ی سفارش', icon: 'navigation.newOrder' },
 ];
 
 /**
@@ -112,9 +113,9 @@ export const PUBLIC_ANCHORS: NavItem[] = [
  * «محاسبه نرخ» آیتم میانی و برجسته است؛ بقیه‌ی صفحات از Drawer در دسترس‌اند.
  */
 export const PUBLIC_MOBILE_NAV: NavItem[] = [
-  { href: '/', label: 'خانه', icon: 'activity' },
-  { href: '/pricing/', label: 'نرخ‌نامه', icon: 'receipt' },
-  { href: '/calculator/', label: 'محاسبه نرخ', icon: 'receipt' },
-  { href: '/contact/', label: 'تماس', icon: 'message' },
-  { href: '/login/', label: 'ورود', icon: 'user' },
+  { href: '/', label: 'خانه', icon: 'navigation.home' },
+  { href: '/pricing/', label: 'نرخ‌نامه', icon: 'navigation.pricing' },
+  { href: '/calculator/', label: 'محاسبه نرخ', icon: 'navigation.calculator' },
+  { href: '/contact/', label: 'تماس', icon: 'navigation.contact' },
+  { href: '/login/', label: 'ورود', icon: 'navigation.login' },
 ];

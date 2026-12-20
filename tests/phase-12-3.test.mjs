@@ -62,7 +62,7 @@ test('P123-06: پس از ثبت سفارش به جزئیات کامل پنل م�
   assert.ok(detail.includes('submitDelivery'), 'امکان ارسال فایل نهایی توسطمدیر وجود ندارد');
 });
 
-test('P123-07: زمان نسبی آینده و تولتیپ پینشده در فهرستها', () => {
+test('P123-07: زمان نسبی آینده و تولتیپ پینشده در فهرست‌ها', () => {
   const lib = read('src/lib/relative-time.mjs');
   for (const unit of ['دقیقه', 'ساعت', 'روز']) {
     assert.ok(lib.includes(`${unit} آینده`), `واحد ${unit} آینده نیست`);

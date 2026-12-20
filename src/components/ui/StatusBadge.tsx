@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Badge } from './Badge';
 import { Icon } from './Icon';
+import type { IconSemanticKey } from '@/lib/icons';
 import {
   DELIVERY_STATE,
   FINANCIAL_STATUS,
@@ -19,10 +20,10 @@ import {
  * ⚠️ رنگ هرگز تنها حامل معنا نیست (design.md §5.4 و §14).
  */
 
-function render(label: string, tone: Parameters<typeof Badge>[0]['tone'], icon: Parameters<typeof Icon>[0]['name'], title?: string) {
+function render(label: string, tone: Parameters<typeof Badge>[0]['tone'], icon: IconSemanticKey, title?: string) {
   return (
     <Badge tone={tone}>
-      <Icon name={icon} size={13} />
+      <Icon semantic={icon} size={13} />
       <span title={title}>{label}</span>
     </Badge>
   );
@@ -46,7 +47,7 @@ export function ProjectStatusBadge({
   if (href) {
     return (
       <Link className={`badge badge--${meta.tone} badge--link`} href={href} title={hint}>
-        <Icon name={meta.icon} size={13} />
+        <Icon semantic={meta.icon} size={13} />
         <span title={hint}>{text}</span>
       </Link>
     );
@@ -64,7 +65,7 @@ export function PaymentModeBadge({ mode }: { mode?: string | null }) {
   const credit = mode === 'credit';
   return (
     <Badge tone={credit ? 'info' : 'neutral'} dot={credit}>
-      <Icon name={credit ? 'wallet' : 'receipt'} size={13} />
+      <Icon semantic={credit ? 'finance.wallet' : 'finance.cash'} size={13} />
       <span>{credit ? 'اعتباری' : 'نقدی'}</span>
     </Badge>
   );

@@ -26,13 +26,9 @@ export function Topbar({ title, onMenu, expanded, actions, search }: TopbarProps
           aria-expanded={expanded}
           onClick={onMenu}
         >
-          <Icon name="chevronDown" size={20} />
+          <Icon semantic="ui.menu" size={20} />
         </Button>
-        {title ? (
-          <span style={{ fontWeight: 'var(--fw-semibold)', fontSize: 'var(--fs-card-title)' }}>
-            {title}
-          </span>
-        ) : null}
+        {title ? <span className="topbar__title">{title}</span> : null}
       </div>
 
       {search ? <div className="topbar__search">{search}</div> : null}
