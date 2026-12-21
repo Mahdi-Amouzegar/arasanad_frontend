@@ -16,6 +16,7 @@ import '@/styles/admin.css';
 import '@/styles/tizpa.css';
 import '@/styles/reports.css';
 import '@/styles/date-picker.css';
+import '@/styles/miniapp.css';
 
 import { ChatProvider } from '@/components/chat/ChatProvider';
 import { ChatDock } from '@/components/chat/ChatDock';

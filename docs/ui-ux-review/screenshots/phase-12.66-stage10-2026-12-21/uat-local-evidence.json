@@ -1,0 +1,116 @@
+{
+  "measuredAt": "2026-12-21T11:31:44.336Z",
+  "mode": "browser simulation (headless Chrome 9333, local Worker 8787 + static export 3000)",
+  "notRealTelegramWebView": true,
+  "scenarios": [
+    {
+      "name": "gate:no-initdata",
+      "status": "PASS",
+      "file": "miniapp-gate-no-initdata-390.png"
+    },
+    {
+      "name": "gate:tampered",
+      "status": "PASS",
+      "file": "miniapp-gate-tampered-390.png"
+    },
+    {
+      "name": "gate:customer-denied",
+      "status": "PASS",
+      "file": "miniapp-gate-customer-denied-390.png"
+    },
+    {
+      "name": "admin:session+dashboard",
+      "status": "PASS"
+    },
+    {
+      "name": "nav:روند",
+      "status": "PASS",
+      "file": "miniapp-analytics-390.png",
+      "overflowX": false
+    },
+    {
+      "name": "nav:مشتریان",
+      "status": "PASS",
+      "file": "miniapp-customers-390.png",
+      "overflowX": false
+    },
+    {
+      "name": "nav:سفارش‌ها",
+      "status": "PASS",
+      "file": "miniapp-orders-390.png",
+      "overflowX": false
+    },
+    {
+      "name": "nav:تسویه",
+      "status": "PASS",
+      "file": "miniapp-settlements-390.png",
+      "overflowX": false
+    },
+    {
+      "name": "drilldown:customer",
+      "status": "PASS",
+      "file": "miniapp-customer-detail-390.png"
+    },
+    {
+      "name": "drilldown:settlement",
+      "status": "PASS",
+      "file": "miniapp-settlement-390.png"
+    },
+    {
+      "name": "refresh",
+      "status": "PASS"
+    },
+    {
+      "name": "logout",
+      "status": "PASS",
+      "file": "miniapp-logout-gate-390.png"
+    }
+  ],
+  "viewportChecks": [
+    {
+      "name": "dashboard",
+      "viewport": "1440",
+      "file": "miniapp-dashboard-1440.png",
+      "overflowX": false,
+      "title": "داشبورد",
+      "h1": "داشبورد"
+    },
+    {
+      "name": "dashboard",
+      "viewport": "1280",
+      "file": "miniapp-dashboard-1280.png",
+      "overflowX": false,
+      "title": "داشبورد",
+      "h1": "داشبورد"
+    },
+    {
+      "name": "dashboard",
+      "viewport": "1024",
+      "file": "miniapp-dashboard-1024.png",
+      "overflowX": false,
+      "title": "داشبورد",
+      "h1": "داشبورد"
+    },
+    {
+      "name": "dashboard",
+      "viewport": "768",
+      "file": "miniapp-dashboard-768.png",
+      "overflowX": false,
+      "title": "داشبورد",
+      "h1": "داشبورد"
+    },
+    {
+      "name": "dashboard",
+      "viewport": "390",
+      "file": "miniapp-dashboard-390.png",
+      "overflowX": false,
+      "title": "داشبورد",
+      "h1": "داشبورد"
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Real Telegram WebView (iOS/Android/Desktop/Web) execution was not performed; this run simulates the WebApp initData hash contract in Chrome."
+  ],
+  "result": "PASS"
+}
