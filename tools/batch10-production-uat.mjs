@@ -29,11 +29,13 @@ const evidence = {
 };
 const errors = [];
 
-async function open(role, port, original) {
+async function open(role, port) {
   const cdp = await connect(port, { fallbackToFirst: true });
   await cdp.bringToFront();
   await cdp.send('Page.enable').catch(() => {});
   await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
+  const current = await cdp.evaluate('location.href').catch(() => null);
+  const original = typeof current === 'string' && current.startsWith('https://arasanad.ir/') ? current : 'https://arasanad.ir/';
   return { cdp, original, role, port };
 }
 
@@ -48,8 +50,8 @@ async function waitText(cdp, needle, timeout = 15000) {
 }
 
 try {
-  const manager = await open('manager', 9222, 'https://arasanad.ir/');
-  const customer = await open('customer', 9224, 'https://arasanad.ir/panel/');
+  const manager = await open('manager', 9222);
+  const customer = await open('customer', 9224);
 
   // 1. Mini App gate on production — manager
   await manager.cdp.navigate('https://arasanad.ir/telegram/');
@@ -69,14 +71,22 @@ try {
 
   // 3. Existing website flows remain functional (read-only)
   await manager.cdp.navigate('https://arasanad.ir/admin/');
-  await sleep(1500);
-  const adminState = await manager.cdp.evaluate(`(() => ({ ready: document.readyState, title: document.title, hasNav: document.querySelectorAll('nav a, .sidebar a, aside a').length, hasContent: (document.body.innerText || '').length }))()`).catch(() => null);
+  let adminState = null;
+  for (let i = 0; i < 40; i++) {
+    adminState = await manager.cdp.evaluate(`(() => ({ ready: document.readyState, title: document.title, hasNav: document.querySelectorAll('nav a, .sidebar a, aside a').length, hasContent: (document.body.innerText || '').length }))()`).catch(() => null);
+    if (adminState?.ready === 'complete' && adminState?.hasContent > 200) break;
+    await sleep(400);
+  }
   evidence.scenarios.push({ role: 'manager', path: '/admin/', expect: 'website admin loads', status: adminState?.ready === 'complete' && adminState?.hasContent > 200 ? 'PASS' : 'FAIL', ...adminState });
   if (!(adminState?.ready === 'complete' && adminState?.hasContent > 200)) errors.push('production admin page failed');
 
   await customer.cdp.navigate('https://arasanad.ir/panel/');
-  await sleep(1500);
-  const panelState = await customer.cdp.evaluate(`(() => ({ ready: document.readyState, title: document.title, hasContent: (document.body.innerText || '').length }))()`).catch(() => null);
+  let panelState = null;
+  for (let i = 0; i < 40; i++) {
+    panelState = await customer.cdp.evaluate(`(() => ({ ready: document.readyState, title: document.title, hasContent: (document.body.innerText || '').length }))()`).catch(() => null);
+    if (panelState?.ready === 'complete' && panelState?.hasContent > 200) break;
+    await sleep(400);
+  }
   evidence.scenarios.push({ role: 'customer', path: '/panel/', expect: 'website panel loads', status: panelState?.ready === 'complete' && panelState?.hasContent > 200 ? 'PASS' : 'FAIL', ...panelState });
   if (!(panelState?.ready === 'complete' && panelState?.hasContent > 200)) errors.push('production panel page failed');
 

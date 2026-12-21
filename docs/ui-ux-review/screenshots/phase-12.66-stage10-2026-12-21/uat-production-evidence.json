@@ -1,0 +1,44 @@
+{
+  "measuredAt": "2026-12-21T11:53:36.185Z",
+  "environment": "production https://arasanad.ir (read-only, existing owner sessions)",
+  "scenarios": [
+    {
+      "role": "manager",
+      "path": "/telegram/",
+      "expect": "gate",
+      "status": "PASS",
+      "file": "prod-miniapp-gate-manager.png"
+    },
+    {
+      "role": "customer",
+      "path": "/telegram/",
+      "expect": "gate",
+      "status": "PASS",
+      "file": "prod-miniapp-gate-customer.png"
+    },
+    {
+      "role": "manager",
+      "path": "/admin/",
+      "expect": "website admin loads",
+      "status": "PASS",
+      "ready": "complete",
+      "title": "آراسند | داشبورد مدیر",
+      "hasNav": 27,
+      "hasContent": 502
+    },
+    {
+      "role": "customer",
+      "path": "/panel/",
+      "expect": "website panel loads",
+      "status": "PASS",
+      "ready": "complete",
+      "title": "آراسند | داشبورد",
+      "hasContent": 201
+    }
+  ],
+  "limitations": [
+    "Production Mini App was opened in a normal browser tab without Telegram launch initData; a real Telegram WebView launch requires opening the bot Mini App button inside Telegram, which was not performed in this mission."
+  ],
+  "errors": [],
+  "result": "PASS"
+}
