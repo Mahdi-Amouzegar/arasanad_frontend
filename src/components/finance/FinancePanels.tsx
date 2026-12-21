@@ -7,7 +7,7 @@ import { escrowStatusLabel, financeStatLabel, walletTransactionLabel } from '@/l
  * فاز ۱۰ (زیرفاز ۱۰-س / ۱۰-ض) — پنلهای واقعی مالی.
  *
  * جایگزین `PanelPlaceholder` در `/panel/wallet`، `/admin/payments` و
- * `/admin/wallets`. هیچ کتابخانه تاز‌های و هیچ قانون مالی تاز‌های اینجا
+ * `/admin/wallets`. هیچ کتابخانه تاز‌های و هیچ قانون مالی تاز‌های این‌جا
  * نیست؛ اعداد از سرور خوانده و با `Money` نمایش داده می‌شوند.
  */
 
@@ -152,7 +152,7 @@ export function WalletPanel() {
         <CardHeader title="تراکنش‌ها" />
         <CardBody>
           {transactions.length === 0 ? (
-            <EmptyState icon={<Icon name="receipt" size={26} />} title="تراکنشی ثبت نشده است" description="پس از نخستین پرداخت یا برگشت وجه، تراکنش‌ها اینجا دیده می‌شوند." />
+            <EmptyState icon={<Icon name="receipt" size={26} />} title="تراکنشی ثبت نشده است" description="پس از نخستین پرداخت یا برگشت وجه، تراکنش‌ها این‌جا دیده می‌شوند." />
           ) : (
             <div className="prj-table-wrap">
               <table className="prj-table">
@@ -348,7 +348,7 @@ function RefundsCard() {
       <CardBody>
         {error ? <ErrorBar message={error} retry={reload} /> : null}
         {pending.length === 0 ? (
-          <EmptyState icon={<Icon name="bank" size={26} />} title="درخواست برگشتی در انتظار نیست" description="پس از درخواست سفارش‌دهنده، وجه رزروشده اینجا دیده می‌شود." />
+          <EmptyState icon={<Icon name="bank" size={26} />} title="درخواست برگشتی در انتظار نیست" description="پس از درخواست سفارش‌دهنده، وجه رزرو‌شده این‌جا دیده می‌شود." />
         ) : (
           <div className="prj-table-wrap">
             <table className="prj-table">
@@ -445,7 +445,7 @@ function ReconciliationCard() {
             <p className="prj-note">
               معادله بنیادی: {view.equation.balanced === true ? 'تراز' : 'نیازمند بررسی'}
               {' — '}اختلاف: <Money value={Number(view.equation.difference ?? 0)} />
-              {' — '}جمع تأییدشده: <Money value={Number(view.equation.expected ?? 0)} />
+              {' — '}جمع تأیید‌شده: <Money value={Number(view.equation.expected ?? 0)} />
             </p>
             {view.projects.length > 0 ? (
               <div className="prj-table-wrap">
@@ -472,7 +472,7 @@ function ReconciliationCard() {
 }
 
 /**
- * فاز ۱۲٫۳۲-C — شاخص‌های مالی جداگانه براساس حسابهای واقعی سرور.
+ * فاز ۱۲٫۳۲-C — شاخص‌های مالی جداگانه براساس حساب‌های واقعی سرور.
  * ⚠️ هیچ‌کدام از این شاخصها با یکدیگر جمع نمی‌شوند.
  */
 function FinanceOverviewCard() {
@@ -491,7 +491,7 @@ function FinanceOverviewCard() {
 
   const items = view ? [
     { key: 'adminWalletAvailable', label: 'موجودی آزاد کیف پول مدیر', value: view.adminWallet.available, hint: 'موجودی نقدی واقعی کیف پول؛ درآمد کسب‌وکار در آن نیست.' },
-    { key: 'adminWalletReserved', label: 'موجودی رزروشده کیف پول مدیر', value: view.adminWallet.reserved, hint: 'فقط وجوه رزروشدهٔ همان کیف پول.' },
+    { key: 'adminWalletReserved', label: 'موجودی رزرو‌شده کیف پول مدیر', value: view.adminWallet.reserved, hint: 'فقط وجوه رزرو‌شدهٔ همان کیف پول.' },
     { key: 'escrowHeld', label: 'وجوه امانی سفارش‌های باز', value: view.escrowHeld, hint: 'پول مشتریان نزد سامانه؛ جزو درآمد نیست.' },
     { key: 'businessRevenue', label: 'درآمد شناساییشدهٔ آراسند', value: view.businessRevenue, hint: `نقدی ${view.cashRevenue ?? 0} + اعتباری ${view.creditRevenue ?? 0} تومان؛ فقط از حساب revenue دفترکل و جدا از کیف پول مدیر.` },
     { key: 'accountsReceivable', label: 'مطالبات از مشتریان اعتباری', value: view.accountsReceivable, hint: 'بدهی خام مشتریان بابت تحویل‌ها.' },
@@ -555,7 +555,7 @@ export function AdminWalletsPanel() {
           ) : (
             <div className="prj-table-wrap">
               <table className="prj-table">
-                <thead><tr><th scope="col">کاربر</th><th scope="col">موجودی آزاد</th><th scope="col">رزروشده</th></tr></thead>
+                <thead><tr><th scope="col">کاربر</th><th scope="col">موجودی آزاد</th><th scope="col">رزرو‌شده</th></tr></thead>
                 <tbody>
                   {wallets.map((row) => (
                     <tr key={String(row.user_id)}>

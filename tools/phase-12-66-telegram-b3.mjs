@@ -6,10 +6,10 @@
  *   node tools/phase-12-66-telegram-b3.mjs <label> text "<متن آزاد>"
  *   node tools/phase-12-66-telegram-b3.mjs <label> tail
  *
- * ⚠️ تنها تا پیش از «تأیید و ثبت» پیش میرود؛ هیچ سفارش Production ثبت
- *    نمیکند، هیچ عملیات مالی انجام نمیدهد و هیچ پیامی به شخص ثالث نمیفرستد.
+ * ⚠️ تنها تا پیش از «تأیید و ثبت» پیش می‌رود؛ هیچ سفارش Production ثبت
+ *    نمی‌کند، هیچ عملیات مالی انجام نمی‌دهد و هیچ پیامی به شخص ثالث نمی‌فرستد.
  * ⚠️ Foreground → waitReady → عنصر هدف → کلیک/ورود → انتظار پاسخ تازه.
- *    مرورگر Reset/Reload نمیشود و نشستهای CDP حفظ میگردند.
+ *    مرورگر Reset/Reload نمی‌شود و نشست‌های CDP حفظ می‌گردند.
  */
 
 import { connect, sleep } from './cdp.mjs';
@@ -61,7 +61,7 @@ if (mode === 'click') {
   if (!target.ok) throw new Error(`button not found: ${JSON.stringify(target)}`);
   await clickAt({ x: target.x, y: target.y });
 } else if (mode === 'text' || mode === 'start') {
-  // حالت start متن را داخل اسکریپت میسازد تا تبدیل مسار MSYS/Git Bash
+  // حالت start متن را داخل اسکریپت می‌سازد تا تبدیل مسار MSYS/Git Bash
   // روی آرگومان «/start» اعمال نشود.
   const text = mode === 'start' ? '/start' : value;
   action.sent = text;
@@ -82,7 +82,7 @@ if (mode === 'click') {
   }
 }
 
-// انتظار پاسخ تازهٔ ربات (DOM ممکن است دیرتر از پردازش سرور بهروز شود).
+// انتظار پاسخ تازهٔ ربات (DOM ممکن است دیرتر از پردازش سرور به‌روز شود).
 let info = before;
 for (let i = 0; i < 28; i += 1) {
   await sleep(1000);
@@ -95,7 +95,7 @@ const shot = `${SHOTS}telegram_b3_${label}.png`;
 await c.screenshot(shot);
 const result = {
   label, at: new Date().toISOString(), ready: ready?.ready, action, before, after: info, shot,
-  // هرگز شناسهٔ نشست، توکن یا کوکی ثبت نمیشود.
+  // هرگز شناسهٔ نشست، توکن یا کوکی ثبت نمی‌شود.
   safe: true,
 };
 writeFileSync(`${SHOTS}telegram-b3-${label}.json`, JSON.stringify(result, null, 2));

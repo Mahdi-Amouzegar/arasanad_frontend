@@ -19,8 +19,8 @@ const BE = 'E:/programming-projects/React/arasanad/arasanad_backend';
 const OUT_DIR = path.join(ROOT, 'out');
 const API = 'http://127.0.0.1:8787/api/v1';
 // مبدأ تمیز UAT: backend محلی فقط originهای localhost:3000 و 127.0.0.1:3000
-// را برای CORS میپذیرد. از `localhost` استفاده میشود تا از Service Worker قدیمی
-// ثبتشده روی `127.0.0.1:3000` در اجراهای پیشین جلوگیری شود (بدون Reset پروفایل).
+// را برای CORS می‌پذیرد. از `localhost` استفاده می‌شود تا از Service Worker قدیمی
+// ثبت‌شده روی `127.0.0.1:3000` در اجراهای پیشین جلوگیری شود (بدون Reset پروفایل).
 const WEB_PORT = 3000;
 const WEB = `http://localhost:${WEB_PORT}`;
 const SHOTS = path.join(ROOT, 'docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20');
@@ -131,8 +131,8 @@ const PERF_INIT = `
 `;
 
 async function prepareTab(port, token, deviceId) {
-  // نشست موجود را حفظ میکند؛ فقط تب سایت را انتخاب میکند، حتی اگر آدرس فعلی
-  //Local UAT باشد (پس از یک اجرای ناتمام). هرگز تب Telegram را انتخاب نمیکند.
+  // نشست موجود را حفظ می‌کند؛ فقط تب سایت را انتخاب می‌کند، حتی اگر آدرس فعلی
+  //Local UAT باشد (پس از یک اجرای ناتمام). هرگز تب Telegram را انتخاب نمی‌کند.
   const targets = await listTargets(port);
   const site = targets.find((t) => t.url.includes('arasanad.ir'))
     ?? targets.find((t) => t.url.includes('127.0.0.1') || t.url.includes('localhost'))
@@ -245,7 +245,7 @@ function metricDelta(before, after) {
 
 async function sampleFps(tab, seconds = 2.5, scroll = true) {
   // محافظ داخل صفحه: اگر rAF به علت پوشش پنجره متوقف شد، پرامیس مسدود
-  // نمیماند و وضعیت stalled ثبت میشود تا نتیجه گمراهکننده بهعنوان FPS واقعی
+  // نمی‌ماند و وضعیت stalled ثبت می‌شود تا نتیجه گمراهکننده به‌عنوان FPS واقعی
   // گزارش نشود.
   const sample = await tab.evaluate(`new Promise((resolve) => {
     const duration = ${Math.round(seconds * 1000)};

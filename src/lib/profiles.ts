@@ -54,7 +54,7 @@ export function publicProfileCode(user: { id: string; publicId?: string }): stri
     : publicIdFromUserId(user.id);
 }
 
-/** نشانی پروفایل یک کاربر واردشده — فوری و بدون وابستگی به بیلد. */
+/** نشانی پروفایل یک کاربر وارد‌شده — فوری و بدون وابستگی به بیلد. */
 export function profileHrefForUser(user: { id: string; publicId?: string }): string {
   return profileQueryHref(publicProfileCode(user));
 }

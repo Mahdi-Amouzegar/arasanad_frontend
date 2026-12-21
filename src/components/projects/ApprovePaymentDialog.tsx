@@ -8,8 +8,8 @@
  *
  * فاز ۱۲٫۴۷: سه تصمیم مستقل روی یک اعلام واریز:
  *  - «انصراف» هیچ چیزی را تغییر نمی‌دهد.
- *  - «تأیید مبلغ» فقط مبلغ واقعیِ تأییدشده را ثبت می‌کند و اگر مجموع
- *    تأییدشده‌ها به مبلغ موردنیاز نرسد، سفارش در انتظار اعلام مانده می‌ماند.
+ *  - «تأیید مبلغ» فقط مبلغ واقعیِ تأیید‌شده را ثبت می‌کند و اگر مجموع
+ *    تأیید‌شده‌ها به مبلغ موردنیاز نرسد، سفارش در انتظار اعلام مانده می‌ماند.
  *  - «عدم تأیید» اعلام را رد می‌کند و اختیاراً مبلغ واقعیِ دریافت‌شده را
  *    به‌عنوان یک دریافت جزئی مستقل ثبت می‌کند؛ مبلغ تأییدنشده هرگز اعتبار
  *    نمی‌سازد.
@@ -48,7 +48,7 @@ export interface PaymentDecisionContext {
   stage?: string;
   /** مبلغ موردنیاز همان مرحله (بیعانه یا تسویه). */
   requiredAmount?: number;
-  /** جمع مبالغ تأییدشدهٔ همان مرحله تا این لحظه. */
+  /** جمع مبالغ تأیید‌شدهٔ همان مرحله تا این لحظه. */
   approvedSoFar?: number;
   /** سهم کیف پول که هنگام اعلام رزرو شده است. */
   walletShare?: number;
@@ -90,7 +90,7 @@ export function ApprovePaymentDialog({
   const [amount, setAmount] = useState(String(defaultAmount || ''));
   // فاز ۱۲٫۴۷: مبلغی که مدیر واقعاً دریافت کرده، در حالت «عدم تأیید».
   const [received, setReceived] = useState('0');
-  // فاز ۱۲٫۲۳-C: توضیح اختیاری تأییدکننده در کنار مبلغ تأییدشده ثبت می‌شود.
+  // فاز ۱۲٫۲۳-C: توضیح اختیاری تأییدکننده در کنار مبلغ تأیید‌شده ثبت می‌شود.
   const [note, setNote] = useState('');
   const [fileIds, setFileIds] = useState<string[]>([]);
   const [fmOpen, setFmOpen] = useState(false);
@@ -217,7 +217,7 @@ export function ApprovePaymentDialog({
             <strong><Money value={required} /></strong>
           </div>
           <div className="pad-dialog__breakdown-row">
-            <span>جمع تأییدشده تا این لحظه</span>
+            <span>جمع تأیید‌شده تا این لحظه</span>
             <strong><Money value={approvedSoFar} /></strong>
           </div>
         </>
@@ -328,7 +328,7 @@ export function ApprovePaymentDialog({
         {decision === 'approve' ? (
           <form id="approve-payment-form" onSubmit={(event) => void submit(event)}>
             <label className="pad-dialog__label" htmlFor="approve-amount">
-              مبلغ نقدی تأییدشده (تومان)
+              مبلغ نقدی تأیید‌شده (تومان)
             </label>
             <AmountInput
               id="approve-amount"
@@ -339,8 +339,8 @@ export function ApprovePaymentDialog({
             />
             {decision === 'approve' && approvedNow > declaredCash ? (
               <p className="pad-dialog__error" role="alert" data-testid="approve-over-declared-warning">
-                هشدار: مبلغ تأییدشده (<Money value={approvedNow} />) از مبلغ نقدی اعلام‌شده
-                (<Money value={declaredCash} />) بیشتر است. مازاد تأییدشده طبق قواعد سرور در
+                هشدار: مبلغ تأیید‌شده (<Money value={approvedNow} />) از مبلغ نقدی اعلام‌شده
+                (<Money value={declaredCash} />) بیشتر است. مازاد تأیید‌شده طبق قواعد سرور در
                 تسویه/بیعانه به کیف پول مشتری منتقل می‌شود؛ لطفاً فقط در صورت تطبیق با رسید بانکی
                 ادامه دهید.
               </p>
@@ -348,7 +348,7 @@ export function ApprovePaymentDialog({
             {declaredCash > 0 ? (
               <p className="pad-dialog__field-hint">
                 {approvedNow > declaredCash
-                  ? 'این مبلغ از مبلغ نقدی اعلام‌شده بیشتر است؛ مازاد تأییدشده در تسویه به کیف پول برمی‌گردد.'
+                  ? 'این مبلغ از مبلغ نقدی اعلام‌شده بیشتر است؛ مازاد تأیید‌شده در تسویه به کیف پول برمی‌گردد.'
                   : (
                     <>
                       این فیلد فقط وجه نقد است؛ مبلغ نقدی اعلامی <Money value={declaredCash} /> است.

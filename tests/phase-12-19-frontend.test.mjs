@@ -36,7 +36,7 @@ test('P1219-F1: رویداد وضعیت فقط همان ردیف را به‌ر�
   assert.equal(next[0].status, 'awaiting_deposit');
   assert.equal(next[1].status, 'pending_review');
   assert.notEqual(next[0], rows[0]);
-  assert.equal(next[0].availableActions[0], 'set_quote', 'اقدام‌ها تا بازخوانی سرور دستنخوردهاند');
+  assert.equal(next[0].availableActions[0], 'set_quote', 'اقدام‌ها تا بازخوانی سرور دست‌نخورده‌اند');
   assert.equal(applyProjectStatus(rows, { ...statusEvent, payload: {} }), rows);
 });
 

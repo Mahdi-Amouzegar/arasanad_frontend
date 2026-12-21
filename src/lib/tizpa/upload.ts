@@ -136,7 +136,7 @@ export async function runTizpaUploadQueue(options: UploadQueueOptions): Promise<
       if (failedFileId) item.fileId = failedFileId;
       const nextAttempts = Number(item.attempts ?? 0) + 1;
       item.attempts = nextAttempts;
-      // ⚠️ حتی اگر تعداد تلاشها تمام نشده، سرور می‌تواند Retry را ممنوع کند.
+      // ⚠️ حتی اگر تعداد تلاش‌ها تمام نشده، سرور می‌تواند Retry را ممنوع کند.
       const retryable = nextAttempts < TIZPA_LIMITS.maxRetries
         && !stopped
         && !retryForbiddenByServer(error);

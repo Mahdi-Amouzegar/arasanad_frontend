@@ -398,10 +398,10 @@ try {
   await customerTab.navigate(`${WEB}/panel/pay/?tab=settlement`);
   await customerTab.waitReady();
   await waitText(customerTab, '۳٬۰۰۰');
-  await waitText(customerTab, 'تأییدشده');
+  await waitText(customerTab, 'تأیید‌شده');
   const shotA3 = await shot(customerTab, 'A3-customer-after-approve.png');
   record('UAT-FIN-A2', 'مشاهده و تأیید پرداخت توسط مدیر و به‌روزرسانی بدهی به ۳۰۰۰', 'admin+customer', 'browser',
-    `${WEB}/admin/payments/`, 'تأیید مدیر → بدهی ۳۰۰۰ و وضعیت تأییدشده', `بدهی=${afterApproveA.data.receivables}`,
+    `${WEB}/admin/payments/`, 'تأیید مدیر → بدهی ۳۰۰۰ و وضعیت تأیید‌شده', `بدهی=${afterApproveA.data.receivables}`,
     'PASS', [shotA2, shotA3]);
 
   /* ═════════ سناریو B: رد پرداخت و آزادسازی رزرو کیف پول ═════════ */

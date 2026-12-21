@@ -5,7 +5,7 @@
  *
  * ⚠️ تغییر سیاست فقط توسط مدیر است و سرور هر ویرایش را در Audit Log می‌نویسد.
  * ⚠️ سفارش‌های قدیمی Snapshot مخصوص خود را نگه می‌دارند؛ بنابراین ویرایش
- *    عمومی عقبگردی روی آنها ندارد.
+ *    عمومی عقبگردی روی آن‌ها ندارد.
  */
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
@@ -22,7 +22,7 @@ import { createDeliveryApi, getPublicRevisionPolicy, type RevisionPolicy } from 
 const EMPTY: RevisionPolicy = {
   windowDays: 7,
   maxRequests: 2,
-  scope: 'موارد عدم همخوانی با سفارش',
+  scope: 'موارد عدم هم‌خوانی با سفارش',
   effectOnDeadline: 'none',
   text: '',
 };

@@ -139,7 +139,7 @@ export function ActivityBell() {
                 <div className="chat-empty">
                   <span className="chat-empty__icon"><Icon name="inbox" size={24} /></span>
                   <p className="chat-empty__title">عملیات دیده‌نشدهای نیست</p>
-                  <p className="chat-empty__text">رویدادهای تازه‌ی سفارش‌ها اینجا نمایش داده می‌شوند.</p>
+                  <p className="chat-empty__text">رویدادهای تازه‌ی سفارش‌ها این‌جا نمایش داده می‌شوند.</p>
                 </div>
               ) : null}
               {visible.map((group) => (

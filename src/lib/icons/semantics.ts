@@ -10,7 +10,7 @@
  *   - آیکن‌های جهت‌دار (`directional`) فقط در حالت semantic در RTL آینه می‌شوند.
  *   - رنگ از توکن‌های وضعیت/متن می‌آید، نه از خود آیکن.
  *
- * افزودن مفهوم جدید: کلید را اینجا اضافه کنید، در صورت نیاز گلیف را به
+ * افزودن مفهوم جدید: کلید را این‌جا اضافه کنید، در صورت نیاز گلیف را به
  * `tools/import-tabler-icons.mjs` بیفزایید و داده را بازتولید کنید.
  */
 import type { TablerOutlineName } from './tabler-outline';
@@ -121,7 +121,7 @@ export const ICON_SEMANTICS = {
   'status.readyForDelivery': { icon: 'inbox', label: 'آماده تحویل', category: 'status' },
   'status.delivered': { icon: 'package', label: 'تحویل‌شده', category: 'status' },
   'status.revisionRequested': { icon: 'writing', label: 'درخواست اصلاح', category: 'status' },
-  'status.approved': { icon: 'circle-check', activeIcon: 'circle-check', label: 'تأییدشده', category: 'status' },
+  'status.approved': { icon: 'circle-check', activeIcon: 'circle-check', label: 'تأیید‌شده', category: 'status' },
   'status.rejected': { icon: 'circle-x', activeIcon: 'circle-x', label: 'ردشده', category: 'status' },
   'status.completed': { icon: 'rosette', label: 'تکمیل‌شده', category: 'status' },
   'status.cancelled': { icon: 'x', label: 'لغوشده', category: 'status' },
@@ -181,7 +181,7 @@ export const ICON_SEMANTICS = {
   'users.profile': { icon: 'user-circle', label: 'پروفایل', category: 'users' },
   'users.access': { icon: 'lock-access', label: 'دسترسی کاربر', category: 'users' },
   'users.suspended': { icon: 'user-off', label: 'کاربر معلق', category: 'users' },
-  'users.verified': { icon: 'user-check', label: 'کاربر تأییدشده', category: 'users' },
+  'users.verified': { icon: 'user-check', label: 'کاربر تأیید‌شده', category: 'users' },
 
   /* ─────────────────────────── اعلان‌ها ─────────────────────────── */
   'notifications.alert': { icon: 'bell', activeIcon: 'bell', label: 'اعلان', category: 'notifications' },

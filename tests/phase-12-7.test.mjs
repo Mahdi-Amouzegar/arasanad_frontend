@@ -22,7 +22,7 @@ test('P127-08: آدرس canonical براساس کد است و لینک قدیم�
   assert.ok(helper.includes('profileHref(publicId'), 'ساخت آدرس براساس کد انجام نمی‌شود');
   assert.ok(helper.includes('PUBLIC_IDS.has(handle)'), 'جستجوی کد پایدار وجود ندارد');
   assert.ok(helper.includes('LEGACY_USERNAMES.has(handle)'), 'آدرس قدیمی پشتیبانی نمی‌شود');
-  assert.ok(helper.includes('publicProfileCode(user)'), 'کد کاربر واردشده محاسبه نمی‌شود');
+  assert.ok(helper.includes('publicProfileCode(user)'), 'کد کاربر وارد‌شده محاسبه نمی‌شود');
   assert.ok(helper.includes('profileSlugs()'), 'مسیرهای استاتیک تولید نمی‌شوند');
   assert.ok(helper.includes('profileHandleLabel('), 'متادیتا نام کاربری را نشان نمی‌دهد');
 });

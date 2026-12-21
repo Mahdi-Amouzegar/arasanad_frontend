@@ -152,7 +152,7 @@ export const PAYMENT_STATUS: Record<PaymentStatus, StatusMeta> = {
     description: 'رسید ارسال شده و منتظر بررسی مدیر است. این مبلغ هنوز اعتبار نیست.',
   },
   approved: {
-    label: 'تأییدشده',
+    label: 'تأیید‌شده',
     tone: 'success',
     icon: 'status.approved',
     description: 'پرداخت تأیید شده و به کیف پول اضافه شده است.',
@@ -183,7 +183,7 @@ export const REFUND_STATUS: Record<RefundStatus, StatusMeta> = {
     description: 'مبلغ درخواستی رزرو شده و قابل خرج نیست.',
   },
   approved: {
-    label: 'تأییدشده',
+    label: 'تأیید‌شده',
     tone: 'info',
     icon: 'status.approved',
     description: 'درخواست تأیید شده و در نوبت پرداخت است.',
@@ -204,7 +204,7 @@ export const REFUND_STATUS: Record<RefundStatus, StatusMeta> = {
     label: 'ردشده',
     tone: 'danger',
     icon: 'status.rejected',
-    description: 'درخواست رد شده و مبلغ رزروشده آزاد شده است.',
+    description: 'درخواست رد شده و مبلغ رزرو‌شده آزاد شده است.',
   },
   cancelled: {
     label: 'لغوشده',

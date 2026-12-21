@@ -119,7 +119,7 @@ test('P1220-C6: Provider شمارنده را mutation می‌دهد و فقط ر
   assert.ok(!/void refresh\(\);\s*\n\s*void reconcileUnread\(\);/.test(provider));
 });
 
-test('CL-03/04: مالک markRead و پیش‌نمایش آخرین پیام خوانده‌نشده تعریفشدهاند', () => {
+test('CL-03/04: مالک markRead و پیش‌نمایش آخرین پیام خوانده‌نشده تعریفشده‌اند', () => {
   const core = read('lib/chat/core.mjs');
   assert.match(core, /export function readOwnerTabId\(claims, conversationId, fallbackTabId\)/);
   assert.match(core, /export function latestUnreadPreview\(conversations\)/);
@@ -150,7 +150,7 @@ test('CL-03/04: مالک markRead و پیش‌نمایش آخرین پیام خ�
   assert.match(preview.preview, /آخرین پیام خوانده‌نشده/);
 });
 
-test('CL-06: رویدادهای realtime چت فقط توسط رهبر HTTP میزنند', () => {
+test('CL-06: رویدادهای realtime چت فقط توسط رهبر HTTP می‌زنند', () => {
   const provider = read('components/chat/ChatProvider.tsx');
   const launcher = read('components/chat/ChatLauncher.tsx');
   assert.match(provider, /readOwnerTabId\(activeClaimsRef\.current, id, tabId\)/);

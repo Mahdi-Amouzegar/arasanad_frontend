@@ -132,7 +132,7 @@ export function MyPaymentReferences() {
           <EmptyState
             icon={<Icon name="receipt" size={26} />}
             title="مرجعی ثبت نشده است"
-            description="پس از اعلام واریز یا ساخت درخواست پرداخت، مرجع همان پرداخت اینجا دیده می‌شود."
+            description="پس از اعلام واریز یا ساخت درخواست پرداخت، مرجع همان پرداخت این‌جا دیده می‌شود."
           />
         ) : (
           <div className="prj-table-wrap">
@@ -381,10 +381,10 @@ export function AdminPaymentReferencesPanel() {
               <div><span>کل مراجع</span><strong>{summary.total}</strong></div>
               <div><span>در انتظار</span><strong>{summary.open}</strong></div>
               <div><span>منقضی</span><strong>{summary.expired}</strong></div>
-              <div><span>تأییدشده</span><strong>{summary.approved}</strong></div>
+              <div><span>تأیید‌شده</span><strong>{summary.approved}</strong></div>
               <div><span>ردشده</span><strong>{summary.rejected}</strong></div>
               <div><span>جمع اعلامی</span><strong><Money value={summary.declaredTotal} /></strong></div>
-              <div><span>جمع تأییدشده (ناخالص)</span><strong><Money value={summary.approvedTotal} /></strong></div>
+              <div><span>جمع تأیید‌شده (ناخالص)</span><strong><Money value={summary.approvedTotal} /></strong></div>
             </div>
           ) : null}
 

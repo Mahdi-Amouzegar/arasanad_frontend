@@ -320,7 +320,7 @@ function DashboardView({ request, onRefreshKey }: { request: Requester; onRefres
           <KpiCard
             label="پرداخت مؤثر سفارش‌ها"
             value={money.effectivePaid}
-            hint="تأییدشده و تخصیص‌یافته"
+            hint="تأیید‌شده و تخصیص‌یافته"
             icon="finance.payment"
             tone="success"
           />
@@ -377,7 +377,7 @@ function DashboardView({ request, onRefreshKey }: { request: Requester; onRefres
           <KpiCard
             label="رزرو کیف پول‌ها"
             value={money.walletReserved}
-            hint="مبلغ رزروشده"
+            hint="مبلغ رزرو‌شده"
             icon="finance.wallet"
           />
           <KpiCard
@@ -407,7 +407,7 @@ function DashboardView({ request, onRefreshKey }: { request: Requester; onRefres
           <KpiCard label="لغوشده" value={report.orders.cancelled} money={false} icon="status.cancelled" tone="danger" />
         </div>
         <div className="ma-note">
-          کیف داده: تأییدشده {formatNumberFa(report.dataQuality.verified)} · تاریخی{' '}
+          کیف داده: تأیید‌شده {formatNumberFa(report.dataQuality.verified)} · تاریخی{' '}
           {formatNumberFa(report.dataQuality.legacy)} · ناسازگار {formatNumberFa(report.dataQuality.inconsistent)}
           {' · '}اعتبار فعال برای {formatNumberFa(finance.creditCustomers)} مشتری · فاکتور باز{' '}
           {formatNumberFa(finance.openInvoiceCount)}
@@ -1169,7 +1169,7 @@ export function TelegramMiniApp() {
     const initData = resolveInitData(webApp?.initData, window.location.hash);
     if (!initData || !looksLikeInitData(initData)) {
       setPhase('blocked');
-      setPhaseMessage('این صفحه فقط از داخل تلگرام قابل استفاده است؛ مینیاپ را از دکمهٔ ربات باز کنید.');
+      setPhaseMessage('این صفحه فقط از داخل تلگرام قابل استفاده است؛ مینی‌اپ را از دکمهٔ ربات باز کنید.');
       return;
     }
     initDataRef.current = initData;
@@ -1186,7 +1186,7 @@ export function TelegramMiniApp() {
         setPhaseMessage(error.message);
       } else if (error instanceof ApiError && error.status === 401) {
         setPhase('blocked');
-        setPhaseMessage('اطلاعات احراز هویت تلگرام نامعتبر یا منقضی است؛ مینیاپ را دوباره باز کنید.');
+        setPhaseMessage('اطلاعات احراز هویت تلگرام نامعتبر یا منقضی است؛ مینی‌اپ را دوباره باز کنید.');
       } else {
         setPhase('error');
         setPhaseMessage(errorMessage(error));
@@ -1242,7 +1242,7 @@ export function TelegramMiniApp() {
   const request: Requester = useCallback(async <T,>(path: string): Promise<T> => {
     const token = tokenRef.current;
     if (!token) {
-      throw new ApiError('UNAUTHORIZED', 'نشست معتبر نیست؛ مینیاپ را دوباره باز کنید.', 401);
+      throw new ApiError('UNAUTHORIZED', 'نشست معتبر نیست؛ مینی‌اپ را دوباره باز کنید.', 401);
     }
     try {
       return await apiRequest<T>(path, { token });
@@ -1270,7 +1270,7 @@ export function TelegramMiniApp() {
     }
     setUser(null);
     setPhase('blocked');
-    setPhaseMessage('از حساب خارج شدید. برای ورود دوباره، مینیاپ را از ربات باز کنید.');
+    setPhaseMessage('از حساب خارج شدید. برای ورود دوباره، مینی‌اپ را از ربات باز کنید.');
   }, []);
 
   const rootTitle = useMemo(() => {
@@ -1295,7 +1295,7 @@ export function TelegramMiniApp() {
           <span className="ma-gate__logo" aria-hidden="true">
             <Icon semantic="navigation.reports" size={28} />
           </span>
-          <h1 className="ma-gate__title">مینیاپ مالی آراسند</h1>
+          <h1 className="ma-gate__title">مینی‌اپ مالی آراسند</h1>
           <p className="ma-gate__text">{phaseMessage}</p>
           {phase === 'error' ? (
             <button type="button" className="ma-btn ma-btn--primary" onClick={() => void boot()}>
@@ -1314,7 +1314,7 @@ export function TelegramMiniApp() {
     <main className="ma-shell" dir="rtl">
       <header className="ma-header">
         <div className="ma-header__text">
-          <span className="ma-header__eyebrow">مینیاپ مالی</span>
+          <span className="ma-header__eyebrow">مینی‌اپ مالی</span>
           <h1 className="ma-header__title">{rootTitle}</h1>
           <span className="ma-header__user">{user.displayName}</span>
         </div>
@@ -1400,7 +1400,7 @@ export function TelegramMiniApp() {
         ) : null}
       </div>
 
-      <nav className="ma-nav" aria-label="ناوبری مینیاپ">
+      <nav className="ma-nav" aria-label="ناوبری مینی‌اپ">
         {NAV_ITEMS.map((item) => {
           const active = route.name === item.route
             || (item.route === 'customers' && (route.name === 'customer' || route.name === 'ledger'))

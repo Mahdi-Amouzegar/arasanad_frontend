@@ -121,7 +121,7 @@ export function peykValidate(
 }
 
 /**
- * آپلود دسته‌ی تأییدشده در قالب صفی با concurrency محدود.
+ * آپلود دسته‌ی تأیید‌شده در قالب صفی با concurrency محدود.
  * ⚠️ هر فایل نتیجه‌ی مستقل دارد؛ شکست یکی بقیه را متوقف نمی‌کند.
  */
 export async function peykUploadFiles(

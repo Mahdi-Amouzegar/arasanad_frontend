@@ -130,7 +130,7 @@ export function CustomerFiles() {
             <EmptyState
               icon={<Icon name="fileText" size={26} />}
               title="فایلی در این فیلتر وجود ندارد"
-              description="پس از ثبت سفارش و پیوست فایل‌ها، فایل‌های مجاز شما در اینجا نمایش داده می‌شوند."
+              description="پس از ثبت سفارش و پیوست فایل‌ها، فایل‌های مجاز شما در این‌جا نمایش داده می‌شوند."
             />
           ) : (
             <div className="prj-table-wrap">

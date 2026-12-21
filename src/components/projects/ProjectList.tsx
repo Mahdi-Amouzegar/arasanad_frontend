@@ -305,7 +305,7 @@ export function ProjectList({ admin = false }: { admin?: boolean }) {
           description={
             query || status
               ? 'با این فیلترها سفارشی پیدا نشد؛ فیلترها را تغییر دهید.'
-              : 'نخستین سفارش خود را ثبت کنید تا اینجا نمایش داده شود.'
+              : 'نخستین سفارش خود را ثبت کنید تا این‌جا نمایش داده شود.'
           }
           action={
             !admin ? (

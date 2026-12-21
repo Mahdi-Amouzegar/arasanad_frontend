@@ -281,7 +281,7 @@ export function StorageSettings() {
           {!config ? <Skeleton height={100} /> : (
             <table className="prj-table">
               <thead>
-                <tr><th>Provider</th><th>تأییدشده</th><th>بررسینشده</th><th>مفقود</th><th>نامعتبر</th></tr>
+                <tr><th>Provider</th><th>تأیید‌شده</th><th>بررسینشده</th><th>مفقود</th><th>نامعتبر</th></tr>
               </thead>
               <tbody>
                 {(['parspack', 'telegram'] as Provider[]).map((provider) => {

@@ -227,13 +227,13 @@ export function FinanceDialog({
               </strong>
             </div>
             <div>
-              <span>واریز بیعانه تأییدشده</span>
+              <span>واریز بیعانه تأیید‌شده</span>
               <strong>
                 <Money value={view?.approvedDeposit ?? 0} />
               </strong>
             </div>
             <div>
-              <span>تسویه نهایی تأییدشده</span>
+              <span>تسویه نهایی تأیید‌شده</span>
               <strong>
                 <Money value={view?.approvedFinal ?? 0} />
               </strong>

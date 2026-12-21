@@ -193,7 +193,7 @@ test('P126-01: منوهای مهمان به صفحات واقعی ختم می‌
   }
 });
 
-test('P11-07: سیاست اصلاح در همان فرم ثبت سفارش بهصورتdialog باز می‌شود (فاز ۱۲٫۱۲)', () => {
+test('P11-07: سیاست اصلاح در همان فرم ثبت سفارش به‌صورتdialog باز می‌شود (فاز ۱۲٫۱۲)', () => {
   const newForm = read('src/components/projects/ProjectNewForm.tsx');
   assert.ok(newForm.includes('RevisionPolicyDialog'), 'دیالوگ سیاست اصلاح در فرم سفارش‌دهنده نیست');
   assert.ok(newForm.includes('setPolicyOpen(true)'), 'دکمه باز کردن دیالوگ وجود ندارد');

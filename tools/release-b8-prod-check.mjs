@@ -1,6 +1,6 @@
 /**
- * Batch 8 — بررسی Production با همان نشستهای موجود CDP (فقط خواندنی).
- * هیچ ورود مجدد، پاکسازی نشست، تراکنش مالی یا پیام Telegram انجام نمیشود.
+ * Batch 8 — بررسی Production با همان نشست‌های موجود CDP (فقط خواندنی).
+ * هیچ ورود مجدد، پاک‌سازی نشست، تراکنش مالی یا پیام Telegram انجام نمی‌شود.
  */
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';

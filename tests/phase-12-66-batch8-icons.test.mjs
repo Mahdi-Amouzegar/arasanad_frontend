@@ -125,9 +125,9 @@ test('B8-ICON-03: رندر معنایی، filled، aria-hidden و label درست
   assert.match(decorative, /viewBox="0 0 24 24"/);
   assert.match(decorative, /stroke-width="1.8"/);
 
-  const labeled = render({ semantic: 'status.approved', label: 'تأییدشده' });
+  const labeled = render({ semantic: 'status.approved', label: 'تأیید‌شده' });
   assert.match(labeled, /role="img"/);
-  assert.match(labeled, /aria-label="تأییدشده"/);
+  assert.match(labeled, /aria-label="تأیید‌شده"/);
   assert.doesNotMatch(labeled, /aria-hidden="true"/);
   assert.match(labeled, /focusable="false"/);
 

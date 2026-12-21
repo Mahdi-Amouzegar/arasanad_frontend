@@ -22,7 +22,7 @@ export interface OtpQrPanelProps {
  *
  * ⚠️ فقط در نشست `issueOtpCode` رندر می‌شود (پدرش این را تضمین می‌کند).
  * ⚠️ مبدأ لینک از `window.location.origin` خوانده می‌شود، نه یک ثابت هاردکد،
- *    تا پس از اتصال دامنه‌ی اختصاصی (O-42) QR خودبهخود معتبر بماند.
+ *    تا پس از اتصال دامنه‌ی اختصاصی (O-42) QR خودبه‌خود معتبر بماند.
  * ⚠️ پس از انقضا، QR پنهان می‌شود تا کد مرده به دستگاه دیگری نرسد.
  */
 export function OtpQrPanel({ code, onCopied }: OtpQrPanelProps) {

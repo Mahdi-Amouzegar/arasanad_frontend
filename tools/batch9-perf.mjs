@@ -4,8 +4,8 @@
  * ⚠️ اصول (docs/122 §15): INP آزمایشگاهی فقط با web-vitals رسمی (onINP)؛
  *    Field INP در نبود CrUX/RUM «در دسترس نیست»؛ LCP/CLS/TTFB جداگانه،
  *    cold/warm جدا، پنج اجرا؛ پنج اجرای lab معادل p75 میدانی نیستند.
- * ⚠️ محیط: مرورگر Headless ایزوله (9333) — نشستهای 9222/9224 untouched.
- *    هر اجرا در BrowserContext تازه (کش خالی)؛ warm همان context reload میکند.
+ * ⚠️ محیط: مرورگر Headless ایزوله (9333) — نشست‌های 9222/9224 untouched.
+ *    هر اجرا در BrowserContext تازه (کش خالی)؛ warm همان context reload می‌کند.
  *
  * Usage: node tools/batch9-perf.mjs --phase=baseline --out=baseline.json
  *        node tools/batch9-perf.mjs --phase=baseline --routes=home --viewports=1440 --runs=2 [--fast=1]

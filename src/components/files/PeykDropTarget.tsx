@@ -4,7 +4,7 @@
  * Peyk Drop Target — لایه‌ی React کیت Peyk.
  *
  * کافی است در هر کادری که باید «رهاکردن فایل» داشته باشد، فرزندانش را
- * با این کامپوننت بپوشانید؛ تأیید نهایی، آپلود پسزمینهای و بازگرداندن
+ * با این کامپوننت بپوشانید؛ تأیید نهایی، آپلود پس‌زمینهای و بازگرداندن
  * نتیجه‌ی تک تک فایل‌ها توسط همان کیت انجام می‌شود.
  */
 
@@ -35,7 +35,7 @@ export function PeykDropTarget({
   config,
   onResult,
   disabled = false,
-  hint = 'فایل‌ها را اینجا رها کنید تا برای ارسال آماده شوند',
+  hint = 'فایل‌ها را این‌جا رها کنید تا برای ارسال آماده شوند',
 }: PeykDropTargetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [dragging, setDragging] = useState(false);

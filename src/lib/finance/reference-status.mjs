@@ -17,7 +17,7 @@ export const REFERENCE_STATES = Object.freeze([
 export const REFERENCE_STATE_LABELS = Object.freeze({
   open: 'در انتظار بررسی',
   expired: 'منقضی',
-  approved: 'تأییدشده',
+  approved: 'تأیید‌شده',
   rejected: 'ردشده',
   failed: 'ناموفق',
 });
@@ -35,7 +35,7 @@ export const REFERENCE_STATE_FILTERS = Object.freeze([
   { value: 'all', label: 'همه وضعیت‌ها' },
   { value: 'open', label: 'در انتظار بررسی' },
   { value: 'expired', label: 'منقضی' },
-  { value: 'approved', label: 'تأییدشده' },
+  { value: 'approved', label: 'تأیید‌شده' },
   { value: 'rejected', label: 'ردشده' },
   { value: 'failed', label: 'ناموفق' },
 ]);

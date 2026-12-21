@@ -36,7 +36,7 @@ const LABELS = [
   'افزودن زبان',
   'ثبت تغییرات',
   'تغییر فوری',
-  'زمانبندی', // fa-ignore — برچسب دقیق قرارداد
+  'زمان‌بندی', // fa-ignore — برچسب دقیق قرارداد
   'نرخ قبلی',
   'نرخ بعدی',
   'انصراف',
@@ -86,7 +86,7 @@ test('P1234-02: صفحه pricing مدیر ثبت و رندر شده است', () 
     assert.ok(includesPlain(component, header), `سرستون «${header}» نیست`);
   }
   assert.ok(component.includes('catalog.types.flatMap') && component.includes('catalog.languages.map'), 'ماتریس Cartesian ساخته نمی‌شود');
-  assert.ok(component.includes('api.updatePricingType') && component.includes('api.updatePricingLanguage'), 'تغییر فعالبودن نوع/زبان مستقل نیست');
+  assert.ok(component.includes('api.updatePricingType') && component.includes('api.updatePricingLanguage'), 'تغییر فعال‌بودن نوع/زبان مستقل نیست');
   assert.ok(component.includes('mode === \'immediate\'') && component.includes('mode === \'scheduled\''), 'دو حالت اجرا موجود نیست');
   assert.ok(component.includes('jalaliToUtcIso(') && component.includes('isPastIso('), 'تبدیل و اعتبارسنجی زمان انجام نمی‌شود');
   assert.ok(component.includes('api.pricingVersion(') && component.includes('historyNeighbors('), 'تاریخچه به نسخه کامل متصل نیست');

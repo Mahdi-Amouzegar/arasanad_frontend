@@ -1,6 +1,6 @@
 /**
  * انتخاب فایل از طریق منوی واقعی Telegram Web و FileChooser CDP.
- * ⚠️ فقط تا پیشنمایش؛ ارسال در گام بعد انجام میشود.
+ * ⚠️ فقط تا پیش‌نمایش؛ ارسال در گام بعد انجام می‌شود.
  */
 
 import { connect, sleep } from './cdp.mjs';
@@ -21,7 +21,7 @@ let resolveChooser;
 const chooser = new Promise((resolve) => { resolveChooser = resolve; });
 const off = c.on('Page.fileChooserOpened', (params) => { off(); resolveChooser(params); });
 
-// منوی پیوست: اگر از قبل باز نیست، با کلیک واقعی باز میشود.
+// منوی پیوست: اگر از قبل باز نیست، با کلیک واقعی باز می‌شود.
 const menuState = await c.evaluate(`(() => {
   const item = [...document.querySelectorAll('.btn-menu-item')]
     .find((e) => /Photo or Video|Document/i.test(e.innerText || ''));

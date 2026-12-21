@@ -4,7 +4,7 @@
  * فاز ۱۲٫۵ (زیرفاز ب) — داشبورد واقعی سفارش‌دهنده.
  *
  * ⚠️ تمام اعداد و فهرست‌ها از `/api/v1/panel/dashboard` خوانده می‌شوند
- *    (همان جداول D1 که فهرست سفارش‌ها و کیف پول از آنها می‌خوانند).
+ *    (همان جداول D1 که فهرست سفارش‌ها و کیف پول از آن‌ها می‌خوانند).
  * ⚠️ «اقدام موردنیاز» در بالاترین نقطه قرار دارد تا سفارش‌دهنده نخستین کاری
  *    که باید انجام دهد را ببیند (design.md §8.1).
  */
@@ -145,7 +145,7 @@ export function CustomerDashboard() {
             <EmptyState
               icon={<Icon semantic="status.approved" size={26} />}
               title="کاری در انتظار شما نیست"
-              description="زمانی که نرخی تأیید شود یا فایلی آماده گردد، اقدام لازم در اینجا نمایش داده می‌شود."
+              description="زمانی که نرخی تأیید شود یا فایلی آماده گردد، اقدام لازم در این‌جا نمایش داده می‌شود."
               action={<Link href="/panel/projects/new/" className="btn btn--primary btn--sm">ثبت سفارش تازه</Link>}
             />
           ) : (
@@ -182,7 +182,7 @@ export function CustomerDashboard() {
             <EmptyState
               icon={<Icon semantic="files.delivery" size={26} />}
               title="هنوز سفارشی ثبت نکرده‌اید"
-              description="نخستین سفارش خود را ثبت کنید تا وضعیت آن اینجا نمایش داده شود."
+              description="نخستین سفارش خود را ثبت کنید تا وضعیت آن این‌جا نمایش داده شود."
               action={<Link href="/panel/projects/new/" className="btn btn--primary btn--sm">ثبت سفارش</Link>}
             />
           ) : (
@@ -241,7 +241,7 @@ export function CustomerDashboard() {
         <CardBody>
           <div className="fin-stats">
             <div><span>موجودی قابل استفاده</span><strong><Money value={view.wallet.available} /></strong></div>
-            <div><span>موجودی رزروشده</span><strong><Money value={view.wallet.reserved} /></strong></div>
+            <div><span>موجودی رزرو‌شده</span><strong><Money value={view.wallet.reserved} /></strong></div>
             <div><span>پرداخت‌های در انتظار تأیید</span><strong>{view.pendingPayments.toLocaleString('fa-IR')}</strong></div>
           </div>
           <p className="prj-note">

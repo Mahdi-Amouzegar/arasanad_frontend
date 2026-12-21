@@ -2,9 +2,9 @@
  * UAT مرورگری واقعی B7 روی پشتهٔ محلی ایزوله (بدون Production).
  *
  * ⚠️ فقط localhost:8787 (Worker محلی + SQLite محلی) و localhost:3000 (Frontend
- *    محلی) را هدف میگیرد. نشستهای CDP 9222/9224 حفظ میشوند؛ فقط آدرس تبها
- *    تغییر میکند و در پایان به آدرس قبلی برگردانده میشود. هیچ توکن/Cookie در
- *    خروجی چاپ نمیشود.
+ *    محلی) را هدف می‌گیرد. نشست‌های CDP 9222/9224 حفظ می‌شوند؛ فقط آدرس تبها
+ *    تغییر می‌کند و در پایان به آدرس قبلی برگردانده می‌شود. هیچ توکن/Cookie در
+ *    خروجی چاپ نمی‌شود.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
@@ -23,7 +23,7 @@ function freshCodes() {
   ], { cwd: BE, encoding: 'utf8' });
   const admin = out.match(/مدیر:\s+(\S+)/)?.[1];
   const customer = out.match(/مشتری:\s+(\S+)/)?.[1];
-  if (!admin || !customer) throw new Error('نمیتوان کدهای آزمون محلی را خواند');
+  if (!admin || !customer) throw new Error('نمی‌توان کدهای آزمون محلی را خواند');
   return { admin, customer };
 }
 
@@ -68,11 +68,11 @@ if (opening.status !== 200) throw new Error(`ایجاد افتتاحیه نام�
 const summary = await api(customer.token, '/credit/me');
 const delta = summary.data.receivables - before.data.receivables;
 record('UAT-B7-01', delta === 5000 ? 'PASS' : 'FAIL',
-  `افزایش بدهی محاسبهشدهٔ سرور: ${delta} (پیش: ${before.data.receivables}، پس: ${summary.data.receivables})`);
+  `افزایش بدهی محاسبه‌شدهٔ سرور: ${delta} (پیش: ${before.data.receivables}، پس: ${summary.data.receivables})`);
 
 const preview = await api(admin.token, `/admin/balance-reminders/${customer.user.id}/preview`);
 record('UAT-B7-02', preview.status === 200 ? 'PASS' : 'FAIL',
-  `پیشنمایش یادآوری: ${preview.status}؛ بازهٔ مجاز اکنون: ${preview.data?.quietHours?.allowedNow}`);
+  `پیش‌نمایش یادآوری: ${preview.status}؛ بازهٔ مجاز اکنون: ${preview.data?.quietHours?.allowedNow}`);
 
 async function prepare(port, token, deviceId, url) {
   const tab = await connect(port, { fallbackToFirst: true });
@@ -128,7 +128,7 @@ await customerTab.navigate(`${WEB}/panel/reports/`);
 await customerTab.waitReady();
 await check(customerTab, 'UAT-B7-09', ['گزارش'], 'customer-reports-1440.png');
 
-// IDOR: مشتری با پارامتر دستکاریشدهٔ customerId نباید حساب دیگری ببیند.
+// IDOR: مشتری با پارامتر دست‌کاری‌شدهٔ customerId نباید حساب دیگری ببیند.
 const idor = await api(customer.token, `/reports/me/account-ledger?customerId=${admin.user.id}`);
 record('UAT-B7-10', idor.status === 200 && idor.data?.customer?.id === customer.user.id ? 'PASS' : 'FAIL',
   'شناسهٔ مشتری از نشست سرور استفاده شد');

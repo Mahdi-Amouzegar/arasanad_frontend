@@ -218,7 +218,7 @@ interface UploadEnvelope {
 
 /**
  * فاز ۱۲٫۲۷: خطای آپلود با اطلاعات لازم برای صف تیزپا.
- * `retryAfterMs` تنها در پاسخ ۴۲۹ از سرور می‌آید و محدودیت را دور نمیزند.
+ * `retryAfterMs` تنها در پاسخ ۴۲۹ از سرور می‌آید و محدودیت را دور نمی‌زند.
  */
 export class UploadRequestError extends Error {
   readonly code: string;
@@ -274,7 +274,7 @@ function xhrUpload(
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress?.(event.loaded, event.total, 'uploading');
     };
-    // پایان ارسال بایتها لزوماً بهمعنای ذخیره شدن در سرور نیست.
+    // پایان ارسال بایت‌ها لزوماً بهمعنای ذخیره شدن در سرور نیست.
     xhr.upload.onload = () => onProgress?.(file.size, file.size, 'confirming');
 
     xhr.onload = () => {

@@ -41,7 +41,7 @@ export function SiteSidebar({ onNavigate }: { onNavigate?: () => void }) {
       <nav className="public-side__nav" aria-label="ناوبری اصلی">
         {/* فاز ۹: گفتگو از همان ستون راست صفحات عمومی هم در دسترس است. */}
         <ChatEntryButton className="public-side__link" onNavigate={onNavigate} />
-        {/* فاز ۱۲٫۱: لینک سفارشات برای کاربران واردشده (مدیر: تمام سفارش‌ها). */}
+        {/* فاز ۱۲٫۱: لینک سفارشات برای کاربران وارد‌شده (مدیر: تمام سفارش‌ها). */}
         {/* فاز ۱۲٫۲-ب: پنل کاربری در منوی دراور سمت راست. */}
         {!loading && user ? (
           <Link

@@ -5,7 +5,7 @@
  *
  * ⚠️ `ProjectList` و `OrdersWorkspace` دیگر subscriber جداگانه ندارند؛
  *    هر دو از این هوک استفاده می‌کنند. Toast سراسریهمچنین توسط
- *    `BusinessToastBridge` صادر می‌شود و در اینجا تکرار نمی‌شود.
+ *    `BusinessToastBridge` صادر می‌شود و در این‌جا تکرار نمی‌شود.
  */
 
 import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';

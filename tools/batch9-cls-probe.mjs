@@ -1,6 +1,6 @@
 /**
  * Batch 9 — متمرکز: منابع Layout Shift در /pricing/ و /admin/ (768px).
- * مشخص میکند کدام عنصر هنگام بارگذاری جابجایی ایجاد میکند.
+ * مشخص می‌کند کدام عنصر هنگام بارگذاری جابه‌جایی ایجاد می‌کند.
  */
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';

@@ -4,9 +4,9 @@
  * استفاده:
  *   node tools/phase-12-66-telegram-uat-step.mjs <label> <photo|document> <file1[,file2...]>
  *
- * ⚠️ مجوز مالک برای پیامها و فایلهای آزمایشی از پیش صادر شده است.
- * ⚠️ ترتیبی: Foreground → waitReady → منو → chooser → پیشنمایش → ارسال →
- *    انتظار پاسخ ربات. هیچ دستور همزمان یا Build موازی اجرا نمیشود.
+ * ⚠️ مجوز مالک برای پیام‌ها و فایل‌های آزمایشی از پیش صادر شده است.
+ * ⚠️ ترتیبی: Foreground → waitReady → منو → chooser → پیش‌نمایش → ارسال →
+ *    انتظار پاسخ ربات. هیچ دستور هم‌زمان یا Build موازی اجرا نمی‌شود.
  */
 
 import { connect, sleep } from './cdp.mjs';
@@ -67,7 +67,7 @@ await c.send('DOM.setFileInputFiles', { files: FILES, backendNodeId: params.back
 await c.bringToFront();
 await sleep(3200);
 
-// ۳) پیشنمایش و دکمهٔ ارسال
+// ۳) پیش‌نمایش و دکمهٔ ارسال
 const preview = await c.evaluate(`(() => {
   const popup = document.querySelector('.popup-send-photo.active, .popup-new-media.active, .popup-send-file.active, .popup.active');
   const btn = (popup ?? document).querySelector('.simple-message-input-confirm, [aria-label="Send"]');
@@ -88,7 +88,7 @@ for (let i = 0; i < 30; i += 1) {
   await sleep(1000);
   tail = await c.evaluate(`(() => (document.querySelector('#column-center')?.innerText || document.body.innerText || '').slice(-1000))()`, { timeoutMs: 8000 }).catch(() => '');
   const changed = tail.slice(-400) !== beforeTail;
-  if (changed && /پیشنویس|فایل در پیشنویس|فرایند حساس|فرمت فایل مجاز|دریافت نشد|ذخیرهسازی فایل ناموفق|حداکثر/.test(tail.slice(-700))) break;
+  if (changed && /پیش‌نویس|فایل در پیش‌نویس|فرایند حساس|فرمت فایل مجاز|دریافت نشد|ذخیره‌سازی فایل ناموفق|حداکثر/.test(tail.slice(-700))) break;
 }
 
 const info = await c.evaluate(`(() => ({

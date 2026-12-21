@@ -435,7 +435,7 @@ export function AdminLedgerReportsPanel() {
                       <th scope="col">روش</th>
                       <th scope="col">وضعیت</th>
                       <th scope="col">اعلامی</th>
-                      <th scope="col">تأییدشده</th>
+                      <th scope="col">تأیید‌شده</th>
                       <th scope="col">نقدی</th>
                       <th scope="col">کیف پول</th>
                       <th scope="col">تخصیص کل</th>
@@ -449,7 +449,7 @@ export function AdminLedgerReportsPanel() {
                         <td>{row.customerName ?? '—'}</td>
                         <td>{row.projectCode ?? '—'}</td>
                         <td>{row.purpose}</td>
-                        <td>{row.provider}/{row.status === 'approved' ? 'تأییدشده' : row.status}</td>
+                        <td>{row.provider}/{row.status === 'approved' ? 'تأیید‌شده' : row.status}</td>
                         <td><Badge tone={row.status === 'approved' ? 'success' : row.status === 'pending' ? 'warning' : 'neutral'}>{row.status}</Badge></td>
                         <td><Money value={row.declaredAmount} /></td>
                         <td>{row.approvedAmount === null ? '—' : <Money value={row.approvedAmount} />}</td>

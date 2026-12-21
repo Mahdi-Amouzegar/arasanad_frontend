@@ -16,7 +16,7 @@ const component = (name) => read(`components/projects/${name}`);
 
 // فاز ۱۲٫۵۳: مسیر خروجی مستقل برای هر فایل تست؛ پیش‌تر هر دو فایل روی
 // `.test-build/workflow` مشترک کامپایل و بازنویسی می‌کردند و در اجرای موازی
-// خروجی نیمه‌کاره/ناهمزمان باعث `buildOrderWorkflow is not a function` می‌شد.
+// خروجی نیمه‌کاره/ناهم‌زمان باعث `buildOrderWorkflow is not a function` می‌شد.
 const outDir = path.join(root, '.test-build', 'workflow-1246');
 mkdirSync(outDir, { recursive: true });
 writeFileSync(path.join(outDir, 'package.json'), JSON.stringify({ type: 'module' }));

@@ -16,23 +16,23 @@ export const CUSTOMER_ACCESS_LABELS: Record<CustomerAccessStatus, string> = {
 export const SECURITY_STATUS_LABELS: Record<string, string> = {
   active: 'فعال',
   suspended: 'مسدود',
-  deleted: 'حذفشده',
+  deleted: 'حذف‌شده',
 };
 
 export const WALLET_TRANSACTION_LABELS: Record<string, string> = {
   credit: 'افزایش موجودی',
   debit: 'کاهش موجودی',
   reserve: 'رزرو مبلغ',
-  release: 'آزاد‌سازی مبلغ رزروشده',
+  release: 'آزاد‌سازی مبلغ رزرو‌شده',
   spend: 'مصرف اعتبار',
 };
 
 export const FINANCE_STAT_LABELS: Record<string, string> = {
   // فاز ۱۲٫۶۶/۱۰۹: این شاخص «ناخالص» است و مازاد برگشتی به کیف پول را هم
   // شامل می‌شود؛ با «پرداخت مؤثر» (خالص) اشتباه گرفته نشود.
-  approvedTotal: 'مجموع واریزهای ناخالص تأییدشده',
+  approvedTotal: 'مجموع واریزهای ناخالص تأیید‌شده',
   walletAvailable: 'موجودی آزاد کیف پول‌ها',
-  walletReserved: 'موجودی رزروشده کیف پول‌ها',
+  walletReserved: 'موجودی رزرو‌شده کیف پول‌ها',
   escrowTotal: 'مانده امانی سفارش‌ها',
   // جزء معادلهٔ تراز (وجه تسویه‌شدهٔ امانی)؛ نه درآمد تحقق‌یافتهٔ گزارش.
   revenueTotal: 'وجه تسویه‌شدهٔ امانی (جزء معادلهٔ تراز)',

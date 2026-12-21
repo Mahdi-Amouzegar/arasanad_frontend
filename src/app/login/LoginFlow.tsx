@@ -82,7 +82,7 @@ export function LoginFlow() {
     setMode('choose');
   }, [stopAll]);
 
-  // کاربر واردشده به صفحه‌ی ورود دسترسی ندارد
+  // کاربر وارد‌شده به صفحه‌ی ورود دسترسی ندارد
   useEffect(() => {
     if (!loading && user) {
       router.replace(postLoginTarget(new URLSearchParams(window.location.search).get('next'), roleRef.current));
@@ -189,7 +189,7 @@ export function LoginFlow() {
           <span className="eyebrow">ورود امن</span>
           <h2 className="section-head__title">روش ورود را انتخاب کنید</h2>
           <p className="login-lead">
-            بدون رمز عبور. بسته به اینکه روی این دستگاه به تلگرام دسترسی دارید یا نه،
+            بدون رمز عبور. بسته به این‌که روی این دستگاه به تلگرام دسترسی دارید یا نه،
             یکی از دو مسیر زیر را انتخاب کنید.
           </p>
         </div>

@@ -106,7 +106,7 @@ test('P1266-A4-F02: نمای مشتری و مدیر از هم جدا و سابق
   assert.equal(referenceStateLabel('expired'), 'منقضی');
   assert.equal(customerReferenceStateLabel('expired', 'manual'), CUSTOMER_EXPIRED_LABEL);
   assert.equal(customerReferenceStateLabel('expired', 'online'), 'منقضی');
-  assert.equal(customerReferenceStateLabel('approved', 'manual'), 'تأییدشده');
+  assert.equal(customerReferenceStateLabel('approved', 'manual'), 'تأیید‌شده');
   assert.ok(REFERENCE_STATE_FILTERS.some((item) => item.value === 'expired'));
 
   const center = read('src/components/finance/PaymentCenter.tsx');

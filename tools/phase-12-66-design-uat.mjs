@@ -19,7 +19,7 @@ async function newTab(port, token) {
   const target = await response.json();
   const tab = await connect(port, { urlIncludes: target.url });
   await tab.bringToFront();
-  // توکن باید در اوریجین واقعی ذخیره شود؛ تزریق در about:blank بیاثر است.
+  // توکن باید در اوریجین واقعی ذخیره شود؛ تزریق در about:blank بی‌اثر است.
   await tab.navigate('http://localhost:3000/');
   await tab.evaluate(`localStorage.setItem('arasanad_token', ${JSON.stringify(token)})`);
   return tab;

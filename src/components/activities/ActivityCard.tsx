@@ -51,7 +51,7 @@ function statusLabel(status: string | null): string {
   return entry?.label ?? status;
 }
 
-/** پیوست‌ها فقط برای کارتهایی بارگذاری می‌شوند که واقعاً پیوست دارند. */
+/** پیوست‌ها فقط برای کارت‌هایی بارگذاری می‌شوند که واقعاً پیوست دارند. */
 function ActivityAttachments({ activityId }: { activityId: string }) {
   const { authedRequest } = useAuth();
   const filesApi = useMemo(() => createFilesApi(authedRequest), [authedRequest]);

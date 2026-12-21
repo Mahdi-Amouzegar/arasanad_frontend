@@ -44,7 +44,7 @@ const MODES: Array<{ id: ResetMode; title: string; note: string; risk: string }>
   {
     id: '2',
     title: 'داده‌های عملیاتی و کاربران عادی',
-    note: 'علاوه بر داده‌های عملیاتی، کاربران عادی، نشست‌ها و لینک‌های تلگرام آنها حذف می‌شوند.',
+    note: 'علاوه بر داده‌های عملیاتی، کاربران عادی، نشست‌ها و لینک‌های تلگرام آن‌ها حذف می‌شوند.',
     risk: 'بسیار خطرناک',
   },
   {
@@ -156,7 +156,7 @@ export function DangerZone() {
         <CardHeader title="منطقه پرخطر" />
         <CardBody>
           <p className="prj-error" role="alert">
-            ⚠️ عملیات‌های این صفحه بازگشتپذیر نیستند. قبل از اجرا، پشتیبان تازه و تأییدشده لازم است.
+            ⚠️ عملیات‌های این صفحه بازگشتپذیر نیستند. قبل از اجرا، پشتیبان تازه و تأیید‌شده لازم است.
           </p>
           <div className="danger-modes" role="radiogroup" aria-label="حالت پاک‌سازی">
             {MODES.map((item) => (

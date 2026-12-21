@@ -1,4 +1,4 @@
-/** فاز ۱۲٫۱۱ — پیش‌نویس سفارش تازه‌ی پرشده از پیام‌های فورواردشده. */
+/** فاز ۱۲٫۱۱ — پیش‌نویس سفارش تازه‌ی پرشده از پیام‌های فوروارد‌شده. */
 
 import { FORWARD_DRAFT_MAX_AGE_MS, ORDER_DESCRIPTION_MAX } from './forward-core.mjs';
 
@@ -55,7 +55,7 @@ export function saveForwardDraft(draft: ForwardDraft): void {
   }
 }
 
-/** خواندن یکبارهمصرف: بلافاصله حذف می‌شود تا بارگذاری دوباره تکرار نشود. */
+/** خواندن یک‌بارهمصرف: بلافاصله حذف می‌شود تا بارگذاری دوباره تکرار نشود. */
 export function loadForwardDraft(): ForwardDraft | null {
   if (typeof window === 'undefined') return null;
   try {

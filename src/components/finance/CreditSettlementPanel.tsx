@@ -62,7 +62,7 @@ interface SettlementInfo {
 
 const STATUS_LABEL: Record<string, string> = {
   pending: 'در انتظار تأیید',
-  approved: 'تأییدشده',
+  approved: 'تأیید‌شده',
   rejected: 'ردشده',
   failed: 'ناموفق',
 };
@@ -270,7 +270,7 @@ export function CreditSettlementPanel() {
                   <tr>
                     <th scope="col">شناسه پرداخت</th>
                     <th scope="col">مبلغ اعلامی</th>
-                    <th scope="col">مبلغ تأییدشده</th>
+                    <th scope="col">مبلغ تأیید‌شده</th>
                     <th scope="col">وضعیت</th>
                     <th scope="col">تاریخ</th>
                   </tr>

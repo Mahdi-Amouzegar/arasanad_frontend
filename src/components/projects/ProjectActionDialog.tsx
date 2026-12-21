@@ -100,7 +100,7 @@ export function ProjectActionDialog({
       : (project.finance?.finalTarget ?? 0),
   );
   // در مرحلهٔ بیعانه هیچ پرداخت نهایی وجود ندارد، پس `approvedTotal` همان
-  // جمع تأییدشدهٔ بیعانه است و یک عدد برای هر دو مرحله کافی است.
+  // جمع تأیید‌شدهٔ بیعانه است و یک عدد برای هر دو مرحله کافی است.
   const orderPaid = Number(project.finance?.approvedTotal ?? 0);
   const stageRemaining = Math.max(0, orderTotal - orderPaid);
   const walletAvailable = Math.max(0, Number(project.walletAvailable ?? 0));

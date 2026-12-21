@@ -58,7 +58,7 @@ const count = (html, needle) => html.split(needle).length - 1;
 test('empty input renders a status message', () => {
   const html = render({ steps: [] });
   assert.match(html, /timeline__empty/);
-  assert.match(html, /مرحلهای برای نمایش وجود ندارد/);
+  assert.match(html, /مرحله‌ای برای نمایش وجود ندارد/);
   assert.doesNotMatch(html, /<ol/);
 });
 
@@ -199,7 +199,7 @@ test('disabled states never expose a clickable marker even with tooltips enabled
 });
 test('loading state is announced and empty state is customizable', () => {
   assert.match(render({ steps: [], loading: true }), /aria-busy="true"/);
-  assert.match(render({ steps: [], emptyLabel: 'هیچ مرحلهای نیست' }), /هیچ مرحلهای نیست/);
+  assert.match(render({ steps: [], emptyLabel: 'هیچ مرحله‌ای نیست' }), /هیچ مرحله‌ای نیست/);
 });
 
 test('pure clickability helper covers all guards', () => {

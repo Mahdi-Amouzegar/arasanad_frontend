@@ -148,7 +148,7 @@ test('U-03-F7: لینک «ورود به حساب» فقط برای مهمان ا
   const sidebar = read('src/components/public/SiteSidebar.tsx');
   assert.ok(sidebar.includes('useAuth'), 'وضعیت ورود خوانده نمی‌شود');
   const cta = sidebar.slice(sidebar.indexOf('public-side__cta-link') - 200, sidebar.indexOf('public-side__cta-link') + 120);
-  assert.ok(cta.includes('!user'), 'لینک ورود برای کاربر واردشده پنهان نیست');
+  assert.ok(cta.includes('!user'), 'لینک ورود برای کاربر وارد‌شده پنهان نیست');
 });
 
 test('U-03-F8: جدول جامع سفارشات با مرتب‌سازی، فیلتر و جزئیات مالی', () => {

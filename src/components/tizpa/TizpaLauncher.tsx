@@ -157,7 +157,7 @@ export function TizpaLauncher() {
   const [result, setResult] = useState<TizpaCreateResult | null>(null);
   const keyRef = useRef<{ signature: string; key: string } | null>(null);
   const closingRef = useRef(false);
-  /** هر بازشدن پنجره یک نشست مستقل است؛ پاسخهای دیررس نشست قبل نادیده گرفته می‌شوند. */
+  /** هر بازشدن پنجره یک نشست مستقل است؛ پاسخ‌های دیررس نشست قبل نادیده گرفته می‌شوند. */
   const sessionRef = useRef(0);
   const operationKeyRef = useRef<string | null>(null);
   const resultRef = useRef<TizpaCreateResult | null>(null);
@@ -777,7 +777,7 @@ export function TizpaLauncher() {
                   onDrop={onDrop}
                 >
                   <Icon name="upload" size={22} />
-                  <p>فایل‌ها را اینجا بکشید یا از طریق دکمهٔ زیر انتخاب کنید</p>
+                  <p>فایل‌ها را این‌جا بکشید یا از طریق دکمهٔ زیر انتخاب کنید</p>
                   <Button
                     type="button"
                     variant="secondary"

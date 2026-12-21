@@ -317,7 +317,7 @@ function responsibleFor(
   return stage.responsible;
 }
 
-/** توضیح مرحلهٔ پایانی بسته به اینکه سفارش تکمیل شده یا فقط آمادهٔ تحویل است. */
+/** توضیح مرحلهٔ پایانی بسته به این‌که سفارش تکمیل شده یا فقط آمادهٔ تحویل است. */
 function descriptionFor(stage: StageDef, role: WorkflowRole, status: string): string {
   if (stage.id === 'completed' && (status === 'ready_for_delivery' || status === 'delivered')) {
     return role === 'admin'
@@ -584,7 +584,7 @@ export function buildOrderWorkflow(
   };
 }
 
-/** آیا مرحلهای قابل کلیک است؟ مراحل جاری/تکمیل‌شده/ردشده جزئیات می‌دهد. */
+/** آیا مرحله‌ای قابل کلیک است؟ مراحل جاری/تکمیل‌شده/ردشده جزئیات می‌دهد. */
 export function isStageInteractive(step: TimelineStep): boolean {
   return (
     !step.disabled &&

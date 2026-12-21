@@ -19,7 +19,7 @@ test('P1231FE-01: برچسب‌های فارسی وضعیت و تراکنش و �
   const labels = read('src/lib/admin/labels.ts');
   for (const text of [
     "normal: 'عادی'", "credit: 'اعتباری'", "disabled: 'غیرفعال'",
-    "spend: 'مصرف اعتبار'", "release: 'آزاد‌سازی مبلغ رزروشده'",
+    "spend: 'مصرف اعتبار'", "release: 'آزاد‌سازی مبلغ رزرو‌شده'",
     "refundPaid: 'برگشت وجه پرداخت‌شده'", 'وضعیت نامشخص', 'سایر تراکنش‌ها', 'مورد مالی',
   ]) assert.match(labels, new RegExp(text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 });

@@ -15,7 +15,7 @@ const css = read('styles/activities.css');
 test('P1253-D05: فرم یادداشت جمع‌شونده است و محتوا رندر می‌ماند', () => {
   assert.match(detail, /<details className="prj-note-composer">/);
   assert.match(detail, /<summary>افزودن یادداشت<\/summary>/);
-  // فرم داخل details می‌ماند تا مقدار واردشده با بستن نباید از بین برود.
+  // فرم داخل details می‌ماند تا مقدار وارد‌شده با بستن نباید از بین برود.
   const block = detail.match(/<details className="prj-note-composer">[\s\S]*?<\/details>/)?.[0] ?? '';
   assert.ok(block.includes('id="prj-note"'), 'textarea داخل details باقی مانده است');
   assert.match(css, /\.prj-note-composer \{/);

@@ -45,7 +45,7 @@ export function dedupeRealtimeEvents(events) {
   return result;
 }
 
-/** بزرگترین seq معتبر؛ مبنای cursor بعدی. */
+/** بزرگ‌ترین seq معتبر؛ مبنای cursor بعدی. */
 export function nextCursorFrom(events, fallback = 0) {
   let cursor = Number.isFinite(fallback) ? Math.max(0, Math.floor(fallback)) : 0;
   for (const event of Array.isArray(events) ? events : []) {

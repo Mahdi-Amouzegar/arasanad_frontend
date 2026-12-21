@@ -648,7 +648,7 @@ export function AdminUsers() {
                 </strong>
               </div>
               <div>
-                <span>رزروشده</span>
+                <span>رزرو‌شده</span>
                 <strong>
                   <Money value={selected.wallet?.reserved ?? 0} />
                 </strong>
@@ -1184,7 +1184,7 @@ export function AdminAudit() {
             <EmptyState
               icon={<Icon name="receipt" size={26} />}
               title="رویدادی یافت نشد"
-              description="پس از نخستین عملیات مدیریتی، رویداد‌ها اینجا ثبت می‌شوند."
+              description="پس از نخستین عملیات مدیریتی، رویداد‌ها این‌جا ثبت می‌شوند."
             />
           ) : (
             <div className="prj-table-wrap">
@@ -1358,7 +1358,7 @@ export function AdminMessages() {
             <EmptyState
               icon={<Icon name="message" size={26} />}
               title="گفتگویی وجود ندارد"
-              description="پس از نخستین پیام سفارش‌دهنده، گفتگو‌ها اینجا دیده می‌شوند."
+              description="پس از نخستین پیام سفارش‌دهنده، گفتگو‌ها این‌جا دیده می‌شوند."
             />
           ) : (
             <div className="prj-table-wrap">

@@ -39,7 +39,7 @@ const LEDGER_KIND_LABEL: Record<string, string> = {
 };
 
 const QUALITY_LABEL: Record<string, string> = {
-  verified: 'تأییدشده',
+  verified: 'تأیید‌شده',
   legacy: 'دادهٔ تاریخی',
   inconsistent: 'ناسازگار',
 };
@@ -147,7 +147,7 @@ export function CustomerFinanceReport() {
                           <th scope="col">تاریخ</th>
                           <th scope="col">رخداد</th>
                           <th scope="col">اعلام‌شده (تومان)</th>
-                          <th scope="col">تأییدشده (تومان)</th>
+                          <th scope="col">تأیید‌شده (تومان)</th>
                           <th scope="col">تخصیص به سفارش (تومان)</th>
                           <th scope="col">برگشت به کیف پول (تومان)</th>
                           <th scope="col">مانده پس از رخداد (تومان)</th>
@@ -159,7 +159,7 @@ export function CustomerFinanceReport() {
                             <td data-label="تاریخ"><JalaliDate value={row.at} variant="date" /></td>
                             <td data-label="رخداد">{LEDGER_KIND_LABEL[row.kind] ?? row.kind}</td>
                             <td className="rpt-num" data-label="اعلام‌شده"><Money value={row.declared} withUnit={false} /></td>
-                            <td className="rpt-num" data-label="تأییدشده"><Money value={row.approved} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="تأیید‌شده"><Money value={row.approved} withUnit={false} /></td>
                             <td className="rpt-num" data-label="تخصیص به سفارش"><Money value={row.escrowAllocated} withUnit={false} /></td>
                             <td className="rpt-num" data-label="برگشت به کیف پول"><Money value={row.walletReturned} withUnit={false} /></td>
                             <td className="rpt-num" data-label="مانده پس از رخداد">
@@ -203,19 +203,19 @@ export function CustomerFinanceReport() {
               {summary ? (
                 <div className="rpt-kpis">
                   <Kpi label="ارزش سفارش‌ها" value={summary.orderValue} hint="جمع مبلغ سفارش‌های شما" />
-                  <Kpi label="پرداخت مؤثر" value={summary.effectivePaid} hint="تأییدشده منهای برگشت به کیف پول" accent />
+                  <Kpi label="پرداخت مؤثر" value={summary.effectivePaid} hint="تأیید‌شده منهای برگشت به کیف پول" accent />
                   <Kpi label="ماندهٔ قابل پرداخت" value={summary.openBalance} hint="مبلغ باقی‌ماندهٔ سفارش‌ها" />
                   <Kpi label="در انتظار تأیید" value={summary.pendingDeclared} hint="اعلام‌شدهٔ تأییدنشده (پرداخت نیست)" />
                   <Kpi label="کیف پول آزاد" value={summary.walletAvailable} hint="قابل استفاده در پرداخت‌ها" />
-                  <Kpi label="کیف پول رزرو" value={summary.walletReserved} hint="رزروشده برای اعلام‌های در انتظار" />
-                  <Kpi label="امانی نزد آراسند" value={escrowHeld} hint="مبلغ تأییدشدهٔ سفارش‌های باز شما" />
+                  <Kpi label="کیف پول رزرو" value={summary.walletReserved} hint="رزرو‌شده برای اعلام‌های در انتظار" />
+                  <Kpi label="امانی نزد آراسند" value={escrowHeld} hint="مبلغ تأیید‌شدهٔ سفارش‌های باز شما" />
                 </div>
               ) : null}
 
               {orders.length === 0 ? (
                 <EmptyState
                   title="هنوز سفارشی ثبت نکرده‌اید"
-                  description="پس از ثبت اولین سفارش، خلاصهٔ مالی و گردش پرداخت‌ها اینجا نمایش داده می‌شود."
+                  description="پس از ثبت اولین سفارش، خلاصهٔ مالی و گردش پرداخت‌ها این‌جا نمایش داده می‌شود."
                 />
               ) : (
                 <div className="prj-table-wrap">

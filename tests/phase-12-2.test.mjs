@@ -19,7 +19,7 @@ test('P122-01: دکمهٔ «پنل کاربری» در منوی دراور سم�
   const at = sidebar.indexOf('<span>پنل کاربری</span>');
   assert.ok(at >= 0, 'آیتم پنل کاربری در سایدبار نیست');
   const section = sidebar.slice(Math.max(0, at - 320), at + 40);
-  assert.ok(section.includes("!loading && user"), 'آیتم فقط برای کاربر واردشده است');
+  assert.ok(section.includes("!loading && user"), 'آیتم فقط برای کاربر وارد‌شده است');
   assert.ok(section.includes("user.role === 'admin' ? '/admin/' : '/panel/'"), 'مقصد نقشمحور نیست');
   assert.ok(section.includes('onClick={onNavigate}'), 'دراور پس از کلیک بسته نمی‌شود');
 });

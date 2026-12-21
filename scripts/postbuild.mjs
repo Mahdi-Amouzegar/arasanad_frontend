@@ -5,7 +5,7 @@
 //   ۱. اطمینان از وجود .nojekyll (بدون آن GitHub Pages پوشه‌ی _next را نادیده می‌گیرد)
 //   ۲. جلوگیری از انتشار فایل‌های داخلی (*.md و پوشههای ممنوع)
 //   ۳. بررسی مسیر داراییها و manifest/favicon
-//   ۴. بررسی اینکه هیچ پیشوند قدیمی /arasanad_frontend/ و هیچ آدرس
+//   ۴. بررسی این‌که هیچ پیشوند قدیمی /arasanad_frontend/ و هیچ آدرس
 //      قدیمی workers.dev / github.io در خروجی نمانده باشد
 //   ۵. تولید sitemap.xml و robots.txt با مبدأ دامنه‌ی اختصاصی
 //   ۶. پایش نیم‌فاصله (U+200C) در HTML و JS خروجی (استاندارد ۸٫۶)
@@ -123,7 +123,7 @@ if (BASE_PATH && homeHtml.includes(`${BASE_PATH}${BASE_PATH}`)) {
 }
 
 // ⚠️ Next مسیر basePath را برای metadata (manifest و icons) اعمال نمی‌کند؛
-//    `asset()` در layout مسئول ساخت آنهاست.
+//    `asset()` در layout مسئول ساخت آن‌هاست.
 for (const required of ['manifest.webmanifest', 'favicon.svg']) {
   if (!homeHtml.includes(`${BASE_PATH}/${required}`)) {
     failures.push(`مسیر ${required} نادرست است (باید با asset() ساخته شود)`);

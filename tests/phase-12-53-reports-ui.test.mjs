@@ -63,7 +63,7 @@ test('P1253-RP06: فیلتر و مرتب‌سازی و صفحه‌بندی سم�
   assert.match(panel, /reportOrders\(\{/);
   assert.match(api, /reportOrders\(query = \{\}\)/);
   assert.match(api, /\/admin\/reports\/orders/);
-  // فرانت نباید ردیف‌ها را برای فیلتر مالی دستکاری کند.
+  // فرانت نباید ردیف‌ها را برای فیلتر مالی دست‌کاری کند.
   assert.ok(!panel.includes('.filter((row) => row.openBalance'), 'فیلتر مالی محلی مجاز نیست');
 });
 

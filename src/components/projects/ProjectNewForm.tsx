@@ -226,7 +226,7 @@ export function ProjectNewForm() {
     };
   }, []);
 
-  // فاز ۱۲٫۱۱: پیام‌ها و فایل‌های فورواردشده یک‌بار در فرم قرار می‌گیرند.
+  // فاز ۱۲٫۱۱: پیام‌ها و فایل‌های فوروارد‌شده یک‌بار در فرم قرار می‌گیرند.
   useEffect(() => {
     const draft = loadForwardDraft();
     if (!draft) return;

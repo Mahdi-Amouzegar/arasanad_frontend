@@ -119,9 +119,9 @@ export function RateCorrectionPanel({ projectId, canCorrect, onChanged }: RateCo
       }
 
       const result = await api.correctRate(projectId, input);
-      // زيرفاز ١٦: سرور تعيين ميکند که آيا کاهش، مازاد واقعی ايجاد کرده و
-      // مبلغ آن را به کيف پول موجود مشتری منتقل کرده است يا خير. فرانت فقط
-      // عدد برگشتی از سرور را نمايش ميدهد و هيچ محاسبه‌ای نميکند.
+      // زیرفاز ۱۶: سرور تعیین می‌کند که آیا کاهش، مازاد واقعی ایجاد کرده و
+      // مبلغ آن را به کیف پول موجود مشتری منتقل کرده است یا خیر. فرانت فقط
+      // عدد برگشتی از سرور را نمایش می‌دهد و هیچ محاسبه‌ای نمی‌کند.
       const surplus = Number(
         (result as { surplusToWallet?: unknown } | null)?.surplusToWallet ?? 0,
       );

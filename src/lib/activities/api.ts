@@ -56,7 +56,7 @@ export interface ActivityPage {
   activities: ActivityItem[];
   hasMore: boolean;
   unseenTotal: number;
-  /** فاز ۱۲٫۱۴-د: شناسه کارت بازبینی باز، برای غیرفعالسازی دکمه ثبت تازه. */
+  /** فاز ۱۲٫۱۴-د: شناسه کارت بازبینی باز، برای غیرفعال‌سازی دکمه ثبت تازه. */
   openDispute: string | null;
   /** فاز ۱۲٫۱۵: درخواست واریز در انتظار و کارت مربوط به آن. */
   pendingPayment?: {

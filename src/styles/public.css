@@ -73,7 +73,7 @@
 }
 
 .account-menu__panel {
-  /* ⚠️ موقعیت با style درون‌خطی (fixed) تنظیم می‌شود؛ اینجا فقط ظاهر */
+  /* ⚠️ موقعیت با style درون‌خطی (fixed) تنظیم می‌شود؛ این‌جا فقط ظاهر */
   z-index: 2000;
   display: grid;
   gap: 2px;

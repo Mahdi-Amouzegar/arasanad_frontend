@@ -4,7 +4,7 @@
  * فاز ۱۲٫۳۴ — تنظیمات نرخ‌نامه از طریق ماتریس نوع × زبان.
  *
  * ⚠️ تمام نرخ‌ها و نسخه‌ها از API مدیریت خوانده می‌شوند؛ هیچ قیمت
- *    پیشفرضی در کلاینت ساخته نمی‌شود. زمان‌بندی فقط درخواست است و تصمیم نهایی
+ *    پیش‌فرضی در کلاینت ساخته نمی‌شود. زمان‌بندی فقط درخواست است و تصمیم نهایی
  *    دربارهٔ زمان اجرا با سرور است.
  */
 
@@ -83,7 +83,7 @@ export function PricingSettings() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
 
-  // ذخیرهٔ پیشنویسها هنگام افزودن نوع یا تغییر وضعیت نباید سبب ازدسترفتن آنها شود.
+  // ذخیرهٔ پیش‌نویسها هنگام افزودن نوع یا تغییر وضعیت نباید سبب ازدسترفتن آن‌ها شود.
   const pricesRef = useRef(prices);
   useEffect(() => { pricesRef.current = prices; }, [prices]);
 
@@ -131,7 +131,7 @@ export function PricingSettings() {
     return () => { alive = false; };
   }, [api, tab, activeVersion]);
 
-  /** تاریخ و ساعت واردشده را برای نمایش پیش از ثبت تبدیل می‌کند. */
+  /** تاریخ و ساعت وارد‌شده را برای نمایش پیش از ثبت تبدیل می‌کند. */
   const scheduledIso = useMemo(() => {
     if (mode !== 'scheduled') return null;
     const match = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(dateText.trim());
@@ -538,7 +538,7 @@ export function PricingSettings() {
             </div>
 
             {!activeVersion ? (
-              <EmptyState title="نسخهای ثبت نشده است" />
+              <EmptyState title="نسخه‌ای ثبت نشده است" />
             ) : (
               <>
                 <div className="pricing-history-meta">

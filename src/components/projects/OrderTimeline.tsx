@@ -34,7 +34,7 @@ const RESPONSIBLE_LABEL: Record<'admin' | 'customer' | 'system', string> = {
 
 /**
  * لایهٔ اختصاصی سفارش روی کامپوننت پایه Timeline.
- * تمام منطق نقش/مسیر/پرداخت در `buildOrderWorkflow` است؛ اینجا فقط رندر و
+ * تمام منطق نقش/مسیر/پرداخت در `buildOrderWorkflow` است؛ این‌جا فقط رندر و
  * هدایت کلیک به کارت مربوطه انجام می‌شود.
  */
 export function OrderTimeline({ project, role, primaryAction, onStepAction }: OrderTimelineProps) {

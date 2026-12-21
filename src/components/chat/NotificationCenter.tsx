@@ -137,7 +137,7 @@ export function NotificationCenter() {
               <div className="chat-empty">
                 <span className="chat-empty__icon"><Icon name="inbox" size={24} /></span>
                 <p className="chat-empty__title">اعلانی ندارید</p>
-                <p className="chat-empty__text">رویدادهای مهم سفارش‌ها اینجا نمایش داده می‌شوند.</p>
+                <p className="chat-empty__text">رویدادهای مهم سفارش‌ها این‌جا نمایش داده می‌شوند.</p>
               </div>
             ) : null}
 

@@ -48,7 +48,7 @@ type View =
   | { name: 'ledger'; id: string; code: string; from: Tab };
 
 const QUALITY_LABEL: Record<string, string> = {
-  verified: 'تأییدشده',
+  verified: 'تأیید‌شده',
   legacy: 'دادهٔ تاریخی',
   inconsistent: 'ناسازگار',
 };
@@ -396,13 +396,13 @@ export function AdminReportsPanel() {
               <div className="prj-stack">
                 <div className="rpt-kpis">
                   <Kpi label="ارزش سفارش‌ها" value={overview.money.orderValue} hint="جمع تعهد سفارش‌های ثبت‌شده" />
-                  <Kpi label="پرداخت مؤثر" value={overview.money.effectivePaid} hint="تأییدشده منهای برگشت به کیف پول" accent />
+                  <Kpi label="پرداخت مؤثر" value={overview.money.effectivePaid} hint="تأیید‌شده منهای برگشت به کیف پول" accent />
                   <Kpi label="ماندهٔ باز" value={overview.money.openBalance} hint="ارزش سفارش منهای پرداخت مؤثر" />
                   <Kpi label="درآمد تحقق‌یافته (دفترکل)" value={overview.money.revenueSettled} hint="شناسایی خودکار درآمد پس از تکمیل خدمت (ledger_entries.account='revenue')" />
                   <Kpi label="امانی نزد ما" value={overview.money.escrowHeld} hint="موجودی واقعی حساب امانی" />
                   <Kpi label="در انتظار تأیید" value={overview.money.pendingDeclared} hint="اعلام‌شدهٔ تأییدنشده (پرداخت نیست)" />
                   <Kpi label="کیف پول آزاد" value={overview.money.walletAvailable} hint="قابل استفادهٔ مشتریان" />
-                  <Kpi label="کیف پول رزرو" value={overview.money.walletReserved} hint="رزروشده برای اعلام‌های در انتظار" />
+                  <Kpi label="کیف پول رزرو" value={overview.money.walletReserved} hint="رزرو‌شده برای اعلام‌های در انتظار" />
                 </div>
 
                 <div className="rpt-note" role="group" aria-label="ترکیب پرداخت و مانده">
@@ -429,7 +429,7 @@ export function AdminReportsPanel() {
                 </div>
 
                 <div className="rpt-quality">
-                  <Badge tone="success">دادهٔ تأییدشده: {overview.dataQuality.verified.toLocaleString('fa-IR')}</Badge>
+                  <Badge tone="success">دادهٔ تأیید‌شده: {overview.dataQuality.verified.toLocaleString('fa-IR')}</Badge>
                   <Badge tone="warning">دادهٔ تاریخی: {overview.dataQuality.legacy.toLocaleString('fa-IR')}</Badge>
                   <Badge tone="danger">ناسازگار: {overview.dataQuality.inconsistent.toLocaleString('fa-IR')}</Badge>
                 </div>
@@ -547,7 +547,7 @@ export function AdminReportsPanel() {
                   کیفیت داده
                   <select value={qualityFilter} onChange={(event) => { setQualityFilter(event.target.value); setPage(1); }}>
                     <option value="">همه</option>
-                    <option value="verified">تأییدشده</option>
+                    <option value="verified">تأیید‌شده</option>
                     <option value="legacy">تاریخی</option>
                     <option value="inconsistent">ناسازگار</option>
                   </select>
@@ -774,7 +774,7 @@ export function AdminReportsPanel() {
                 {ledger.rows.length === 0 ? (
                   <EmptyState
                     title="هنوز رخداد مالی ثبت نشده است"
-                    description="پس از اولین اعلام واریز، گردش مالی این سفارش اینجا ساخته می‌شود."
+                    description="پس از اولین اعلام واریز، گردش مالی این سفارش این‌جا ساخته می‌شود."
                   />
                 ) : (
                   <div className="prj-table-wrap">
@@ -784,7 +784,7 @@ export function AdminReportsPanel() {
                           <th scope="col">تاریخ</th>
                           <th scope="col">رخداد</th>
                           <th scope="col">اعلام‌شده (تومان)</th>
-                          <th scope="col">تأییدشده (تومان)</th>
+                          <th scope="col">تأیید‌شده (تومان)</th>
                           <th scope="col">تخصیص به سفارش (تومان)</th>
                           <th scope="col">برگشت به کیف پول (تومان)</th>
                           <th scope="col">مانده پس از رخداد (تومان)</th>
@@ -809,7 +809,7 @@ export function AdminReportsPanel() {
                               })()}
                             </td>
                             <td className="rpt-num" data-label="اعلام‌شده"><Money value={row.declared} withUnit={false} /></td>
-                            <td className="rpt-num" data-label="تأییدشده"><Money value={row.approved} withUnit={false} /></td>
+                            <td className="rpt-num" data-label="تأیید‌شده"><Money value={row.approved} withUnit={false} /></td>
                             <td className="rpt-num" data-label="تخصیص به سفارش"><Money value={row.escrowAllocated} withUnit={false} /></td>
                             <td className="rpt-num" data-label="برگشت به کیف پول"><Money value={row.walletReturned} withUnit={false} /></td>
                             <td className="rpt-num" data-label="مانده پس از رخداد">

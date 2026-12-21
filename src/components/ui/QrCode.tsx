@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import qrcode from 'qrcode-generator';
 
 export interface QrCodeProps {
-  /** متنی که در QR رمزگذاری می‌شود (اینجا: لینک ورود همراه با #code=…) */
+  /** متنی که در QR رمزگذاری می‌شود (این‌جا: لینک ورود همراه با #code=…) */
   value: string;
   size?: number;
   /** توضیح برای صفحه‌خوان؛ خود کد هرگز در aria گنجانده نمی‌شود */

@@ -30,8 +30,8 @@ test('P1266-M109-UI02: تأیید مبلغ بیشتر از اعلام‌شده �
   assert.match(approveDialog, /approvedNow > declaredCash/);
   assert.match(approveDialog, /data-testid="approve-over-declared-warning"/);
   assert.match(approveDialog, /role="alert"/);
-  assert.match(approveDialog, /هشدار: مبلغ تأییدشده/);
-  assert.match(approveDialog, /مازاد تأییدشده طبق قواعد سرور/);
+  assert.match(approveDialog, /هشدار: مبلغ تأیید‌شده/);
+  assert.match(approveDialog, /مازاد تأیید‌شده طبق قواعد سرور/);
 });
 
 test('P1266-M109-UI03: درخواست رد پرداخت بدنهٔ صریح (receivedAmount) می‌فرستد نه بدنهٔ خالی', () => {
@@ -43,7 +43,7 @@ test('P1266-M109-UI03: درخواست رد پرداخت بدنهٔ صریح (rec
 });
 
 test('P1266-M109-UI04: برچسب‌ها ناخالص/مؤثر و منبع درآمد دفترکل را از هم جدا می‌کنند', () => {
-  assert.match(labels, /approvedTotal: 'مجموع واریزهای ناخالص تأییدشده'/);
+  assert.match(labels, /approvedTotal: 'مجموع واریزهای ناخالص تأیید‌شده'/);
   assert.match(labels, /revenueTotal: 'وجه تسویه‌شدهٔ امانی \(جزء معادلهٔ تراز\)'/);
   assert.match(reports, /پرداخت مؤثر/);
   assert.match(reports, /درآمد تحقق‌یافته \(دفترکل\)/);

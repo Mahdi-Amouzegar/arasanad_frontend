@@ -392,7 +392,7 @@ export function DeliveryWorkspace({ admin = false }: { admin?: boolean }) {
                 <EmptyState
                   icon={<Icon name="package" size={28} />}
                   title="هنوز تحویلی ثبت نشده است"
-                  description={admin ? 'نخستین نسخه را با فرم بالا ثبت کنید.' : 'پس از تحویل فایل توسط مدیر، نسخه‌ها در اینجا نمایش داده می‌شوند.'}
+                  description={admin ? 'نخستین نسخه را با فرم بالا ثبت کنید.' : 'پس از تحویل فایل توسط مدیر، نسخه‌ها در این‌جا نمایش داده می‌شوند.'}
                 />
               ) : (
                 <div className="dlv-timeline">
@@ -517,7 +517,7 @@ export function DeliveryWorkspace({ admin = false }: { admin?: boolean }) {
           ) : null}
 
           <Card>
-            <CardHeader title="درخواست‌ها و پاسخهای اصلاح" />
+            <CardHeader title="درخواست‌ها و پاسخ‌های اصلاح" />
             <CardBody>
               {revisions.length === 0 ? (
                 <EmptyState

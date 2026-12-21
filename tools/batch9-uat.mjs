@@ -2,9 +2,9 @@
  * Batch 9 / Subphase 23 — UAT دو نقشی + شواهد پنج عرض (read-only).
  *
  * ⚠️ فقط پشتهٔ محلی ایزوله (Worker 8787 + Frontend استاتیک 3000).
- *    نشستهای موجود CDP 9222 (manager) / 9224 (customer) حفظ میشوند: فقط آدرس
- *    تبها موقتاً عوض و در پایان به https://arasanad.ir/ بازگردانده میشود.
- *    هیچ Token/Cookie چاپ نمیشود. بدون عملیات مالی، Telegram واقعی، Commit/Deploy.
+ *    نشست‌های موجود CDP 9222 (manager) / 9224 (customer) حفظ می‌شوند: فقط آدرس
+ *    تبها موقتاً عوض و در پایان به https://arasanad.ir/ بازگردانده می‌شود.
+ *    هیچ Token/Cookie چاپ نمی‌شود. بدون عملیات مالی، Telegram واقعی، Commit/Deploy.
  */
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';

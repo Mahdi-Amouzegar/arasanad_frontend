@@ -780,7 +780,7 @@ function UploadTab({
       >
         <Icon name="uploadCloud" size={32} className="fm-dropzone__icon" />
         <p className="fm-dropzone__text">
-          فایل‌ها را اینجا رها کنید یا کلیک کنید
+          فایل‌ها را این‌جا رها کنید یا کلیک کنید
         </p>
         <p className="fm-dropzone__hint">
           حداکثر {formatBytesFa(maxSize)} — فرمت‌های مجاز: {allowedExtensions.join(', ')}

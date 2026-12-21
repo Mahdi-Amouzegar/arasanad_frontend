@@ -39,7 +39,7 @@ test('P1219-U4: دکمه «پذیرش نرخ» حذف شد', () => {
   assert.ok(detail.includes('درخواست بازبینی نرخ'));
 });
 
-test('P1219-U5: دکمه‌های مرحلهای روی کارت‌ها از وضعیت سرور پیروی می‌کنند', () => {
+test('P1219-U5: دکمه‌های مرحله‌ای روی کارت‌ها از وضعیت سرور پیروی می‌کنند', () => {
   const card = read('src/components/activities/ActivityCard.tsx');
   assert.match(card, /activity\.eventType === 'project\.created'/);
   assert.match(card, /projectStatus === 'pending_review'/);

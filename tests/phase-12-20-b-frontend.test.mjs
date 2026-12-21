@@ -1,6 +1,6 @@
 /**
  * فاز ۱۲٫۲۰-B — تست‌های ساختمانی و قرارداد Toast سراسری / نوتیف تکتب / Chat Launcher.
- * همان سبک تستهایpure قبلی: خواندن کد منبع + توابع خالص، بدون مرورگر.
+ * همان سبک تست‌هایpure قبلی: خواندن کد منبع + توابع خالص، بدون مرورگر.
  */
 
 import test from 'node:test';
@@ -27,7 +27,7 @@ const statusEvent = {
   },
 };
 
-test('P1220-B1: انواع مالی/تحويل و نسخه عددی در قرارداد realtime حضور دارند', () => {
+test('P1220-B1: انواع مالی/تحویل و نسخه عددی در قرارداد realtime حضور دارند', () => {
   const api = read('lib/realtime/api.ts');
   const provider = read('components/system/RealtimeProvider.tsx');
   assert.match(api, /\| \x27finance\.updated\x27/);

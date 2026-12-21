@@ -36,7 +36,7 @@ let tail = '';
 for (let i = 0; i < 24; i += 1) {
   await sleep(1000);
   tail = await c.evaluate(`(() => (document.querySelector('#column-center')?.innerText || document.body.innerText || '').slice(-900))()`, { timeoutMs: 8000 }).catch(() => '');
-  if (/پیشنویس|فایل در پیشنویس|فرایند حساس|فرمت فایل مجاز|دریافت نشد|ذخیرهسازی فایل ناموفق/.test(tail)) break;
+  if (/پیش‌نویس|فایل در پیش‌نویس|فرایند حساس|فرمت فایل مجاز|دریافت نشد|ذخیره‌سازی فایل ناموفق/.test(tail)) break;
 }
 
 const info = await c.evaluate(`(() => ({

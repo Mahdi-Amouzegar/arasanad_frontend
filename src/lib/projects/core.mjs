@@ -2,7 +2,7 @@
  * هسته‌ی خالص مدیریت پروژه\u200cها — بدون هیچ وابستگی به React، Next یا مرورگر.
  *
  * ⚠️ تمام قواعد قیمت، گردش\u200cکار وضعیت\u200cها، مشخصات طراحی و اعتبارسنجی
- *    فقط اینجا نوشته می\u200cشوند تا فرانت\u200cاند و بک\u200cاند یک قاعده ببینند.
+ *    فقط این‌جا نوشته می\u200cشوند تا فرانت\u200cاند و بک\u200cاند یک قاعده ببینند.
  *    این پرونده مستقیماً توسط `node --test` قابل وارد‌کردن است.
  */
 
@@ -50,7 +50,7 @@ export function parseOutputFormats(value) {
   return Array.from(new Set(tokens));
 }
 
-/** ۱۴ وضعیت سفارش — همنام و هم\u200cترتیب با `src/lib/status.ts` و بکند. */
+/** ۱۴ وضعیت سفارش — هم‌نام و هم\u200cترتیب با `src/lib/status.ts` و بکند. */
 export const PROJECT_STATUSES = [
   'draft',
   'pending_review',
@@ -277,7 +277,7 @@ export function validateProjectDraft(draft) {
   if (typeof d.serviceTypeId !== 'string' || d.serviceTypeId.trim().length === 0) {
     errors.serviceTypeId = 'نوع خدمت را انتخاب کنید.';
   }
-  // فهرست معتبر زبان فقط در بکند است؛ اینجا تنها نبود انتخاب بررسی می‌شود.
+  // فهرست معتبر زبان فقط در بکند است؛ این‌جا تنها نبود انتخاب بررسی می‌شود.
   if (typeof d.language !== 'string' || d.language.trim().length === 0) {
     errors.language = 'زبان سند را از فهرست انتخاب کنید.';
   }

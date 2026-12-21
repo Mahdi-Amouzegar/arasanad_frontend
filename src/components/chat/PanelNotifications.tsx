@@ -44,7 +44,7 @@ export function PanelNotifications() {
         <CardBody>
           <EmptyState
             title="برای دیدن اعلان‌ها وارد شوید"
-            description="اعلان‌های مربوط به سفارش‌ها پس از ورود اینجا نمایش داده می‌شوند."
+            description="اعلان‌های مربوط به سفارش‌ها پس از ورود این‌جا نمایش داده می‌شوند."
             icon={<Icon name="bell" size={26} />}
           />
         </CardBody>
@@ -73,7 +73,7 @@ export function PanelNotifications() {
           {notifications.length === 0 && !loading ? (
             <EmptyState
               title="اعلانی ندارید"
-              description="رویدادهای مهم سفارش‌ها، پیام‌های تازه و وضعیت پرداخت اینجا نمایش داده می‌شوند."
+              description="رویدادهای مهم سفارش‌ها، پیام‌های تازه و وضعیت پرداخت این‌جا نمایش داده می‌شوند."
               icon={<Icon name="bell" size={26} />}
             />
           ) : null}

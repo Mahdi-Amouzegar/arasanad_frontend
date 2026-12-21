@@ -33,7 +33,7 @@ export function useNetworkStatus(): NetworkSnapshot {
  * ⚠️ فاز `checking` و `searching` یعنی «هنوز زمان نرسیده است»؛
  *    همین مقدار باید اسپینر بخش تاریخ جاری را روشن نگه دارد.
  * ⚠️ `syncServerTime` idempotent است؛ چند کامپوننت می‌توانند
- *    هم‌زمان این هوک را صدا بزنند بدون اینکه درخواست تکراری برود.
+ *    هم‌زمان این هوک را صدا بزنند بدون این‌که درخواست تکراری برود.
  */
 export function useServerTime(): ServerTimeSnapshot {
   useEffect(() => {
