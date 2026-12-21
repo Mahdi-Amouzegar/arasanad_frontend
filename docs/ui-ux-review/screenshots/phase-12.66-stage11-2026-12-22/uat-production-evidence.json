@@ -1,0 +1,350 @@
+{
+  "measuredAt": "2026-12-21T23:00:40.819Z",
+  "environment": "production https://arasanad.ir (read-only, existing owner CDP sessions 9222/9224)",
+  "scenarios": [
+    {
+      "id": "S11-UAT-01",
+      "role": "manager",
+      "route": "/",
+      "status": "PASS",
+      "detail": "صفحهٔ اصلی در پنج عرض بدون سرریز افقی"
+    },
+    {
+      "id": "S11-UAT-02",
+      "role": "manager",
+      "route": "/pricing/",
+      "status": "PASS",
+      "detail": "نرخ‌نامه و ماشین‌حساب در پنج عرض بدون سرریز افقی"
+    },
+    {
+      "id": "S11-UAT-03",
+      "role": "manager",
+      "route": "/admin/",
+      "status": "PASS",
+      "detail": "داشبورد مدیر در پنج عرض بدون سرریز افقی"
+    },
+    {
+      "id": "S11-UAT-04",
+      "role": "customer",
+      "route": "/panel/",
+      "status": "PASS",
+      "detail": "پنل مشتری در پنج عرض بدون سرریز افقی"
+    },
+    {
+      "id": "S11-UAT-05",
+      "role": "manager",
+      "route": "/telegram/",
+      "status": "PASS",
+      "detail": "دروازهٔ امنیتی Mini App بدون initData نمایش داده شد",
+      "hasStandardSpelling": true
+    },
+    {
+      "id": "S11-UAT-06",
+      "role": "customer",
+      "route": "/telegram/",
+      "status": "PASS",
+      "detail": "دروازهٔ Mini App برای حساب مشتری نیز امن است"
+    },
+    {
+      "id": "S11-UAT-07",
+      "role": "manager",
+      "route": "/stage11-unknown-route/",
+      "status": "PASS",
+      "detail": "حالت خطای مسیر ناشناخته (۴۰۴) نمایش داده شد",
+      "file": "error-404-manager-1440.png"
+    },
+    {
+      "id": "S11-UAT-08",
+      "role": "customer",
+      "route": "/admin/",
+      "status": "PASS",
+      "detail": "دسترسی مشتری به پنل مدیر مسدود/هدایت شد",
+      "file": "access-customer-admin-denied-1440.png"
+    }
+  ],
+  "viewportChecks": [
+    {
+      "name": "public-home-1440",
+      "viewport": "1440",
+      "role": "manager",
+      "file": "public-home-1440.png",
+      "route": "/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": "آراستن اسناد شما، با دقت و اطمینان",
+      "bodyH": 5634,
+      "links": 39,
+      "svgs": 103
+    },
+    {
+      "name": "public-home-1280",
+      "viewport": "1280",
+      "role": "manager",
+      "file": "public-home-1280.png",
+      "route": "/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": "آراستن اسناد شما، با دقت و اطمینان",
+      "bodyH": 5704,
+      "links": 39,
+      "svgs": 103
+    },
+    {
+      "name": "public-home-1024",
+      "viewport": "1024",
+      "role": "manager",
+      "file": "public-home-1024.png",
+      "route": "/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": "آراستن اسناد شما، با دقت و اطمینان",
+      "bodyH": 7727,
+      "links": 39,
+      "svgs": 103
+    },
+    {
+      "name": "public-home-768",
+      "viewport": "768",
+      "role": "manager",
+      "file": "public-home-768.png",
+      "route": "/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": "آراستن اسناد شما، با دقت و اطمینان",
+      "bodyH": 8440,
+      "links": 39,
+      "svgs": 103
+    },
+    {
+      "name": "public-home-390",
+      "viewport": "390",
+      "role": "manager",
+      "file": "public-home-390.png",
+      "route": "/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": "آراستن اسناد شما، با دقت و اطمینان",
+      "bodyH": 9572,
+      "links": 39,
+      "svgs": 103
+    },
+    {
+      "name": "public-pricing-1440",
+      "viewport": "1440",
+      "role": "manager",
+      "file": "public-pricing-1440.png",
+      "route": "/pricing/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 3040,
+      "links": 37,
+      "svgs": 53
+    },
+    {
+      "name": "public-pricing-1280",
+      "viewport": "1280",
+      "role": "manager",
+      "file": "public-pricing-1280.png",
+      "route": "/pricing/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 3058,
+      "links": 37,
+      "svgs": 53
+    },
+    {
+      "name": "public-pricing-1024",
+      "viewport": "1024",
+      "role": "manager",
+      "file": "public-pricing-1024.png",
+      "route": "/pricing/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 4066,
+      "links": 37,
+      "svgs": 53
+    },
+    {
+      "name": "public-pricing-768",
+      "viewport": "768",
+      "role": "manager",
+      "file": "public-pricing-768.png",
+      "route": "/pricing/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 3750,
+      "links": 37,
+      "svgs": 53
+    },
+    {
+      "name": "public-pricing-390",
+      "viewport": "390",
+      "role": "manager",
+      "file": "public-pricing-390.png",
+      "route": "/pricing/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 3955,
+      "links": 37,
+      "svgs": 53
+    },
+    {
+      "name": "admin-dashboard-1440",
+      "viewport": "1440",
+      "role": "manager",
+      "file": "admin-dashboard-1440.png",
+      "route": "/admin/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 1197,
+      "links": 33,
+      "svgs": 41
+    },
+    {
+      "name": "admin-dashboard-1280",
+      "viewport": "1280",
+      "role": "manager",
+      "file": "admin-dashboard-1280.png",
+      "route": "/admin/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 800,
+      "links": 0,
+      "svgs": 0
+    },
+    {
+      "name": "admin-dashboard-1024",
+      "viewport": "1024",
+      "role": "manager",
+      "file": "admin-dashboard-1024.png",
+      "route": "/admin/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 768,
+      "links": 0,
+      "svgs": 0
+    },
+    {
+      "name": "admin-dashboard-768",
+      "viewport": "768",
+      "role": "manager",
+      "file": "admin-dashboard-768.png",
+      "route": "/admin/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 1024,
+      "links": 0,
+      "svgs": 0
+    },
+    {
+      "name": "admin-dashboard-390",
+      "viewport": "390",
+      "role": "manager",
+      "file": "admin-dashboard-390.png",
+      "route": "/admin/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 844,
+      "links": 0,
+      "svgs": 0
+    },
+    {
+      "name": "customer-panel-1440",
+      "viewport": "1440",
+      "role": "customer",
+      "file": "customer-panel-1440.png",
+      "route": "/panel/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 900,
+      "links": 19,
+      "svgs": 20
+    },
+    {
+      "name": "customer-panel-1280",
+      "viewport": "1280",
+      "role": "customer",
+      "file": "customer-panel-1280.png",
+      "route": "/panel/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 2035,
+      "links": 38,
+      "svgs": 51
+    },
+    {
+      "name": "customer-panel-1024",
+      "viewport": "1024",
+      "role": "customer",
+      "file": "customer-panel-1024.png",
+      "route": "/panel/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 768,
+      "links": 19,
+      "svgs": 20
+    },
+    {
+      "name": "customer-panel-768",
+      "viewport": "768",
+      "role": "customer",
+      "file": "customer-panel-768.png",
+      "route": "/panel/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 1024,
+      "links": 19,
+      "svgs": 20
+    },
+    {
+      "name": "customer-panel-390",
+      "viewport": "390",
+      "role": "customer",
+      "file": "customer-panel-390.png",
+      "route": "/panel/",
+      "status": "PASS",
+      "overflowX": false,
+      "h1": null,
+      "bodyH": 844,
+      "links": 19,
+      "svgs": 20
+    },
+    {
+      "name": "miniapp-gate-manager-390",
+      "viewport": "390",
+      "role": "manager",
+      "file": "miniapp-gate-manager-390.png",
+      "route": "/telegram/",
+      "status": "PASS"
+    },
+    {
+      "name": "miniapp-gate-customer-390",
+      "viewport": "390",
+      "role": "customer",
+      "file": "miniapp-gate-customer-390.png",
+      "route": "/telegram/",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Real Telegram WebView launch is not exercised here; only the /telegram/ browser gate is verified. The real WebView launch was confirmed by the project owner separately.",
+    "Loading states are verified by automated component tests; browser UAT focuses on final rendered success/error/gate states."
+  ],
+  "consoleErrors": [],
+  "result": "PASS"
+}
