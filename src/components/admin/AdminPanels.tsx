@@ -24,6 +24,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { JalaliDate } from '@/components/ui/JalaliDate';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { SettingsGroup } from '@/components/ui/SettingsSections';
 import {
   createAdminApi,
   type AdminApi,
@@ -971,10 +972,13 @@ export function AdminSettings() {
   return (
     <div className="prj-stack">
       {error ? <ErrorBar message={error} retry={() => window.location.reload()} /> : null}
-      <CurrencySettingsPanel />
-      <DesignDefaultsCard />
-      <AdminDesignPresets />
+      <SettingsGroup id="settings-general" title="عمومی، واحد پول و ظاهر" description="واحد پول، فرمت پیش‌فرض و پوستهٔ نمایشی">
+        <CurrencySettingsPanel />
+        <DesignDefaultsCard />
+        <AdminDesignPresets />
+      </SettingsGroup>
       <form onSubmit={(event) => void save(event)} className="prj-stack">
+        <SettingsGroup id="settings-site" title="اطلاعات سایت و تماس" description="کانال‌ها و معرفی عمومی سامانه">
         <Card>
           <CardHeader title="اطلاعات سایت و تماس" />
           <CardBody>
@@ -1018,6 +1022,8 @@ export function AdminSettings() {
             )}
           </CardBody>
         </Card>
+        </SettingsGroup>
+        <SettingsGroup id="settings-finance" title="مالی و حساب بانکی" description="مقصد واریز و متن‌های اعلان مالی">
         <Card>
           <CardHeader title="حساب بانکی مقصد و متن‌ها" />
           <CardBody>
@@ -1061,11 +1067,14 @@ export function AdminSettings() {
             </p>
           </CardBody>
         </Card>
+        </SettingsGroup>
+        <SettingsGroup id="settings-display" title="وضعیت سایت، دسترسی و نمایش" description="نگهداری، پیوندها و بخش هیرو">
         <DisplaySettings
           settings={settings}
           loading={loading}
           onChange={(key, value) => setSettings((prev) => ({ ...prev, [key]: value }))}
         />
+        </SettingsGroup>
         <div>
           <Button type="submit" variant="primary" disabled={busy || loading}>
             ذخیره تنظیمات

@@ -129,3 +129,15 @@
 - آیکن‌ها فقط با ویژگی `semantic` یا نام قدیمی مصرف می‌شوند؛ RTL، تم روشن/تیره، `aria-hidden`/`aria-label` و `prefers-reduced-motion` رعایت می‌شود.
 - کارت «شاخص‌های عملیاتی (غیرمالی)» در داشبورد مدیر از endpoint سرورمحور `/api/v1/admin/dashboard/operations` تغذیه می‌کند؛ هیچ KPI مالی وابسته به D1 و هیچ محاسبهٔ مالی در کلاینت وجود ندارد.
 - انتشار Production: Commit `f252072`، GitHub Pages Run `#151` (موفق)، Deployment `8708869602`؛ شواهد در `../arasanad_backend/docs/121` و `docs/ui-ux-review/screenshots/phase-12.66-batch8-2026-12-20/`.
+
+---
+
+## ۱۳. Batch 12 — لایهٔ تکمیلی Design System (۲۲ دسامبر ۲۰۲۶)
+
+مرجع کامل: `../arasanad_backend/docs/140-batch12-design-system.md`. خلاصهٔ الزامات محلی Frontend:
+
+- توکنهای چیدمان/ارتفاع/حرکت در `src/styles/tokens.css`؛ بلوک «لایهٔ تکمیلی» در انتهای `src/styles/components.css` ادامهٔ همان سیستم است (نه فایل موازی).
+- کامپوننتهای تازه: `BalancedGrid` (چیدمان متوازن کارتها، الگوریتم در `src/lib/balanced-layout.mjs`)، `StatePanel` (شش وضعیت)، `SettingsSections` (`SettingsIndex`/`SettingsGroup`/`SettingsGroupHead`).
+- `/dev/components/` Showcase رسمی DS است؛ تمام Variantها، وضعیتها، نمونهٔ ۵ کارت و فهرست گروههای تنظیمات را نشان میدهد.
+- صفحهٔ `/admin/settings/` با پنج گروه لنگرپذیر دستهبندی شد، بدون Tab پنهانکننده و بدون حذف فرم ذخیره.
+- نگهبان خودکار: `tests/phase-12-66-batch12-design-system.test.mjs` (۱۰ تست) در کنار `P1253-D01…D04`.

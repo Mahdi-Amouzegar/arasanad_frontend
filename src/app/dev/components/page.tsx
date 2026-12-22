@@ -32,6 +32,8 @@ import { JalaliDate, RelativeTime } from '@/components/ui/JalaliDate';
 import { Avatar } from '@/components/ui/Avatar';
 import { AlertDemo } from './AlertDemo';
 import { TableDemo } from './TableDemo';
+import { BalancedDemo, StateDemo } from './StateDemo';
+import { SETTINGS_GROUPS, SettingsIndex } from '@/components/ui/SettingsSections';
 
 export const metadata: Metadata = {
   title: 'پیش‌نمایش اجزا',
@@ -70,7 +72,7 @@ export default function ComponentsPreviewPage() {
     >
       <PageHeader
         title="پیش‌نمایش اجزای آراسند"
-        description="مرجع بصری Design System. این صفحه در فاز ۳ برای تأیید ظاهر ساخته شده و در فاز ۱۳ از خروجی حذف می‌شود."
+        description="مرجع رسمی و زندهٔ Design System آراسند — تمام توکن‌ها، کامپوننت‌ها، Variantها، وضعیت‌ها و قواعد چیدمان در یک صفحه. Batch 12 / Stage 12."
         actions={
           <>
             <Button variant="outline" size="sm">
@@ -85,7 +87,8 @@ export default function ComponentsPreviewPage() {
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))',
+            minWidth: 0,
             gap: 'var(--sp-3)',
           }}
         >
@@ -105,6 +108,26 @@ export default function ComponentsPreviewPage() {
             </div>
           ))}
         </div>
+      </Section>
+
+      <Section title="چیدمان متوازن کارت‌ها (قاعدهٔ مرکزی DS)">
+        <Card>
+          <CardBody>
+            <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--c-text-secondary)', marginBottom: 'var(--sp-4)' }}>
+              پنج کارت در قالب ۳ + ۲، ردیف آخر وسطچین و فاصلهٔ دو طرف متقارن؛
+              تعداد ستون‌ها از عرض نگهدارنده گرفته می‌شود، نه عرض صفحه.
+            </p>
+            <BalancedDemo />
+          </CardBody>
+        </Card>
+      </Section>
+
+      <Section title="وضعیت‌های یکپارچه رابط">
+        <StateDemo />
+      </Section>
+
+      <Section title="فهرست پرش به گروه (معماری اطلاعات تنظیمات)">
+        <SettingsIndex groups={SETTINGS_GROUPS} />
       </Section>
 
       <Section title="تایپوگرافی">

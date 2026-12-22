@@ -181,6 +181,23 @@
     0 0 0 3px rgba(122, 166, 247, 0.5)
   );
 
+  /* ─── Batch 12: Grid و قواعد چیدمان ───
+     Breakpoints مرجع (در @media به‌صورت مقدار صریح نوشته می‌شوند، چون متغیر CSS
+     در شرط رسانهای معتبر نیست): xs=420 · sm=640 · md=768 · lg=1024 · xl=1280 · 2xl=1440.
+     قاعده: تا md تکستون، md–lg ریل آیکونی، ≥lg سایدبار کامل. */
+  --grid-card-min: 180px;      /* کمینه عرض کارت آماری */
+  --grid-form-min: 240px;      /* کمینه عرض فیلد فرم */
+  --grid-panel-min: 260px;     /* کمینه عرض پنل محتوا */
+  --grid-gap: var(--sp-4);
+  --grid-cols-max: 4;          /* سقف ستون‌های کارت در یک ردیف */
+
+  /* ─── Batch 12: ارتفاع لایه‌ها (Elevation) ─── */
+  --elev-0: none;
+  --elev-1: var(--sh-xs);
+  --elev-2: var(--sh-sm);
+  --elev-3: var(--sh-md);
+  --elev-4: var(--sh-lg);
+
   /* ─── اندازه‌ها ─── */
   --sidebar-w: 260px;
   --sidebar-w-collapsed: 72px;

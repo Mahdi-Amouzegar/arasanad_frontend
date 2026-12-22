@@ -21,24 +21,47 @@ import {
  */
 export function ConnectivityBootstrap() {
   useEffect(() => {
-    configureConnectivity({
-      apiBaseUrl: API_BASE,
-      probeUrls: [
-        {
-          url: `${API_BASE}/health`,
-          method: 'GET',
-          validate: (_response: Response, text: string) => text.includes('"ok":true'),
-        },
-        '/manifest.webmanifest',
-      ],
-    });
+    /**
+     * Batch 12 / B12-02.03 — بوتاسترپ فقط پس از تکمیل Hydration.
+     * ⚠️ `startNetworkMonitor()` انبار اتصال را به‌صورت هم‌زمان تغییر می‌دهد؛
+     *    اجرای آن داخل effect پیش/حین Hydration باعث می‌شد عکس سرور
+     *    `useSyncExternalStore` ناپایدار شود و React #418 پرتاب کند. تعویق تا
+     *    یک تیک پس از آمادهشدن سند، ضمن حفظ رفتار عملکردی، پنجرهٔ مسابقه را
+     *    می‌بندد. عکس SSR منجمد در `useConnectivity.ts` لایهٔ دوم محافظت است.
+     */
+    let disposed = false;
+    let started = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-    startNetworkMonitor();
-    void startServerTimeSync();
+    const boot = () => {
+      if (disposed || started) return;
+      started = true;
+      configureConnectivity({
+        apiBaseUrl: API_BASE,
+        probeUrls: [
+          {
+            url: `${API_BASE}/health`,
+            method: 'GET',
+            validate: (_response: Response, text: string) => text.includes('"ok":true'),
+          },
+          '/manifest.webmanifest',
+        ],
+      });
+      startNetworkMonitor();
+      void startServerTimeSync();
+    };
+
+    if (document.readyState === 'complete') timer = setTimeout(boot, 0);
+    else window.addEventListener('load', boot, { once: true });
 
     return () => {
-      stopServerTimeSync();
-      stopNetworkMonitor();
+      disposed = true;
+      if (timer) clearTimeout(timer);
+      window.removeEventListener('load', boot);
+      if (started) {
+        stopServerTimeSync();
+        stopNetworkMonitor();
+      }
     };
   }, []);
 

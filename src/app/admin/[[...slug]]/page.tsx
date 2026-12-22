@@ -26,6 +26,7 @@ import {
   AdminMessages,
 } from '@/components/admin/AdminPanels';
 import { ADMIN_GROUPS, ADMIN_PAGES, hrefFromSlug, infoFor, slugsFor } from '@/lib/panel-pages';
+import { SETTINGS_GROUPS, SettingsGroup, SettingsIndex } from '@/components/ui/SettingsSections';
 
 
 /** تمام مسیرهای `ADMIN_NAV` با پیشوند `/admin` در بیلد استاتیک تولید می‌شوند. */
@@ -92,8 +93,11 @@ export default async function AdminPage({ params }: { params: Promise<{ slug?: s
   if (href === '/admin/settings') {
     return shell(info.title, backToProjects, (
       <div className="prj-stack">
-        <RevisionPolicySettings />
+        <SettingsIndex groups={SETTINGS_GROUPS} />
         <AdminSettings />
+        <SettingsGroup id="settings-revision" title="سیاست تحویل و اصلاح" description="قواعد بازنگری و مهلت اصلاح فایل‌ها">
+          <RevisionPolicySettings />
+        </SettingsGroup>
       </div>
     ));
   }

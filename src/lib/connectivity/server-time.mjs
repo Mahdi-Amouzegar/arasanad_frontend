@@ -72,6 +72,9 @@ export const serverTimeStore = createStore(INITIAL_STATE);
 export const getServerTimeSnapshot = serverTimeStore.getSnapshot;
 export const subscribeServerTime = serverTimeStore.subscribe;
 
+/** Batch 12 / B12-02.03 — عکس منجمد SSR؛ توضیح در `network.mjs`. */
+export const SERVER_TIME_SSR_SNAPSHOT = INITIAL_STATE;
+
 /** لنگر زمان: زمان سرور + شمارنده‌ی یکنواخت، مصون از تغییر ساعت دستگاه. */
 let anchor = null;
 let inFlight = null;

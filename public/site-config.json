@@ -2,6 +2,27 @@
   "adminTelegram": "mehdi_amouz",
   "botUsername": "ArasanadBot",
   "defaultDesignPresetId": "azad",
+  "designDefaults": {
+    "mode": "standard",
+    "presetId": "azad",
+    "presetName": "دانشگاه آزاد",
+    "spec": {
+      "fontFa": "B Nazanin",
+      "fontEn": "Times New Roman",
+      "bodySize": 14,
+      "heading1Size": 18,
+      "lineSpacing": 1.5,
+      "paperSize": "A4",
+      "margins": {
+        "top": 3,
+        "bottom": 3,
+        "left": 3,
+        "right": 2.5
+      },
+      "paragraphIndent": 0.5
+    },
+    "available": true
+  },
   "order": {
     "defaultOutputFormat": "Word",
     "allowedOutputFormats": [

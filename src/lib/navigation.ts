@@ -16,37 +16,56 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-/** ناوبری پنل سفارش‌دهنده. */
+/**
+ * ناوبری پنل سفارش‌دهنده.
+ * Batch 12 / B12-04.01: گروهبندی بر اساس وظیفهٔ کاربر؛ تمام hrefها و نگارش
+ * فارسی بدون تغییر حفظ شده‌اند. گروه نخست حداکثر ۵ آیتم دارد (نوار موبایل).
+ */
+
 export const CUSTOMER_NAV: NavGroup[] = [
   {
+    label: 'نمای کلی',
     items: [
       { href: '/panel', label: 'داشبورد', icon: 'navigation.dashboard' },
       { href: '/panel/projects', label: 'سفارشات من', icon: 'navigation.orders' },
       { href: '/panel/projects/new', label: 'ثبت سفارش جدید', icon: 'navigation.newOrder' },
       { href: '/panel/projects/operations', label: 'سفارش‌گردانی', icon: 'navigation.operations' },
       { href: '/panel/projects/delivery', label: 'تحویل و اصلاح', icon: 'navigation.delivery' },
-      { href: '/panel/files', label: 'فایل‌های من', icon: 'navigation.files' },
     ],
   },
   {
-    label: 'ارتباط و مالی',
+    label: 'مالی',
     items: [
-      { href: '/panel/messages', label: 'پیام‌ها', icon: 'navigation.messages' },
       { href: '/panel/wallet', label: 'کیف پول', icon: 'navigation.wallet' },
       { href: '/panel/reports', label: 'گزارش مالی من', icon: 'navigation.reports' },
       { href: '/panel/pay', label: 'پرداخت / شارژ', icon: 'navigation.payments' },
+    ],
+  },
+  {
+    label: 'ارتباطات',
+    items: [
+      { href: '/panel/messages', label: 'پیام‌ها', icon: 'navigation.messages' },
       { href: '/panel/notifications', label: 'اعلان‌ها', icon: 'navigation.notifications' },
     ],
   },
   {
-    label: 'حساب',
-    items: [{ href: '/panel/profile', label: 'پروفایل من', icon: 'navigation.profile' }],
+    label: 'فایل‌ها و حساب',
+    items: [
+      { href: '/panel/files', label: 'فایل‌های من', icon: 'navigation.files' },
+      { href: '/panel/profile', label: 'پروفایل من', icon: 'navigation.profile' },
+    ],
   },
 ];
 
-/** ناوبری پنل مدیر. */
+/**
+ * ناوبری پنل مدیر.
+ * Batch 12 / B12-04.01: گروهبندی بر اساس گردش کار مدیریتی
+ * (صف کاری / مالی / قیمت‌گذاری / سامانه و دسترسی). پرچم DANGER_ZONE حفظ شد.
+ */
+
 export const ADMIN_NAV: NavGroup[] = [
   {
+    label: 'نمای کلی و صف کاری',
     items: [
       { href: '/admin', label: 'داشبورد', icon: 'navigation.dashboard' },
       { href: '/admin/projects', label: 'سفارشات سامانه', icon: 'navigation.orders' },
@@ -56,7 +75,7 @@ export const ADMIN_NAV: NavGroup[] = [
     ],
   },
   {
-    label: 'مالی',
+    label: 'مالی و حسابداری',
     items: [
       { href: '/admin/payment-references', label: 'شناسه‌های پرداخت آراسند', icon: 'finance.invoice' },
       { href: '/admin/wallets', label: 'کیف پول‌ها', icon: 'navigation.wallet' },
@@ -68,13 +87,18 @@ export const ADMIN_NAV: NavGroup[] = [
     ],
   },
   {
-    label: 'مدیریت',
+    label: 'قیمت‌گذاری و نمونه‌کارها',
     items: [
-      { href: '/admin/users', label: 'کاربران', icon: 'navigation.users' },
-      { href: '/admin/files', label: 'فایل‌های موجود', icon: 'navigation.files' },
       { href: '/admin/pricing', label: 'قیمت‌گذاری', icon: 'navigation.pricing' },
       { href: '/pricing', label: 'نرخ‌نامه', icon: 'navigation.pricing' },
       { href: '/portfolio', label: 'نمونه‌کارها', icon: 'navigation.portfolio' },
+    ],
+  },
+  {
+    label: 'سامانه، کاربران و دسترسی',
+    items: [
+      { href: '/admin/users', label: 'کاربران', icon: 'navigation.users' },
+      { href: '/admin/files', label: 'فایل‌های موجود', icon: 'navigation.files' },
       { href: '/admin/storage', label: 'ذخیره‌سازی', icon: 'navigation.storage' },
       { href: '/admin/settings', label: 'تنظیمات', icon: 'navigation.settings' },
       { href: '/panel/notifications', label: 'اعلان‌ها', icon: 'navigation.notifications' },

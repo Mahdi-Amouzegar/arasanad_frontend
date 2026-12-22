@@ -12,6 +12,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 import {
   getNetworkSnapshot,
   getServerTimeSnapshot,
+  NETWORK_SSR_SNAPSHOT,
+  SERVER_TIME_SSR_SNAPSHOT,
   subscribeNetwork,
   subscribeServerTime,
   syncServerTime,
@@ -19,8 +21,17 @@ import {
   type ServerTimeSnapshot,
 } from './index.mjs';
 
-const serverSnapshot = getNetworkSnapshot;
-const timeServerSnapshot = getServerTimeSnapshot;
+/**
+ * Batch 12 / B12-02.03 — عکس سرور باید ثابت و منجمد باشد.
+ * ⚠️ پیش از این `getServerSnapshot` همان گتر زندهٔ انبار بود؛ چون
+ *    `ConnectivityBootstrap` انبارها را در `useEffect` و حین Hydration تغییر
+ *    می‌داد، فراخوانی دوبارهٔ ری‌اکت از عکس «سرور» نتیجهای متفاوت از HTML
+ *    استاتیک SSR می‌داد و خطای تصادفی #418 در مسیرهای کاملاً نامرتبط رخ می‌داد.
+ *    اکنون نخستین رندر کلاینت دقیقاً همان عکس SSR است و تغییرات انبار فقط
+ *    پس از Hydration و از طریق subscribe اعمال می‌شوند.
+ */
+const serverSnapshot = () => NETWORK_SSR_SNAPSHOT;
+const timeServerSnapshot = () => SERVER_TIME_SSR_SNAPSHOT;
 
 /** وضعیت زنده‌ی شبکه برای هر کامپوننت. */
 export function useNetworkStatus(): NetworkSnapshot {

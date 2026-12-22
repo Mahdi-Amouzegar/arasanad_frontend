@@ -147,6 +147,8 @@ export declare function createStore<T extends object>(initialState: T): Store<T>
 export declare const NETWORK_STATUS: Readonly<{ UNKNOWN: 'unknown'; ONLINE: 'online'; OFFLINE: 'offline' }>;
 export declare const networkStore: Store<NetworkSnapshot>;
 export declare function getNetworkSnapshot(): NetworkSnapshot;
+/** Batch 12: عکس منجمد SSR — همیشه همان مقدار رندرشدهٔ سرور. */
+export declare const NETWORK_SSR_SNAPSHOT: Readonly<NetworkSnapshot>;
 export declare function subscribeNetwork(listener: (state: NetworkSnapshot) => void): () => void;
 export declare function probeConnection(options?: { force?: boolean; timeoutMs?: number }): Promise<boolean>;
 export declare function isOnline(): boolean;
@@ -174,6 +176,8 @@ export declare const TIME_SOURCE_MODE: Readonly<{
 export declare const DEFAULT_TIME_SOURCE_MODE: 'prefer-server';
 export declare const serverTimeStore: Store<ServerTimeSnapshot>;
 export declare function getServerTimeSnapshot(): ServerTimeSnapshot;
+/** Batch 12: عکس منجمد SSR برای وضعیت زمان سرور. */
+export declare const SERVER_TIME_SSR_SNAPSHOT: Readonly<ServerTimeSnapshot>;
 export declare function subscribeServerTime(listener: (state: ServerTimeSnapshot) => void): () => void;
 export declare function defaultTimeSources(apiBaseUrl?: string): TimeSource[];
 export declare function getConfiguredTimeSourceMode(): TimeSourceMode;

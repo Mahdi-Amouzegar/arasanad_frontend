@@ -48,6 +48,16 @@ export const networkStore = createStore(INITIAL_STATE);
 export const getNetworkSnapshot = networkStore.getSnapshot;
 export const subscribeNetwork = networkStore.subscribe;
 
+/**
+ * Batch 12 / B12-02.03 — عکس ثابت SSR برای `useSyncExternalStore`.
+ * ⚠️ آرگومان سوم (`getServerSnapshot`) نباید گتر زندهٔ انبار باشد: بوتاسترپ
+ *    سراسری در `useEffect` انبار را حین Hydration تغییر می‌دهد و ری‌اکت با خواندن
+ *    دوبارهٔ عکس «سرور» مقدار متفاوتی می‌گیرد ⇒ Minified React error #418.
+ *    این شیء منجمد همان وضعیت اولیه‌ای است که SSR رندر کرده، پس نخستین رندر
+ *    کلاینت همیشه با HTML استاتیک مطابقت دارد.
+ */
+export const NETWORK_SSR_SNAPSHOT = INITIAL_STATE;
+
 let started = false;
 let lastProbeAt = 0;
 let monitorTimer = null;

@@ -1717,3 +1717,257 @@ a.badge--link:focus-visible {
     flex-direction: column;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Batch 12 / Stage 12 — لایهٔ تکمیلی Design System مرکزی
+   ⚠️ این بلوک ادامهٔ همان `components.css` است، نه یک سیستم طراحی موازی.
+      تمام مقادیر از `tokens.css` می‌آیند؛ هیچ رنگ/فاصلهٔ خامی تعریف نشده است.
+   §A مهار سرریز · §B چیدمان متوازن کارت‌ها · §C وضعیت‌ها · §D تنظیمات · §E ناوبری
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────── §A — مهار ساختاری سرریز افقی (B12-02.01/02) ───────────────
+   علت ریشهای: فرزندان Grid/Flex با `min-width:auto`، ستون ضمنی گرید را به
+   اندازهٔ min-content گسترش می‌دادند؛ در RTL این گسترش به سمت چپ سند سرریز
+   می‌کرد (`scrollX` منفی). راهحل: شکستن زنجیرهٔ min-content در نگهدارندهها،
+   نه `overflow-x:hidden` روی کل صفحه و نه حذف محتوا. */
+.container,
+.shell,
+.shell__main,
+.shell__content,
+.prj-stack,
+.stack,
+.adm-form-grid,
+.rpt-filters,
+.card,
+.card__body,
+.page-head,
+.page-head__actions {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* فرزندان مستقیم نگهدارندههای گریدی هرگز نباید ستون را باز کنند. */
+.container > *,
+.shell__content > *,
+.prj-stack > *,
+.adm-form-grid > *,
+.rpt-filters > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* دکمه‌های سرصفحه: `flex:1` همراه `min-width:auto` عامل ۳۹۹px شدن صفحهٔ Showcase. */
+.page-head__actions {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.page-head__actions > .btn,
+.page-head__actions > a {
+  min-width: 0;
+  max-width: 100%;
+}
+.page-head__title,
+.page-head__desc,
+.card__body,
+.prj-note,
+.field__label {
+  overflow-wrap: anywhere;
+}
+code,
+.tabular,
+.ltr {
+  overflow-wrap: anywhere;
+}
+
+/* جدول واقعاً عریض فقط داخل نگهدارندهٔ خودش اسکرول می‌کند. */
+.table-wrap,
+.prj-table-wrap,
+.rpt-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ─────────────── §B — چیدمان متوازن کارت‌ها (B12-05.02) ───────────────
+   قاعدهٔ مرکزی DS: ردیف‌ها متوازن، ردیف آخر وسطچین، فاصلهٔ دو طرف متقارن.
+   `BalancedGrid` تعداد ستون‌ها را از عرض نگهدارنده می‌گیرد و ردیف‌ها را صریحاً
+   می‌سازد؛ حالت SSR/پیش از اندازه‌گیری همان گرید `auto-fit` است (بدون پرش). */
+.balanced-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--balanced-min, var(--grid-card-min)), 1fr));
+  gap: var(--sp-4);
+  width: 100%;
+  min-width: 0;
+}
+.balanced-grid[data-measured='true'] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+}
+.balanced-grid__row {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: var(--sp-4);
+  width: 100%;
+  min-width: 0;
+}
+.balanced-grid__cell {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.balanced-grid__cell > * {
+  height: 100%;
+}
+
+/* ─────────────── §C — وضعیت‌های یکپارچه (B12-05.03) ─────────────── */
+.state-panel {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--sp-3);
+  text-align: center;
+  padding: var(--sp-8) var(--sp-5);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  color: var(--c-text);
+}
+.state-panel__icon {
+  display: grid;
+  place-items: center;
+  width: var(--sp-12);
+  height: var(--sp-12);
+  border-radius: var(--r-full);
+  background: var(--c-primary-light);
+  color: var(--c-primary);
+}
+.state-panel__title {
+  font-size: var(--fs-card-title);
+  font-weight: var(--fw-semibold);
+}
+.state-panel__desc {
+  font-size: var(--fs-sm);
+  color: var(--c-text-secondary);
+  max-width: 48ch;
+}
+.state-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+.state-panel--error .state-panel__icon {
+  background: var(--c-danger-bg);
+  color: var(--c-danger);
+}
+.state-panel--success .state-panel__icon {
+  background: var(--c-success-bg);
+  color: var(--c-success);
+}
+.state-panel--pending .state-panel__icon {
+  background: var(--c-warning-bg);
+  color: var(--c-warning);
+}
+.state-panel--disabled {
+  opacity: 0.7;
+}
+.state-panel--compact {
+  padding: var(--sp-4);
+}
+/* Skeleton همشکل محتوا: بدون پرش چیدمان هنگام بارگذاری. */
+.state-panel__skeleton {
+  display: grid;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: var(--sp-16);
+}
+.state-panel--inline {
+  padding: var(--sp-4);
+  border: none;
+  background: transparent;
+}
+
+/* ─────────────── §D — دسته‌بندی تنظیمات (B12-04.02) ─────────────── */
+.settings-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+}
+.settings-index__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control-h-sm);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-full);
+  font-size: var(--fs-sm);
+  color: var(--c-text-secondary);
+  background: var(--c-surface-sunken);
+  transition: background var(--t-feedback) var(--ease-out), color var(--t-feedback) var(--ease-out);
+}
+.settings-index__link:hover,
+.settings-index__link:focus-visible {
+  background: var(--c-primary-light);
+  color: var(--c-primary);
+}
+.settings-index__count {
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+}
+.settings-group {
+  scroll-margin-top: calc(var(--topbar-h) + var(--sp-4));
+  display: grid;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+.settings-group__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding-inline: var(--sp-1);
+}
+.settings-group__title {
+  font-size: var(--fs-section);
+  font-weight: var(--fw-semibold);
+}
+.settings-group__desc {
+  font-size: var(--fs-sm);
+  color: var(--c-text-secondary);
+}
+.settings-group__rule {
+  flex: 1;
+  height: 1px;
+  background: var(--c-border);
+}
+
+/* ─────────────── §E — سلسلهمراتب ناوبری (B12-04.01/06.01) ─────────────── */
+.sidebar__group-label {
+  letter-spacing: 0;
+  opacity: 0.85;
+}
+.sidebar__link[aria-current='page'] {
+  box-shadow: inset 0 0 0 1px var(--c-sidebar-hover);
+}
+
+/* حرکت ورودی سبک و فقط transform/opacity؛ کاهش حرکت در tokens.css سراسری است. */
+@keyframes b12-enter {
+  from { opacity: 0; transform: translateY(var(--move-md)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.state-panel,
+.settings-index,
+.settings-group {
+  animation: b12-enter var(--t-dialog) var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .state-panel,
+  .settings-index,
+  .settings-group { animation: none; }
+}

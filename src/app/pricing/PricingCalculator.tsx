@@ -25,6 +25,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/account';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { AnimatedMoney } from '@/components/ui/AnimatedMoney';
+import { BalancedGrid } from '@/components/ui/BalancedGrid';
 import { formatMoneyFa } from '@/lib/datetime';
 import {
   getPricingCatalog,
@@ -336,7 +337,14 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
               <Icon name="fileText" size={16} />
             </legend>
             <p className="pc-group__hint">نوع محتوای سند را انتخاب کنید؛ نرخ همان لحظه از سرور خوانده می‌شود.</p>
-            <div className="pc-type-grid" role="group" aria-label="نوع خدمت و محتوا">
+            <BalancedGrid
+              className="pc-type-grid pc-type-grid--balanced"
+              minColumnWidth={128}
+              maxColumns={3}
+              gap={9}
+              role="group"
+              aria-label="نوع خدمت و محتوا"
+            >
               {activeTypes.map((item) => {
                 const selected = item.id === typeId;
                 return (
@@ -357,7 +365,7 @@ export function PricingCalculator({ id = 'calculator', standalone = false }: Pri
                   </button>
                 );
               })}
-            </div>
+            </BalancedGrid>
           </fieldset>
 
           <fieldset className="pc-group">
