@@ -17,6 +17,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField, Input, Select, Textarea } from '@/components/ui/Field';
 import { JalaliDate } from '@/components/ui/JalaliDate';
+import { formatCountFa } from '@/lib/number-format.mjs';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAuth } from '@/lib/account';
@@ -166,8 +167,8 @@ export function RateCorrectionPanel({ projectId, canCorrect, onChanged }: RateCo
                 {rows.map((row) => (
                   <li key={row.id} className="stack" style={{ gap: 4 }}>
                     <span>
-                      اصلاح {row.sequence === 1 ? 'اول' : `${row.sequence}`} —{' '}
-                      <JalaliDate value={row.createdAt} variant="short" />
+                      اصلاح {row.sequence === 1 ? 'اول' : `${formatCountFa(row.sequence)}`} —{' '}
+                      <JalaliDate value={row.createdAt} variant="relative" />
                     </span>
                     <span className="rpt-kpi__hint">
                       دامنه: {SCOPE_LABELS.find((item) => item.value === row.scope)?.label ?? row.scope}

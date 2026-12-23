@@ -9,6 +9,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { formatCountFa } from '@/lib/number-format.mjs';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/account';
 import { useAlert } from '@/components/ui/AlertProvider';
@@ -193,7 +194,7 @@ export function ForwardDialog() {
       showToast({
         type: 'success',
         title: 'فوروارد شد',
-        message: `${result.forwarded} کارت عملیات در سفارش ${project.code} ثبت شد.`,
+        message: `${formatCountFa(result.forwarded)} کارت عملیات در سفارش ${project.code} ثبت شد.`,
       });
       const base = user?.role === 'admin' ? '/admin' : '/panel';
       router.push(`${base}/projects/operations?id=${encodeURIComponent(project.id)}`);

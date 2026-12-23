@@ -526,7 +526,7 @@ export function ProfileView() {
                       ) : null}
                     </td>
                     <td data-label="آخرین استفاده">
-                      <JalaliDate value={session.lastUsedAt ?? session.createdAt} variant="short" />
+                      <JalaliDate value={session.lastUsedAt ?? session.createdAt} variant="relative" />
                     </td>
                     <td data-label="انقضا">
                       <JalaliDate value={session.expiresAt} variant="date" />

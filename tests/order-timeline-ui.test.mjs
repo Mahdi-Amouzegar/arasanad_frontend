@@ -29,7 +29,10 @@ test('OT01: title tooltip reuses the site Tooltip instead of a new styled toolti
   assert.match(css, /\.timeline__body > \.tooltip-anchor/);
   assert.match(tooltip, /onMouseLeave=\{hide\}/);
   assert.match(tooltip, /onClick=\{togglePin\}/);
-  assert.match(tooltip, /document\.addEventListener\('pointerdown', closeOnOutside\)/);
+  // Batch 13 / B13-04.02: تولتیپ مشترک ارتقا یافت (لایهٔ بالا، Escape، تکیبودن، لمس پینشده).
+  assert.match(tooltip, /'pointerdown', closeOnPointer, true/);
+  assert.match(tooltip, /event\.key === 'Escape'/);
+  assert.match(tooltip, /popover="manual"/);
   assert.match(tooltip, /aria-describedby=\{position \? id : undefined\}/);
   assert.match(tooltip, /role=\{pinnable \? 'button' : undefined\}/);
   assert.match(tooltip, /onKeyDown=\{onKeyDown\}/);

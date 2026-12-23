@@ -24,6 +24,7 @@ import { AmountInput } from '@/components/ui/AmountInput';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { JalaliDate } from '@/components/ui/JalaliDate';
+import { formatUserNumber } from '@/lib/number-format.mjs';
 import {
   createFinanceApi,
   type FinanceOverview,
@@ -163,7 +164,7 @@ export function WalletPanel() {
                       <td>{walletTransactionLabel(String(row.kind))}</td>
                       <td><Money value={Number(row.amount ?? 0)} /></td>
                       <td className="prj-muted">{row.projectId ?? '—'}</td>
-                      <td>{row.createdAt ? <JalaliDate value={row.createdAt} variant="short" /> : '—'}</td>
+                      <td>{row.createdAt ? <JalaliDate value={row.createdAt} variant="relative" /> : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -434,11 +435,11 @@ function ReconciliationCard() {
               <strong>{verdictLabel(view.verdict)}</strong>
               {view.audit ? (
                 <span>
-                  {`سفارش‌ها: ${view.audit.projects} — سالم: ${view.audit.balancedProjects}`
-                    + ` — تاریخی: ${view.audit.legacyProjects}`
-                    + ` — ناسازگار: ${view.audit.imbalancedProjects}`
-                    + ` — اثبات‌نشده: ${view.audit.unverifiedProjects}`
-                    + ` — یافته‌ها: ${view.audit.findings}`}
+                  {`سفارش‌ها: ${formatUserNumber(view.audit.projects)} — سالم: ${formatUserNumber(view.audit.balancedProjects)}`
+                    + ` — تاریخی: ${formatUserNumber(view.audit.legacyProjects)}`
+                    + ` — ناسازگار: ${formatUserNumber(view.audit.imbalancedProjects)}`
+                    + ` — اثبات‌نشده: ${formatUserNumber(view.audit.unverifiedProjects)}`
+                    + ` — یافته‌ها: ${formatUserNumber(view.audit.findings)}`}
                 </span>
               ) : null}
             </div>
@@ -493,7 +494,7 @@ function FinanceOverviewCard() {
     { key: 'adminWalletAvailable', label: 'موجودی آزاد کیف پول مدیر', value: view.adminWallet.available, hint: 'موجودی نقدی واقعی کیف پول؛ درآمد کسب‌وکار در آن نیست.' },
     { key: 'adminWalletReserved', label: 'موجودی رزرو‌شده کیف پول مدیر', value: view.adminWallet.reserved, hint: 'فقط وجوه رزرو‌شدهٔ همان کیف پول.' },
     { key: 'escrowHeld', label: 'وجوه امانی سفارش‌های باز', value: view.escrowHeld, hint: 'پول مشتریان نزد سامانه؛ جزو درآمد نیست.' },
-    { key: 'businessRevenue', label: 'درآمد شناساییشدهٔ آراسند', value: view.businessRevenue, hint: `نقدی ${view.cashRevenue ?? 0} + اعتباری ${view.creditRevenue ?? 0} تومان؛ فقط از حساب revenue دفترکل و جدا از کیف پول مدیر.` },
+    { key: 'businessRevenue', label: 'درآمد شناساییشدهٔ آراسند', value: view.businessRevenue, hint: `نقدی ${formatUserNumber(view.cashRevenue ?? 0)} + اعتباری ${formatUserNumber(view.creditRevenue ?? 0)} تومان؛ فقط از حساب revenue دفترکل و جدا از کیف پول مدیر.` },
     { key: 'accountsReceivable', label: 'مطالبات از مشتریان اعتباری', value: view.accountsReceivable, hint: 'بدهی خام مشتریان بابت تحویل‌ها.' },
     { key: 'customerCredit', label: 'اعتبار مازاد مشتریان', value: view.customerCredit, hint: 'بدهی آراسند به مشتری؛ از مطالبات کسر می‌شود.' },
     { key: 'netReceivable', label: 'مانده بدهی خالص', value: view.netReceivable, hint: 'مطالبات منهای اعتبار قابل‌استفاده.' },

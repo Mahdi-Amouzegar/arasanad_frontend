@@ -9,6 +9,7 @@
  */
 
 import { shortFileName } from '@/lib/files/file-name';
+import { formatCountFa } from '@/lib/number-format.mjs';
 import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -133,7 +134,7 @@ export function PeykDropTarget({
           <div className="fm-modal__body">
             <p className="peyk-confirm__lead">
               {queued.length > 0
-                ? `${queued.length} فایل برای ارسال انتخاب شده‌اند. آیا مطمئنید؟`
+                ? `${formatCountFa(queued.length)} فایل برای ارسال انتخاب شده‌اند. آیا مطمئنید؟`
                 : 'فایل‌های رها شده قابل ارسال نیستند.'}
             </p>
             <ul className="peyk-confirm__list" aria-hidden={uploading}>
@@ -173,7 +174,7 @@ export function PeykDropTarget({
               {uploading
                 ? 'در حال ارسال…'
                 : queued.length > 0
-                  ? `ارسال ${queued.length} فایل`
+                  ? `ارسال ${formatCountFa(queued.length)} فایل`
                   : 'بستن'}
             </Button>
           </div>

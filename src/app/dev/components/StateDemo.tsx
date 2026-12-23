@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { Button } from '@/components/ui/Button';
 import { BalancedGrid } from '@/components/ui/BalancedGrid';
+import { formatCountFa } from '@/lib/number-format.mjs';
 
 /** پیش‌نمایش تعاملی وضعیت‌ها و چیدمان متوازن — Batch 12 / Showcase رسمی DS. */
 export function StateDemo() {
@@ -16,7 +17,7 @@ export function StateDemo() {
       <StatePanel variant="error" title="دریافت اطلاعات ممکن نشد" description="پیام قابل فهم بدون جزئیات فنی حساس" onRetry={() => setTries((v) => v + 1)} />
       <StatePanel variant="success" title="ذخیره شد" description="نتیجهٔ موفق همراه تأیید بصری" />
       <StatePanel variant="pending" title="در انتظار بررسی" description="عملیات در صف است" />
-      <StatePanel variant="disabled" title="غیرفعال" description={`نمونهٔ حالت غیرفعال · تلاش مجدد: ${tries}`} />
+      <StatePanel variant="disabled" title="غیرفعال" description={`نمونهٔ حالت غیرفعال · تلاش مجدد: ${formatCountFa(tries)}`} />
     </BalancedGrid>
   );
 }
@@ -29,7 +30,7 @@ export function BalancedDemo() {
       {labels.map((label, index) => (
         <div key={label} className="card" style={{ padding: 'var(--sp-4)' }}>
           <p style={{ fontSize: 'var(--fs-xs)', color: 'var(--c-text-secondary)' }}>{label}</p>
-          <p style={{ fontSize: 'var(--fs-section)', fontWeight: 700 }} className="tabular">{index + 1}</p>
+          <p style={{ fontSize: 'var(--fs-section)', fontWeight: 700 }} className="tabular">{formatCountFa(index + 1)}</p>
         </div>
       ))}
     </BalancedGrid>

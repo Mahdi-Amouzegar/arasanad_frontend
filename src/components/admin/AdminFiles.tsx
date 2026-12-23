@@ -19,7 +19,8 @@ import { CopyableCode } from '@/components/projects/CopyableCode';
 import { FileName } from '@/components/ui/FileName';
 import { FileActions } from '@/components/files/FileActions';
 import { FileDownloadModal } from '@/components/files/FileDownloadModal';
-import { formatDateFull, formatNumberFa } from '@/lib/datetime';
+import { formatNumberFa } from '@/lib/datetime';
+import { JalaliDate } from '@/components/ui/JalaliDate';
 
 function formatBytesFa(bytes: number): string {
   if (bytes < 1024) return `${formatNumberFa(bytes)} بایت`;
@@ -140,7 +141,7 @@ export function AdminFiles() {
                         </div>
                       </td>
                       <td data-label="حجم">{formatBytesFa(file.sizeBytes)}</td>
-                      <td data-label="تاریخ">{formatDateFull(file.createdAt)}</td>
+                      <td data-label="تاریخ"><JalaliDate value={file.createdAt} variant="relative" /></td>
                       <td data-label="اقدام">
                         <FileActions
                           file={{

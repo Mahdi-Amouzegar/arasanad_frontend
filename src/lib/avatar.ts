@@ -18,6 +18,7 @@
  */
 
 import { ApiError, API_BASE } from './api';
+import { toFaDigits } from './jalali-input.mjs';
 
 /** اندازه‌ی هدف (یکی از ۲۰۰ یا ۴۰۰ که درخواست شده بود): ۴۰۰×۴۰۰. */
 export const AVATAR_TARGET_SIZE = 400;
@@ -294,6 +295,7 @@ export async function migrateTelegramAvatar(
 
 /** نمایش حجم به‌صورت خوانا برای پیام نتیجه. */
 export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} بایت`;
-  return `${(bytes / 1024).toFixed(0)} کیلوبایت`;
+  /* Batch 13: تبدیل فقط در لایهٔ نمایش؛ مقدار عددی دست‌نخورده است. */
+  if (bytes < 1024) return `${toFaDigits(String(bytes))} بایت`;
+  return `${toFaDigits((bytes / 1024).toFixed(0))} کیلوبایت`;
 }

@@ -17,6 +17,7 @@ import { formatBadge, truncate } from '@/lib/chat/core.mjs';
 import { useNotifications } from './NotificationProvider';
 import { TelegramConnectCard } from './TelegramConnectCard';
 import { registerBackDismiss } from '@/lib/android-back';
+import { formatCountFa } from '@/lib/number-format.mjs';
 
 export function NotificationCenter() {
   const {
@@ -102,7 +103,7 @@ export function NotificationCenter() {
         ref={triggerRef}
         type="button"
         className="notif-trigger"
-        aria-label={`اعلان‌ها${unreadCount > 0 ? `، ${unreadCount} خوانده‌نشده` : ''}`}
+        aria-label={`اعلان‌ها${unreadCount > 0 ? `، ${formatCountFa(unreadCount)} خوانده‌نشده` : ''}`}
         aria-expanded={open}
         onClick={() => {
           setOpen((value) => !value);

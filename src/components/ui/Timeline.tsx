@@ -1,6 +1,13 @@
 import type { ReactNode } from 'react';
 import { cx } from '../../lib/cx';
 import { Tooltip } from './Tooltip';
+/**
+ * Batch 13: این کامپوننت توسط تست‌ها به‌صورت ایزوله با tsc کامپایل می‌شود و
+ * نمی‌تواند به ماژول‌های ESM بیرونی وابسته باشد؛ بنابراین همان ارقام Formatter
+ * مرکزی (`number-format.mjs`) این‌جا به‌صورت محلی نگاشته شده‌اند (استثناء فنی مستند).
+ */
+const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+const faCount = (value: number) => String(value).replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)] ?? d);
 
 /**
  * کامپوننت پایه و عمومی نوار زمانی / مراحل.
@@ -177,7 +184,7 @@ export function Timeline({
           (step.status === 'completed' ? (
             <CheckMark />
           ) : showNumbers ? (
-            <span aria-hidden="true">{index + 1}</span>
+            <span aria-hidden="true">{faCount(index + 1)}</span>
           ) : (
             <span className="timeline__dot" aria-hidden="true" />
           ));

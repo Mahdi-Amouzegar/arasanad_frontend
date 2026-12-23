@@ -10,6 +10,7 @@
  */
 
 import { shortFileName } from '@/lib/files/file-name';
+import { formatCountFa } from '@/lib/number-format.mjs';
 import { useCallback, useMemo, useState } from 'react';
 import { useAuth } from '@/lib/account';
 import { useAlert } from '@/components/ui/AlertProvider';
@@ -148,7 +149,7 @@ export function ActivityComposer({
     if (result.uploaded.length > 0) {
       showToast({
         type: 'success',
-        title: `تعداد ${result.uploaded.length} فایل به صورت موفق ارسال شد`,
+        title: `تعداد ${formatCountFa(result.uploaded.length)} فایل به صورت موفق ارسال شد`,
       });
     }
     if (bad > 0) {

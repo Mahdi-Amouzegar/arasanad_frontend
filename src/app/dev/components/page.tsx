@@ -33,6 +33,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { AlertDemo } from './AlertDemo';
 import { TableDemo } from './TableDemo';
 import { BalancedDemo, StateDemo } from './StateDemo';
+import { FlowRail } from '@/components/ui/FlowRail';
 import { SETTINGS_GROUPS, SettingsIndex } from '@/components/ui/SettingsSections';
 
 export const metadata: Metadata = {
@@ -124,6 +125,27 @@ export default function ComponentsPreviewPage() {
 
       <Section title="وضعیت‌های یکپارچه رابط">
         <StateDemo />
+      </Section>
+
+      <Section title="ریل جریان (ناوبری غیرپنهانکننده — Batch 13)">
+        <Card>
+          <CardBody>
+            <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--c-text-secondary)', marginBottom: 'var(--sp-4)' }}>
+              ترتیب بخش‌ها، پرش سریع و تعیین بخش جاری بر اساس مشاهدهٔ اسکرول؛ تمام بخش‌ها
+              هم‌زمان در DOM باقی می‌مانند و هیچ قابلیتی پشت Tab پنهان نمی‌شود.
+            </p>
+            <FlowRail steps={[
+              { id: 'ds-flow-1', label: 'گام نخست', hint: 'نمونهٔ بخش اول' },
+              { id: 'ds-flow-2', label: 'گام دوم', hint: 'نمونهٔ بخش دوم' },
+              { id: 'ds-flow-3', label: 'گام سوم', hint: 'نمونهٔ بخش سوم' },
+            ]} />
+            {['گام نخست', 'گام دوم', 'گام سوم'].map((label, index) => (
+              <Card key={label} id={`ds-flow-${index + 1}`} tabIndex={-1}>
+                <CardBody><p>{label} — محتوای نمایشی الگوی ریل جریان.</p></CardBody>
+              </Card>
+            ))}
+          </CardBody>
+        </Card>
       </Section>
 
       <Section title="فهرست پرش به گروه (معماری اطلاعات تنظیمات)">

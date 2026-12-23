@@ -1574,7 +1574,7 @@ a.badge--link:focus-visible {
 .tooltip {
   position: fixed;
   z-index: var(--z-toast);
-  max-width: 280px;
+  max-width: min(280px, calc(100vw - 16px));
   padding: 6px 10px;
   background: var(--c-text);
   color: var(--c-surface);
@@ -1582,9 +1582,19 @@ a.badge--link:focus-visible {
   line-height: 1.6;
   border-radius: var(--r-xs);
   box-shadow: var(--sh-md);
-  pointer-events: none;
-  white-space: nowrap;
+  pointer-events: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
   animation: tooltip-in var(--t-tooltip) var(--ease-out);
+}
+
+/* Batch 13: تولتیپ لمسی پینشده؛ لمس داخل یا خارج آن می‌بندد. */
+.tooltip[data-placement='above'] {
+  animation-name: tooltip-in-above;
+}
+@keyframes tooltip-in-above {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* فاز ۱۲٫۱۲-د: تولتیپ در لایه‌ی بالای مرورگر (بالاتر ازdialog و overlay). */
@@ -1970,4 +1980,75 @@ code,
   .state-panel,
   .settings-index,
   .settings-group { animation: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   §F — Batch 13: ریل جریان (Stepper غیرپنهانکننده) برای فرم‌ها و صفحات چندبخشی
+   ═══════════════════════════════════════════════════════════════════════════ */
+.flow-rail {
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--sp-2));
+  z-index: calc(var(--z-topbar) - 1);
+  padding: var(--sp-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--c-surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--sh-sm);
+}
+.flow-rail__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.flow-rail__item { flex: 1 1 160px; min-width: 0; }
+.flow-rail__step {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface-sunken);
+  color: var(--c-text-secondary);
+  text-align: start;
+  transition: background var(--t-feedback) var(--ease-out), color var(--t-feedback) var(--ease-out), border-color var(--t-feedback) var(--ease-out);
+}
+.flow-rail__step:hover { background: var(--c-primary-light); color: var(--c-primary); }
+.flow-rail__step:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.flow-rail__step[data-active='true'] {
+  background: var(--c-primary-light);
+  border-color: color-mix(in srgb, var(--c-primary) 40%, var(--c-border));
+  color: var(--c-primary);
+  box-shadow: var(--sh-xs);
+}
+.flow-rail__num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--sp-6);
+  height: var(--sp-6);
+  border-radius: var(--r-full);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+}
+.flow-rail__step[data-active='true'] .flow-rail__num {
+  background: var(--c-primary);
+  color: var(--c-text-inverse);
+  border-color: var(--c-primary);
+}
+.flow-rail__text { display: grid; gap: 0; min-width: 0; }
+.flow-rail__label { font-size: var(--fs-sm); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.flow-rail__hint { font-size: var(--fs-xs); color: var(--c-text-muted); overflow-wrap: anywhere; }
+.flow-rail__step > svg { flex: none; margin-inline-start: auto; opacity: 0.6; }
+@media (max-width: 420px) {
+  .flow-rail__item { flex-basis: 100%; }
+  .flow-rail__hint { display: none; }
 }

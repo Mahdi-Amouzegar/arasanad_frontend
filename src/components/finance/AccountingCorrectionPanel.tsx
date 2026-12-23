@@ -20,6 +20,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { FormField, Input, Textarea } from '@/components/ui/Field';
 import { JalaliDate } from '@/components/ui/JalaliDate';
+import { formatCountFa } from '@/lib/number-format.mjs';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAuth } from '@/lib/account';
@@ -162,9 +163,9 @@ export function AccountingCorrectionPanel({
                 {rows.map((row) => (
                   <li key={row.id} className="stack" style={{ gap: 4 }}>
                     <span>
-                      اصلاح {row.sequence === 1 ? 'اول' : `${row.sequence}`} —{' '}
+                      اصلاح {row.sequence === 1 ? 'اول' : `${formatCountFa(row.sequence)}`} —{' '}
                       {DIRECTION_LABELS[row.direction] ?? row.direction} —{' '}
-                      <JalaliDate value={row.createdAt} variant="short" />
+                      <JalaliDate value={row.createdAt} variant="relative" />
                     </span>
                     <AmountRow label="مبلغ اصلاح" value={row.amount} />
                     <AmountRow label="مبلغ نهایی قبل" value={row.beforeTarget} />

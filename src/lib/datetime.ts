@@ -27,6 +27,9 @@ export {
  */
 export { toFaDigits, toEnDigits } from './jalali-input.mjs';
 
+/** Batch 13: Formatter مرکزی اعداد نمایشی (همان مرجع واحد برای کل رابط). */
+export { formatUserNumber, formatPercentFa, formatCountFa, toNumeric } from './number-format.mjs';
+
 /** جداکننده‌ی هزارگان استاندارد فارسی (U+066C). */
 export const FA_THOUSANDS_SEPARATOR = '٬';
 

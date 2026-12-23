@@ -9,6 +9,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { formatCountFa } from '@/lib/number-format.mjs';
 import { useAuth } from '@/lib/account';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -27,7 +28,7 @@ import type { ChatMessage, ChatPeer } from '@/lib/chat/core.mjs';
 
 function messageText(message: ChatMessage): string {
   if (message.body?.trim()) return message.body;
-  if (message.files.length > 0) return `${message.files.length} فایل پیوست`;
+  if (message.files.length > 0) return `${formatCountFa(message.files.length)} فایل پیوست`;
   if (message.links.length > 0) return 'لینک پیوست';
   return 'پیام';
 }

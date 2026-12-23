@@ -19,6 +19,7 @@ import {
   versionStatus,
 } from '@/lib/pricing/core.mjs';
 import { formatDateFull } from '@/lib/datetime';
+import { formatCountFa } from '@/lib/number-format.mjs';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
@@ -216,8 +217,8 @@ export function PricingSettings() {
       title: 'ثبت تغییرات نرخ',
       message:
         mode === 'immediate'
-          ? `${changes.length} نرخ بلافاصله جاری می‌شود. سفارش‌های ثبت‌شده تغییری نمی‌کنند.`
-          : `${changes.length} نرخ در زمان انتخاب‌شده جاری می‌شود. سرور زمان نهایی را تأیید می‌کند.`,
+          ? `${formatCountFa(changes.length)} نرخ بلافاصله جاری می‌شود. سفارش‌های ثبت‌شده تغییری نمی‌کنند.`
+          : `${formatCountFa(changes.length)} نرخ در زمان انتخاب‌شده جاری می‌شود. سرور زمان نهایی را تأیید می‌کند.`,
       confirmText: 'ثبت تغییرات',
       cancelText: 'انصراف',
     });

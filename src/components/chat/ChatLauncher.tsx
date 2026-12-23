@@ -17,6 +17,7 @@ import { Icon } from '@/components/ui/Icon';
 import { PeerAvatar } from './PeerAvatar';
 import { useChat } from './ChatProvider';
 import { formatBadge, latestUnreadPreview } from '@/lib/chat/core.mjs';
+import { formatCountFa } from '@/lib/number-format.mjs';
 
 export function ChatLauncher() {
   const {
@@ -104,7 +105,7 @@ export function ChatLauncher() {
         type="button"
         className={`chat-launcher${freshMessage ? ' chat-launcher--fresh' : ''}`}
         onClick={() => openList('popover')}
-        aria-label={`باز کردن گفتگو‌ها${unreadTotal > 0 ? `، ${unreadTotal} پیام خوانده‌نشده` : ''}${freshMessage ? '، پیام خوانده‌نشده تازه' : ''}`}
+        aria-label={`باز کردن گفتگو‌ها${unreadTotal > 0 ? `، ${formatCountFa(unreadTotal)} پیام خوانده‌نشده` : ''}${freshMessage ? '، پیام خوانده‌نشده تازه' : ''}`}
         title="گفتگو‌ها"
       >
         {preview ? (

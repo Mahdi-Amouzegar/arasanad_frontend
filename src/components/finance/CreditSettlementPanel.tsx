@@ -10,6 +10,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { formatCountFa } from '@/lib/number-format.mjs';
 import { useAuth } from '@/lib/account';
 import { useAlert } from '@/components/ui/AlertProvider';
 import { Badge } from '@/components/ui/Badge';
@@ -241,7 +242,7 @@ export function CreditSettlementPanel() {
               <Button type="button" variant="outline" size="sm" onClick={() => setFmOpen(true)}>
                 پیوست رسید
               </Button>
-              <span>{fileIds.length > 0 ? `${fileIds.length} رسید انتخاب شد` : 'رسید الزامی است'}</span>
+              <span>{fileIds.length > 0 ? `${formatCountFa(fileIds.length)} رسید انتخاب شد` : 'رسید الزامی است'}</span>
               <Button type="submit" variant="primary" disabled={busy || fileIds.length === 0}>
                 اعلام پرداخت تسویه
               </Button>

@@ -8,6 +8,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { formatCountFa } from '@/lib/number-format.mjs';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/lib/account';
@@ -482,7 +483,7 @@ export function PaymentCenter() {
               <Button type="button" variant="outline" size="sm" onClick={() => setFmOpen(true)}>
                 <Icon name="paperclip" size={16} /> پیوست رسید
               </Button>
-              <span>{fileIds.length > 0 ? `${fileIds.length} رسید انتخاب شد` : 'رسید الزامی است'}</span>
+              <span>{fileIds.length > 0 ? `${formatCountFa(fileIds.length)} رسید انتخاب شد` : 'رسید الزامی است'}</span>
               <Button type="submit" variant="primary" size="sm" disabled={busy || fileIds.length === 0}>
                 اعلام واریز
               </Button>

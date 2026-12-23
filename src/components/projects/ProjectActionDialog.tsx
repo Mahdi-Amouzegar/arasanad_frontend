@@ -12,6 +12,7 @@
  */
 
 import { useMemo, useRef, useState, type FormEvent } from 'react';
+import { formatCountFa } from '@/lib/number-format.mjs';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/account';
@@ -598,7 +599,7 @@ export function ProjectActionDialog({
               </Button>
               <span>
                 {fileIds.length > 0
-                  ? `${fileIds.length} رسید انتخاب شد`
+                  ? `${formatCountFa(fileIds.length)} رسید انتخاب شد`
                   : 'بدون رسید تازه'}
               </span>
             </div>

@@ -55,6 +55,7 @@ import { RateCorrectionPanel } from '@/components/finance/RateCorrectionPanel';
 import { AccountingCorrectionPanel } from '@/components/finance/AccountingCorrectionPanel';
 import { OrderOutstandingPanel } from '@/components/finance/OrderOutstandingPanel';
 import { formatNumberFa } from '@/lib/datetime';
+import { FlowRail } from '@/components/ui/FlowRail';
 import { Skeleton } from '@/components/ui/Skeleton';
 import {
   DeliveryStateBadge,
@@ -595,10 +596,17 @@ export function ProjectDetail() {
 
   return (
     <div className="prj-stack" aria-busy={updating || undefined}>
+      {/* Batch 13 / B13-07.02: ناوبری جریان غیرپنهانکننده میان چهار خوشهٔ اطلاعاتی سفارش. */}
+      <FlowRail steps={[
+        { id: 'prj-detail-overview', label: 'نمای کلی و وضعیت', hint: 'شناسه، وضعیت و روند سفارش' },
+        { id: 'prj-detail-finance', label: 'مالی، طراحی و فایل‌ها', hint: 'مبالغ، مشخصات طراحی و پیوست‌ها' },
+        { id: 'prj-detail-actions', label: 'اقدامات', hint: 'عملیات دردسترس و یادداشت‌ها' },
+        { id: 'prj-detail-history', label: 'تاریخچه', hint: 'تغییرات وضعیت و امتیاز' },
+      ]} />
       {updating ? (
         <p className="prj-updating" role="status" aria-live="polite">در حال به‌روزرسانی…</p>
       ) : null}
-      <Card>
+      <Card id="prj-detail-overview" tabIndex={-1}>
         <CardHeader
           title={
             <span className="prj-headline">
@@ -798,7 +806,7 @@ export function ProjectDetail() {
         />
       ) : null}
 
-      <Card>
+      <Card id="prj-detail-finance" tabIndex={-1}>
         <CardHeader title="نمای مالی ثبت‌شده" />
         <CardBody>
           <div className="prj-facts">
@@ -1117,7 +1125,7 @@ export function ProjectDetail() {
         </CardBody>
       </Card>
 
-      <Card>
+      <Card id="prj-detail-actions" tabIndex={-1}>
         <CardHeader title="اقدامات" />
         <CardBody>
           {isCancelled ? (
@@ -1281,7 +1289,7 @@ export function ProjectDetail() {
         </CardBody>
       </Card>
 
-      <Card>
+      <Card id="prj-detail-history" tabIndex={-1}>
         <CardHeader title="تاریخچه‌ی وضعیت‌ها" />
         <CardBody>
           {history.length === 0 ? (

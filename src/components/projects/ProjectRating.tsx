@@ -78,7 +78,7 @@ export function ProjectRating({ projectId }: { projectId: string }) {
             </div>
             {state.rating.comment ? <p className="prj-note">{state.rating.comment}</p> : null}
             <p className="prj-note">
-              ثبت‌شده در <JalaliDate value={state.rating.createdAt} variant="short" />
+              ثبت‌شده در <JalaliDate value={state.rating.createdAt} variant="relative" />
             </p>
           </div>
         ) : (

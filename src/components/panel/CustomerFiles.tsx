@@ -169,7 +169,7 @@ export function CustomerFiles() {
                         )}
                       </td>
                       <td data-label="حجم">{formatBytesFa(entry.file.sizeBytes)}</td>
-                      <td data-label="تاریخ اتصال"><JalaliDate value={entry.relatedAt} variant="short" /></td>
+                      <td data-label="تاریخ اتصال"><JalaliDate value={entry.relatedAt} variant="relative" /></td>
                       <td data-label="اقدام">
                         <FileActions
                           file={entry.file}

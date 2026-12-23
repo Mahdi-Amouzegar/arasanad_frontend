@@ -18,6 +18,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Select } from '@/components/ui/Field';
 import { AmountInput } from '@/components/ui/AmountInput';
 import { JalaliDate } from '@/components/ui/JalaliDate';
+import { formatUserNumber } from '@/lib/number-format.mjs';
 import { JalaliDatePicker } from '@/components/ui/JalaliDatePicker';
 import { Money } from '@/components/ui/Money';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -162,7 +163,7 @@ export function MyPaymentReferences() {
                       ) : referenceValidityLabel(row.referenceState, false)}
                     </td>
                     <td className="prj-muted">
-                      {row.createdAt ? <JalaliDate value={row.createdAt} variant="short" /> : '—'}
+                      {row.createdAt ? <JalaliDate value={row.createdAt} variant="relative" /> : '—'}
                     </td>
                   </tr>
                 ))}
@@ -378,7 +379,7 @@ export function AdminPaymentReferencesPanel() {
         <CardBody>
           {summary ? (
             <div className="fin-stats">
-              <div><span>کل مراجع</span><strong>{summary.total}</strong></div>
+              <div><span>کل مراجع</span><strong>{formatUserNumber(summary.total)}</strong></div>
               <div><span>در انتظار</span><strong>{summary.open}</strong></div>
               <div><span>منقضی</span><strong>{summary.expired}</strong></div>
               <div><span>تأیید‌شده</span><strong>{summary.approved}</strong></div>
@@ -456,7 +457,7 @@ export function AdminPaymentReferencesPanel() {
               صفحهٔ قبل
             </Button>
             <span className="prj-note">
-              {total === 0 ? 'بدون نتیجه' : `${offset + 1} تا ${Math.min(offset + PAGE_SIZE, total)} از ${total}`}
+              {total === 0 ? 'بدون نتیجه' : `${formatUserNumber(offset + 1)} تا ${formatUserNumber(Math.min(offset + PAGE_SIZE, total))} از ${formatUserNumber(total)}`}
             </span>
             <Button
               size="sm" variant="ghost"
@@ -500,7 +501,7 @@ export function AdminPaymentReferencesPanel() {
                   </strong></div>
                   <div><span>ثبت</span><strong>
                     {detail.reference.createdAt
-                      ? <JalaliDate value={detail.reference.createdAt} variant="full" />
+                      ? <JalaliDate value={detail.reference.createdAt} variant="relative" />
                       : '—'}
                   </strong></div>
                 </div>
@@ -518,7 +519,7 @@ export function AdminPaymentReferencesPanel() {
                         <li key={file.fileId} className="prj-action-cell">
                           <span>{file.originalName ?? file.fileId}</span>
                           <span className="prj-muted">
-                            {file.sizeBytes ? `${Math.round(file.sizeBytes / 1024)} کیلوبایت` : '—'}
+                            {file.sizeBytes ? `${formatUserNumber(Math.round(file.sizeBytes / 1024))} کیلوبایت` : '—'}
                           </span>
                           <Button
                             size="sm" variant="ghost"
@@ -548,7 +549,7 @@ export function AdminPaymentReferencesPanel() {
                             <tr key={item.id}>
                               <td>{item.target === 'escrow' ? 'امانی سفارش' : item.target === 'wallet' ? 'کیف پول' : item.target}</td>
                               <td><Money value={item.amount} /></td>
-                              <td className="prj-muted"><JalaliDate value={item.createdAt} variant="short" /></td>
+                              <td className="prj-muted"><JalaliDate value={item.createdAt} variant="relative" /></td>
                             </tr>
                           ))}
                         </tbody>
@@ -573,7 +574,7 @@ export function AdminPaymentReferencesPanel() {
                               <td>{entry.account}</td>
                               <td>{entry.direction === 'debit' ? 'بدهکار' : 'بستانکار'}</td>
                               <td><Money value={entry.amount} /></td>
-                              <td className="prj-muted"><JalaliDate value={entry.createdAt} variant="short" /></td>
+                              <td className="prj-muted"><JalaliDate value={entry.createdAt} variant="relative" /></td>
                             </tr>
                           ))}
                         </tbody>
@@ -592,7 +593,7 @@ export function AdminPaymentReferencesPanel() {
                         <li key={item.id} className="prj-action-cell">
                           <span>{item.title}</span>
                           <span className="prj-muted">
-                            <JalaliDate value={item.createdAt} variant="short" />
+                            <JalaliDate value={item.createdAt} variant="relative" />
                           </span>
                         </li>
                       ))}

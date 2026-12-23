@@ -9,6 +9,7 @@
  */
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { formatCountFa } from '@/lib/number-format.mjs';
 import { useAuth } from '@/lib/account';
 import { useAlert } from '@/components/ui/AlertProvider';
 import { Button } from '@/components/ui/Button';
@@ -164,7 +165,7 @@ export function StorageSettings() {
       showToast({
         type: 'success',
         title: 'انتقال آغاز شد',
-        message: `${result.queued} فایل در صف قرار گرفت و ${result.skipped} فایل صرفنظر شد.`,
+        message: `${formatCountFa(result.queued)} فایل در صف قرار گرفت و ${formatCountFa(result.skipped)} فایل صرفنظر شد.`,
       });
     } catch (caught) {
       setError(message(caught));

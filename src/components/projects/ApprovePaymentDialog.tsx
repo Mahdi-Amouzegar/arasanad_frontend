@@ -27,6 +27,7 @@
  */
 
 import { useState, type FormEvent } from 'react';
+import { formatCountFa } from '@/lib/number-format.mjs';
 import Link from 'next/link';
 import { useAuth } from '@/lib/account';
 import { useAlert } from '@/components/ui/AlertProvider';
@@ -391,7 +392,7 @@ export function ApprovePaymentDialog({
                   پیوست فایل (اختیاری)
                 </Button>
                 <span>
-                  {fileIds.length > 0 ? `${fileIds.length} رسید انتخاب شد` : 'بدون رسید تازه'}
+                  {fileIds.length > 0 ? `${formatCountFa(fileIds.length)} رسید انتخاب شد` : 'بدون رسید تازه'}
                 </span>
               </div>
             </DialogDetails>

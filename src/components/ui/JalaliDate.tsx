@@ -23,6 +23,12 @@ export interface JalaliDateProps {
   className?: string;
 }
 
+/** ISO امن برای `dateTime`؛ ورودی نامعتبر هرگز استثناء پرتاب نمی‌کند. */
+function safeIso(value: string | Date): string | undefined {
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+}
+
 function render(value: string | Date, variant: DateVariant, now?: Date): string {
   switch (variant) {
     case 'full':
@@ -38,8 +44,11 @@ function render(value: string | Date, variant: DateVariant, now?: Date): string 
 
 /**
  * نمایش تاریخ شمسی.
- * ⚠️ ورودی همیشه UTC است؛ تبدیل به شمسی و منطقه‌ی تهران همین‌جا انجام می‌شود.
- * ⚠️ تولتیپ، تاریخ کامل شمسی با ارقام فارسی نشان می‌دهد (نه میلادی).
+ * ⚠️ ورودی همیشه UTC است؛ تبدیل به شمسی و منطقهٔ تهران همین‌جا انجام می‌شود.
+ * ⚠️ Batch 13: حالت `relative` استاندارد نمایش عادی است و به `RelativeTime`
+ *    (زنده + تولتیپ دقیق پینشده) واگذار می‌شود؛ `full`/`date`/`short` فقط برای
+ *    بخشهاییاند که ماهیت عملکردیشان نمایش دائم تاریخ دقیق میطلبد
+ *    (تاریخ مؤثر دفترکل، نسخهٔ نرخ، فیلدهای انتخاب تاریخ).
  */
 export function JalaliDate({
   value,
@@ -47,8 +56,10 @@ export function JalaliDate({
   withTooltip = true,
   className,
 }: JalaliDateProps) {
+  if (variant === 'relative') return <RelativeTime value={value} className={className} />;
+
   const text = render(value, variant);
-  const iso = new Date(value).toISOString();
+  const iso = safeIso(value);
 
   const node = (
     <time dateTime={iso} className={className} suppressHydrationWarning>
@@ -57,13 +68,13 @@ export function JalaliDate({
   );
 
   if (!withTooltip) return node;
-
   return <Tooltip label={formatDateFull(value)}>{node}</Tooltip>;
 }
 
 /**
  * زمان نسبی زنده — هر دقیقه یک بار به‌روز می‌شود.
- * ⚠️ طبق design.md §11.1: زمان نسبی نباید ثابت بماند.
+ * ⚠️ «اکنون» فقط از کتابخانهٔ اتصال (ساعت سرور معتبر) می‌آید؛
+ *    بدون `new Date()` مستقیم، بدون رندر سنگین و بدون اختلال Hydration.
  */
 export function RelativeTime({
   value,
@@ -74,8 +85,6 @@ export function RelativeTime({
   className?: string;
   windowDays?: number;
 }) {
-  // ⚠️ «اکنون» فقط از کتابخانه‌ی اتصال می‌آید؛ `new Date()` مستقیم
-  //    باعث دوباره‌کاری و ناهماهنگی با ساعت سرور می‌شد.
   const clock = useServerTime();
   const [now, setNow] = useState<Date>(() => serverNow());
 
@@ -88,11 +97,10 @@ export function RelativeTime({
     setNow(serverNow());
   }, [clock.phase, clock.syncedAt]);
 
-  const iso = new Date(value).toISOString();
+  const iso = safeIso(value);
 
-  // فاز ۱۲٫۵۴: پیش‌فرض رابط کاربری پنجرهٔ بلند است تا «۲ ماه پیش» و
-  // «۳ سال پیش» هم نسبی نمایش داده شوند؛ Tooltip همیشه تاریخ دقیق شمسی با
-  // ساعت را می‌دهد و با کلیک/لمس پین می‌شود.
+  // پیش‌فرض رابط کاربری پنجرهٔ بلند است تا «۲ ماه پیش» و «۳ سال پیش» هم
+  // نسبی نمایش داده شوند؛ تولتیپ همیشه تاریخ دقیق شمسی با ساعت را می‌دهد.
   return (
     <Tooltip label={formatDateFull(value)} pinnable>
       <time dateTime={iso} className={className} suppressHydrationWarning>

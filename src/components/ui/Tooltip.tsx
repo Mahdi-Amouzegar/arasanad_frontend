@@ -1,87 +1,89 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 export interface TooltipProps {
-  /** متن راهنما */
+  /** متن راهنما — برای تاریخ نسبی، تاریخ و زمان دقیق همان رکورد */
   label: string;
   children: ReactNode;
-  /**
-   * فاز ۱۲٫۳-و: با کلیک، تولتیپ پین شود تا کاربران بدون هاور (موبایل)
-   * هم به تاریخ دقیق دسترسی داشته باشند. کلیک بیرون،  آن را می‌بندد.
-   */
+  /** پینشدن با کلیک/لمس (پیش‌فرض و رفتار استاندارد تمام تولتیپها) */
   pinnable?: boolean;
 }
 
 /**
- * فاز ۱۲٫۹: پینشدن با کلیک، رفتار پیش‌فرض همه‌ی تولتیپهاست و با کلیک
- * بیرون بسته می‌شود؛ بنابراین نیازی به تنظیم جداگانه در هر مصرف‌کننده نیست.
+ * Batch 13 / B13-04.02 — مرجع واحد رفتار Tooltip (هم تاریخ‌ها، هم سایر راهنماها).
+ *
+ * رفتار مصوب:
+ *  • دسکتاپ: Hover/Focus نمایش، خروج نشانگر محو (مگر پینشده).
+ *  • لمسی: کلیک/لمس پین می‌کند؛ تا لمس داخل یا خارج تولتیپ باز می‌ماند (بدون محو خودکار).
+ *  • Escape می‌بندد؛ با بازشدن تولتیپ دیگری، تولتیپ قبلی بسته می‌شود.
+ *  • موقعیت نسبت به viewport مهار می‌شود (لبهها / بریدهشدن) و در صورت کمبود فضا
+ *    به بالای عنصر flip می‌کند؛ در اسکرول، تغییر اندازه، Modal و Drawer به‌روز می‌ماند.
+ *  • `popover="manual"` لایهٔ بالای مرورگر ⇒ بالاتر از Dialogها، جدول‌ها و Drawerها.
+ *
+ * ⚠️ فقط یک پیاده‌سازی مشترک؛ هیچ کامپوننتی نباید تولتیپ اختصاصی بسازد.
  */
 
-/**
- * تولتیپ سفارشی.
- *
- * ⚠️ چرا از `title` بومی استفاده نمی‌کنیم:
- *    تولتیپ مرورگر همیشه پایین-راست نشانگر ظاهر می‌شود که در رابط راست‌به‌چپ
- *    ناهماهنگ است، ظاهرش قابل استایل‌دادن نیست و با تأخیر زیاد نشان داده می‌شود.
- *
- * ⚠️ موقعیت: پایین و سمت چپ نشانگر. لبه‌ی راست تولتیپ با لبه‌ی راست عنصر
- *    هم‌تراز می‌شود و به سمت چپ باز می‌شود — هماهنگ با جهت خواندن فارسی.
- *
- * ⚠️ از Portal استفاده می‌شود تا `overflow` جدول یا کارت  آن را نبرد.
- */
+/** هماهنگی سراسری «فقط یک تولتیپ باز» — بدون Context و بدون رندر اضافی. */
+let closeActiveTooltip: (() => void) | null = null;
+
+type Position = { top: number; right: number; placement: 'below' | 'above' };
+const EDGE = 8;
+
 export function Tooltip({ label, children, pinnable = true }: TooltipProps) {
   const id = useId();
   const anchorRef = useRef<HTMLSpanElement>(null);
   const tooltipRef = useRef<HTMLSpanElement>(null);
-  const [position, setPosition] = useState<{ top: number; right: number } | null>(null);
+  const [position, setPosition] = useState<Position | null>(null);
   const [pinned, setPinned] = useState(false);
 
-  /**
-   * فاز ۱۲٫۱۲-د: تولتیپهایی که داخلdialogها باز می‌شوند نباید زیر لایه‌ی
-   * overlay بروند. با `popover=manual` وارد لایه‌ی بالای مرورگر می‌شوند و
-   * حتی رویdialogهای `showModal` قابل خواندناند.
-   */
-  useEffect(() => {
-    const el = tooltipRef.current as (HTMLSpanElement & {
-      showPopover?: () => void;
-      hidePopover?: () => void;
-      matches?: (selector: string) => boolean;
-    }) | null;
-    if (!el) return undefined;
-    if (typeof el.showPopover === 'function' && !el.matches?.(':popover-open')) el.showPopover();
-    return () => {
-      if (typeof el.hidePopover === 'function' && el.matches?.(':popover-open')) el.hidePopover();
-    };
-  }, [position]);
+  const close = useCallback(() => {
+    setPinned(false);
+    setPosition(null);
+    if (closeActiveTooltip === close) closeActiveTooltip = null;
+  }, []);
 
-  const place = () => {
+  /** محاسبهٔ موقعیت مهارشده؛ بعد از رندر تولتیپ دوباره اجرا می‌شود تا اندازهٔ واقعی معلوم شود. */
+  const place = useCallback(() => {
     const el = anchorRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    setPosition({
-      top: rect.bottom + 8,
-      // فاصله از لبه‌ی راست پنجره تا لبه‌ی راست عنصر
-      right: Math.max(8, window.innerWidth - rect.right),
-    });
-  };
-
-  const show = () => place();
-  const hide = () => {
-    if (!pinned) setPosition(null);
-  };
-
-  const togglePin = () => {
-    if (!pinnable) return;
-    if (pinned) {
-      setPinned(false);
-      setPosition(null);
-      return;
+    const tip = tooltipRef.current;
+    const width = tip?.offsetWidth ?? 240;
+    const height = tip?.offsetHeight ?? 40;
+    const maxRight = Math.max(EDGE, window.innerWidth - width - EDGE);
+    const right = Math.min(maxRight, Math.max(EDGE, window.innerWidth - rect.right));
+    let placement: Position['placement'] = 'below';
+    let top = rect.bottom + EDGE;
+    if (top + height > window.innerHeight - EDGE) {
+      const above = rect.top - height - EDGE;
+      if (above >= EDGE) { top = above; placement = 'above'; }
+      else top = Math.max(EDGE, window.innerHeight - height - EDGE);
     }
+    setPosition((prev) => (
+      prev && prev.top === top && prev.right === right && prev.placement === placement
+        ? prev
+        : { top, right, placement }
+    ));
+  }, []);
+
+  const show = useCallback(() => {
+    place();
+  }, [place]);
+
+  const hide = useCallback(() => {
+    if (!pinned) setPosition(null);
+  }, [pinned]);
+
+  const togglePin = useCallback(() => {
+    if (!pinnable) return;
+    if (pinned) { close(); return; }
+    if (closeActiveTooltip && closeActiveTooltip !== close) closeActiveTooltip();
+    closeActiveTooltip = close;
     setPinned(true);
     place();
-  };
+  }, [pinnable, pinned, close, place]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
     if (!pinnable || (event.key !== 'Enter' && event.key !== ' ')) return;
@@ -89,17 +91,47 @@ export function Tooltip({ label, children, pinnable = true }: TooltipProps) {
     togglePin();
   };
 
+  // لایهٔ بالای مرورگر: تولتیپ زیر Dialog/Drawer نمی‌رود.
   useEffect(() => {
-    if (!pinned) return;
-    const closeOnOutside = (event: PointerEvent) => {
+    if (!position) return undefined;
+    const el = tooltipRef.current as (HTMLSpanElement & {
+      showPopover?: () => void;
+      hidePopover?: () => void;
+      matches?: (selector: string) => boolean;
+    }) | null;
+    if (!el) return undefined;
+    if (typeof el.showPopover === 'function' && !el.matches?.(':popover-open')) el.showPopover();
+    place(); // اندازهٔ واقعی اکنون در دسترس است
+    return () => {
+      if (typeof el.hidePopover === 'function' && el.matches?.(':popover-open')) el.hidePopover();
+    };
+  }, [position, place]);
+
+  // بستن با لمس داخل/خارج، Escape و به‌روزرسانی در اسکرول/تغییر اندازهٔ لایه‌های تعاملی.
+  useEffect(() => {
+    if (!pinned) return undefined;
+    const closeOnPointer = (event: PointerEvent) => {
       const target = event.target as Node;
       if (anchorRef.current?.contains(target)) return;
-      setPinned(false);
-      setPosition(null);
+      close(); // داخل تولتیپ و خارج آن، هر دو می‌بندند
     };
-    document.addEventListener('pointerdown', closeOnOutside);
-    return () => document.removeEventListener('pointerdown', closeOnOutside);
-  }, [pinned]);
+    const closeOnEscape = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') { event.stopPropagation(); close(); }
+    };
+    const reposition = () => place();
+    document.addEventListener('pointerdown', closeOnPointer, true);
+    document.addEventListener('keydown', closeOnEscape, true);
+    window.addEventListener('resize', reposition, { passive: true });
+    window.addEventListener('scroll', reposition, { passive: true, capture: true });
+    return () => {
+      document.removeEventListener('pointerdown', closeOnPointer, true);
+      document.removeEventListener('keydown', closeOnEscape, true);
+      window.removeEventListener('resize', reposition);
+      window.removeEventListener('scroll', reposition, true);
+    };
+  }, [pinned, close, place]);
+
+  useEffect(() => () => { if (closeActiveTooltip === close) closeActiveTooltip = null; }, [close]);
 
   return (
     <span
@@ -115,6 +147,7 @@ export function Tooltip({ label, children, pinnable = true }: TooltipProps) {
       tabIndex={pinnable ? 0 : undefined}
       aria-expanded={pinnable ? Boolean(position) : undefined}
       aria-describedby={position ? id : undefined}
+      aria-haspopup={pinnable ? 'dialog' : undefined}
     >
       {children}
       {position
@@ -124,6 +157,7 @@ export function Tooltip({ label, children, pinnable = true }: TooltipProps) {
               role="tooltip"
               id={id}
               className="tooltip"
+              data-placement={position.placement}
               popover="manual"
               style={{ top: position.top, right: position.right }}
             >

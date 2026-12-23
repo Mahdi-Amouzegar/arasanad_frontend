@@ -107,7 +107,7 @@ export function AdminRatingsPanel() {
                     <td data-label="سفارش‌دهنده">{rating.userName ?? '—'}</td>
                     <td data-label="امتیاز">{rating.score} از ۵</td>
                     <td data-label="نظر">{rating.comment ?? '—'}</td>
-                    <td data-label="تاریخ"><JalaliDate value={rating.createdAt} variant="short" /></td>
+                    <td data-label="تاریخ"><JalaliDate value={rating.createdAt} variant="relative" /></td>
                     <td data-label="وضعیت انتشار">
                       <Badge tone={rating.isHidden ? 'warning' : 'success'}>
                         {rating.isHidden ? 'پنهان' : 'منتشرشده'}

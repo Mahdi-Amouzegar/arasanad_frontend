@@ -8,6 +8,7 @@
  */
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { formatCountFa } from '@/lib/number-format.mjs';
 import Link from 'next/link';
 import { useAuth } from '@/lib/account';
 import { useSiteConfig } from '@/lib/site-config';
@@ -563,7 +564,7 @@ export function AdminUsers() {
                         )}
                       </td>
                       <td>
-                        <JalaliDate value={user.createdAt} variant="short" />
+                        <JalaliDate value={user.createdAt} variant="relative" />
                       </td>
                       <td>
                         <Button
@@ -681,7 +682,7 @@ export function AdminUsers() {
                           <Money value={tx.amount} />
                         </td>
                         <td>
-                          <JalaliDate value={tx.createdAt} variant="short" />
+                          <JalaliDate value={tx.createdAt} variant="relative" />
                         </td>
                       </tr>
                     ))}
@@ -960,7 +961,7 @@ export function AdminSettings() {
       showToast({
         type: 'success',
         title: 'تنظیمات ذخیره شد',
-        message: `${result.updated} مورد به‌روز شد.`,
+        message: `${formatCountFa(result.updated)} مورد به‌روز شد.`,
       });
     } catch (caught) {
       setError(errorText(caught));
@@ -1216,7 +1217,7 @@ export function AdminAudit() {
                       <Fragment key={event.id}>
                         <tr>
                           <td>
-                            <JalaliDate value={event.createdAt} variant="short" />
+                            <JalaliDate value={event.createdAt} variant="relative" />
                             {view.tehranTime ? (
                               <span className="adm-audit-clock">
                                 {view.tehranTime} <span className="prj-muted">(تهران)</span>
@@ -1386,7 +1387,7 @@ export function AdminMessages() {
                       <td>{row.peerName}</td>
                       <td className="prj-muted">{row.preview ?? '—'}</td>
                       <td>
-                        <JalaliDate value={row.lastMessageAt} variant="short" />
+                        <JalaliDate value={row.lastMessageAt} variant="relative" />
                       </td>
                       <td>
                         <Link

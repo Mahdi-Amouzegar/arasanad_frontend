@@ -273,7 +273,7 @@ export function ActivityCard({ activity, role, onReply, onSetQuote, onDeclareDep
                 <span className={`act-card__seen ${at ? 'act-card__seen--yes' : ''}`}>
                   <Icon name={at ? 'checkDouble' : 'clock'} size={13} />
                   {label}
-                  {at ? <> · <JalaliDate value={at} variant="relative" withTooltip={false} /></> : null}
+                  {at ? <> · <JalaliDate value={at} variant="relative" /></> : null}
                 </span>
               </Tooltip>
             );

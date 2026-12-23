@@ -31,6 +31,7 @@ import {
   type DesignSpec,
 } from '@/lib/projects/core.mjs';
 import { Button } from '@/components/ui/Button';
+import { FlowRail } from '@/components/ui/FlowRail';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { FormField, Input, Select, Textarea } from '@/components/ui/Field';
 import { Icon } from '@/components/ui/Icon';
@@ -453,6 +454,11 @@ export function ProjectNewForm() {
       {/* فاز ۱۲٫۹-ی: مودال بیرون از <form> است تا Enter داخل پنجره‌ی فایل،
           فرم اصلی «ثبت سفارش» را بهاشتباه ارسال نکند. */}
       <form className="prj-form" onSubmit={submit} noValidate>
+        <FlowRail steps={[
+          { id: 'prj-section-details', label: 'مشخصات و فایل‌ها', hint: 'نوع خدمت، مهلت و پیوست‌ها' },
+          { id: 'prj-section-design', label: 'استاندارد طراحی', hint: 'قالب و جزئیات صفحه‌آرایی' },
+          { id: 'prj-section-summary', label: 'برآورد و ثبت', hint: 'بازبینی و تأیید نهایی' },
+        ]} />
         {catalogError ? (
           <div className="prj-alert" role="alert">
             <Icon name="alert" size={18} />
@@ -756,7 +762,7 @@ export function ProjectNewForm() {
           </CardBody>
         </Card>
 
-        <Card>
+        <Card id="prj-section-design" tabIndex={-1}>
           <CardHeader title="استاندارد طراحی" />
           <CardBody>
             <div className="prj-grid">
@@ -903,7 +909,7 @@ export function ProjectNewForm() {
           </CardBody>
         </Card>
 
-        <Card>
+        <Card id="prj-section-summary" tabIndex={-1}>
           <CardHeader title="برآورد هزینه" />
           <CardBody>
             <div className="prj-summary">

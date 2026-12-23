@@ -5,6 +5,7 @@ import { SectionHeading } from '@/components/public/SectionHeading';
 import { HeroOrders } from '@/components/public/HeroOrders';
 import { PricingCalculator } from '@/components/public/CalculatorMount';
 import { Icon } from '@/components/ui/Icon';
+import { BrandGlyph } from '@/components/ui/BrandGlyph';
 import { Badge } from '@/components/ui/Badge';
 import {
   BENEFITS,
@@ -45,6 +46,7 @@ export default function HomePage() {
       <section className="hero">
         <div className="hero__grid">
           <div className="hero__copy">
+            <div className="hero__brand-mark"><BrandGlyph name="compose" size={40} /></div>
             <span className="eyebrow">سرویس تایپ و آماده‌سازی سند</span>
             <h1 className="hero__title">آراستن اسناد شما، با دقت و اطمینان</h1>
             <p className="hero__desc">
@@ -55,6 +57,10 @@ export default function HomePage() {
               <Link href="/calculator/" className="btn btn--primary btn--lg">
                 <Icon name="receipt" size={18} />
                 محاسبه حدودی نرخ
+              </Link>
+              <Link href="/panel/projects/new/" className="btn btn--outline btn--lg">
+                <Icon name="plus" size={18} />
+                ثبت سفارش جدید
               </Link>
             </div>
             <p className="hero__micro">
